@@ -1,0 +1,43 @@
+{
+  "id": "medical",
+  "icon": "🏥",
+  "titleKey": "scenario.medical.title",
+  "subtitleKey": "scenario.medical.subtitle",
+  "startStep": "type",
+  "steps": {
+    "type": {
+      "questionKey": "medical.q.type",
+      "options": [
+        { "labelKey": "medical.opt.poisoning", "nextCard": "card_poisoning" },
+        { "labelKey": "medical.opt.injury", "nextCard": "card_injury" },
+        { "labelKey": "medical.opt.vital", "nextCard": "card_vital" }
+      ]
+    }
+  },
+  "cards": {
+    "card_poisoning": {
+      "severity": "critical",
+      "titleKey": "medical.card.poisoning.title",
+      "summaryKey": "medical.card.poisoning.summary",
+      "redFlagKey": "medical.card.poisoning.redFlag",
+      "requestKey": "medical.card.poisoning.request",
+      "rightsKey": "medical.card.rights"
+    },
+    "card_injury": {
+      "severity": "high",
+      "titleKey": "medical.card.injury.title",
+      "summaryKey": "medical.card.injury.summary",
+      "redFlagKey": "medical.card.injury.redFlag",
+      "requestKey": "medical.card.injury.request",
+      "rightsKey": "medical.card.rights"
+    },
+    "card_vital": {
+      "severity": "critical",
+      "titleKey": "medical.card.vital.title",
+      "summaryKey": "medical.card.vital.summary",
+      "redFlagKey": "medical.card.vital.redFlag",
+      "requestKey": "medical.card.vital.request",
+      "rightsKey": "medical.card.rights"
+    }
+  }
+}

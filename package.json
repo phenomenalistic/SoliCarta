@@ -1,0 +1,29 @@
+{
+  "name": "solicarta",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SoliCarta — Clear communication in emergencies & legal cases",
+  "scripts": {
+    "dev": "node ./node_modules/vite/bin/vite.js --host",
+    "build": "node ./node_modules/vite/bin/vite.js build && node tools/generate-sw.mjs",
+    "preview": "node ./node_modules/vite/bin/vite.js preview --host",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "test": "node ./node_modules/vitest/vitest.mjs run",
+    "check": "npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}

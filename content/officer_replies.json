@@ -1,0 +1,8 @@
+[
+  { "id": "show_id", "es": "Por favor, muéstreme su NIE, pasaporte o Hoja Blanca.", "labelKey": "reply.show_id" },
+  { "id": "wait_triage", "es": "Espere aquí, le llamarán para valoración / triaje.", "labelKey": "reply.wait_triage" },
+  { "id": "follow_me", "es": "Acompáñeme, por favor.", "labelKey": "reply.follow_me" },
+  { "id": "call_interpreter", "es": "Vamos a solicitar un intérprete.", "labelKey": "reply.call_interpreter" },
+  { "id": "need_report", "es": "Necesitamos redactar denuncia o registro por escrito.", "labelKey": "reply.need_report" },
+  { "id": "urgent_now", "es": "Atención prioritaria ahora mismo.", "labelKey": "reply.urgent_now" }
+]
