@@ -3,6 +3,12 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DICTIONARIES, OFFICER_REPLIES, SCENARIOS } from '../src/engine/content';
 
+const walk = (dir: string): string[] =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = path.join(dir, e.name);
+    return e.isDirectory() ? walk(p) : [p];
+  });
+
 describe('SoliCarta Quality Gates', () => {
   it('enforces 100% i18n key parity across es, ru, en', () => {
     const esKeys = Object.keys(DICTIONARIES.es).sort();
@@ -36,15 +42,43 @@ describe('SoliCarta Quality Gates', () => {
   });
 
   it('enforces AGENTS.md 200-line limit on every src/ TS/TSX file', () => {
-    const walk = (dir: string): string[] =>
-      fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-        const p = path.join(dir, e.name);
-        return e.isDirectory() ? walk(p) : [p];
-      });
     for (const file of walk(path.resolve('src'))) {
       if (!file.endsWith('.ts') && !file.endsWith('.tsx')) continue;
       const lines = fs.readFileSync(file, 'utf8').split('\n').length;
       expect(lines, `${file} has ${lines} lines (limit 200)`).toBeLessThanOrEqual(200);
+    }
+  });
+
+  it('forbids system emojis in src/ and scenario definitions', () => {
+    const emojiRe = /\p{Extended_Pictographic}/u;
+    const files = [...walk(path.resolve('src')), ...walk(path.resolve('content/scenarios'))];
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf8');
+      expect(emojiRe.test(content), `Found system emoji in ${file}`).toBe(false);
+    }
+  });
+
+  it('enforces logical CSS properties for RTL readiness', () => {
+    const physicalRe =
+      /\b(margin-left|margin-right|padding-left|padding-right|border-left|border-right)\s*:|text-align\s*:\s*(left|right)\b/;
+    for (const file of walk(path.resolve('src/styles'))) {
+      if (!file.endsWith('.css')) continue;
+      const css = fs.readFileSync(file, 'utf8');
+      expect(physicalRe.test(css), `Physical CSS property found in ${file}`).toBe(false);
+    }
+  });
+
+  it('enforces diplomatic Layer 1 Spanish tone without SHOUTING CAPS', () => {
+    const shoutingWordRe = /\b[A-ZÁÉÍÓÚÑ]{5,}\b/g;
+    const allowedAcronyms = new Set(['LGTBI', 'LGTBIFOBIA']);
+    for (const sc of SCENARIOS) {
+      for (const card of Object.values(sc.cards)) {
+        for (const key of [card.titleKey, card.summaryKey, card.redFlagKey, card.requestKey]) {
+          const text = DICTIONARIES.es[key];
+          const matches = (text.match(shoutingWordRe) ?? []).filter((w) => !allowedAcronyms.has(w));
+          expect(matches, `Unexpected ALL-CAPS in es.${key}: ${matches.join(', ')}`).toEqual([]);
+        }
+      }
     }
   });
 });

@@ -1,0 +1,112 @@
+import type { ReactNode } from 'react';
+import type { ScenarioIconId } from '../engine/schema';
+
+interface IconProps {
+  size?: number;
+  className?: string;
+}
+
+function Svg({ size = 20, className = '', children }: IconProps & { children: ReactNode }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className ? `sc-icon ${className}` : 'sc-icon'}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export function IconBrand({ size = 26, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" className={className}>
+      <rect x="2" y="4" width="24" height="20" rx="5" fill="#FFFFFF" fillOpacity="0.14" stroke="#FFFFFF" strokeWidth="1.7" />
+      <rect x="5" y="7" width="18" height="4" rx="2" fill="#F43F5E" />
+      <path d="M6.5 15.5h10M6.5 19.5h6.5" stroke="#FFFFFF" strokeWidth="1.9" strokeLinecap="round" />
+      <circle cx="19.5" cy="18.5" r="2.2" fill="#2DD4BF" />
+    </svg>
+  );
+}
+
+export const IconAlert = (p: IconProps) => (
+  <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5h.01" /></Svg>
+);
+export const IconFolder = (p: IconProps) => (
+  <Svg {...p}><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" /></Svg>
+);
+export const IconMedical = (p: IconProps) => (
+  <Svg {...p}><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M12 8v8M8 12h8" /></Svg>
+);
+export const IconPolice = (p: IconProps) => (
+  <Svg {...p}><path d="M12 3 4 6.5V12c0 4.6 3.4 7.9 8 9 4.6-1.1 8-4.4 8-9V6.5L12 3Z" /><path d="M12 8v4M12 15.5h.01" /></Svg>
+);
+export const IconShelter = (p: IconProps) => (
+  <Svg {...p}><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v9.5h13V10" /><path d="M10 19.5V14h4v5.5" /></Svg>
+);
+export const IconPhone = (p: IconProps) => (
+  <Svg {...p}><path d="M21 16.5v3a2 2 0 0 1-2.2 2A19.2 19.2 0 0 1 2.5 5.2 2 2 0 0 1 4.5 3h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.4 2.1L8.6 10.6a15.3 15.3 0 0 0 4.8 4.8l1.2-1.2a2 2 0 0 1 2.1-.4c.8.3 1.7.6 2.6.7A2 2 0 0 1 21 16.5Z" /></Svg>
+);
+export const IconArrowLeft = (p: IconProps) => (
+  <Svg {...p} className={`rtl-flip ${p.className ?? ''}`.trim()}><path d="M19 12H5M11 6l-6 6 6 6" /></Svg>
+);
+export const IconChevronRight = (p: IconProps) => (
+  <Svg {...p} className={`rtl-flip ${p.className ?? ''}`.trim()}><path d="m9 6 6 6-6 6" /></Svg>
+);
+export const IconLock = (p: IconProps) => (
+  <Svg {...p}><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></Svg>
+);
+export const IconVolume = (p: IconProps) => (
+  <Svg {...p}><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></Svg>
+);
+export const IconStop = (p: IconProps) => (
+  <Svg {...p}><rect x="6" y="6" width="12" height="12" rx="2" /></Svg>
+);
+export const IconSun = (p: IconProps) => (
+  <Svg {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></Svg>
+);
+export const IconShieldAlert = (p: IconProps) => (
+  <Svg {...p}><path d="M12 3 4 6.5V12c0 4.6 3.4 7.9 8 9 4.6-1.1 8-4.4 8-9V6.5L12 3Z" /><path d="M12 8.5v4M12 15.5h.01" /></Svg>
+);
+export const IconCheckCircle = (p: IconProps) => (
+  <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.3 2.3 4.7-5.1" /></Svg>
+);
+export const IconWifiOff = (p: IconProps) => (
+  <Svg {...p}><path d="M2 2 22 22" /><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.6M16.5 11.4A10 10 0 0 1 19 13M12 20h.01" /></Svg>
+);
+export const IconRefresh = (p: IconProps) => (
+  <Svg {...p}><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M3 21v-5h5" /></Svg>
+);
+export const IconExternalLink = (p: IconProps) => (
+  <Svg {...p}><path d="M14 4h6v6M10 14 20 4" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></Svg>
+);
+export const IconCopy = (p: IconProps) => (
+  <Svg {...p}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></Svg>
+);
+export const IconCheck = (p: IconProps) => (
+  <Svg {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></Svg>
+);
+export const IconClose = (p: IconProps) => (
+  <Svg {...p}><path d="M18 6 6 18M6 6l12 12" /></Svg>
+);
+export const IconFileText = (p: IconProps) => (
+  <Svg {...p}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></Svg>
+);
+export const IconEyeOff = (p: IconProps) => (
+  <Svg {...p}><path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6 0 9.5 7 9.5 7a16.4 16.4 0 0 1-3.1 4.1" /><path d="M6.6 6.6C4.1 8.3 2.5 12 2.5 12S6 19 12 19c1.5 0 2.9-.3 4.1-.9" /></Svg>
+);
+
+export function ScenarioIcon({ id, size = 24 }: { id: ScenarioIconId; size?: number }) {
+  if (id === 'medical') return <IconMedical size={size} />;
+  if (id === 'police') return <IconPolice size={size} />;
+  if (id === 'shelter') return <IconShelter size={size} />;
+  if (id === 'docs') return <IconFileText size={size} />;
+  return <IconAlert size={size} />;
+}

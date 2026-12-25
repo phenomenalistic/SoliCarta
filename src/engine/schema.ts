@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+export const ScenarioIconSchema = z.enum([
+  'medical',
+  'police',
+  'shelter',
+  'docs',
+  'other'
+]);
+
 export const OptionSchema = z
   .object({
     labelKey: z.string().min(1),
@@ -26,7 +34,7 @@ export const CardSchema = z.object({
 
 export const ScenarioSchema = z.object({
   id: z.string().min(1),
-  icon: z.string().min(1),
+  icon: ScenarioIconSchema,
   titleKey: z.string().min(1),
   subtitleKey: z.string().min(1),
   startStep: z.string().min(1),
@@ -40,6 +48,7 @@ export const OfficerReplySchema = z.object({
   labelKey: z.string().min(1)
 });
 
+export type ScenarioIconId = z.infer<typeof ScenarioIconSchema>;
 export type Scenario = z.infer<typeof ScenarioSchema>;
 export type EmergencyCard = z.infer<typeof CardSchema>;
 export type OfficerReply = z.infer<typeof OfficerReplySchema>;

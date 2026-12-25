@@ -1,6 +1,6 @@
 {
   "id": "medical",
-  "icon": "🏥",
+  "icon": "medical",
   "titleKey": "scenario.medical.title",
   "subtitleKey": "scenario.medical.subtitle",
   "startStep": "type",

@@ -1,6 +1,6 @@
 {
   "id": "police",
-  "icon": "🛡️",
+  "icon": "police",
   "titleKey": "scenario.police.title",
   "subtitleKey": "scenario.police.subtitle",
   "startStep": "type",

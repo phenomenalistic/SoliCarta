@@ -1,6 +1,6 @@
 {
   "id": "shelter",
-  "icon": "🏠",
+  "icon": "shelter",
   "titleKey": "scenario.shelter.title",
   "subtitleKey": "scenario.shelter.subtitle",
   "startStep": "type",

@@ -1,7 +1,12 @@
-import { useState } from 'react';
-import { OFFICER_REPLIES, t, tEs } from '../../engine/content';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { t, tEs } from '../../engine/content';
 import type { EmergencyCard, Lang } from '../../engine/schema';
-import { trackEvent } from '../../telemetry/beacon';
+import { useSpanishTts } from '../../pwa/tts';
+import { useWakeLock } from '../../pwa/wakeLock';
+import { HoldToExitButton } from '../../ui/HoldToExitButton';
+import { IconPhone, IconShieldAlert, IconStop, IconSun, IconVolume } from '../../ui/Icons';
+import { EscalationPanel } from './EscalationPanel';
+import { CardFeedbackBox, OfficerRepliesPanel } from './OfficerRepliesPanel';
 
 interface Props {
   lang: Lang;
@@ -11,88 +16,165 @@ interface Props {
 }
 
 export function OfficerCardView({ lang, scenarioId, card, onBack }: Props) {
-  const [selectedReply, setSelectedReply] = useState<string | null>(null);
-  const [feedbackSent, setFeedbackSent] = useState(false);
+  const [escalationOpen, setEscalationOpen] = useState(false);
+  const [hintVisible, setHintVisible] = useState(false);
+  const lockedRef = useRef(true);
+  const hintTimerRef = useRef<number | null>(null);
 
-  const handleReply = (id: string, labelKey: string) => {
-    setSelectedReply(labelKey);
-    trackEvent({ event: 'officer_reply', module: 'emergency', scenario_id: scenarioId, lang, outcome: id });
-  };
+  const wakeActive = useWakeLock(true);
+  const tts = useSpanishTts();
 
-  const handleFeedback = (outcome: 'yes' | 'partial' | 'no') => {
-    setFeedbackSent(true);
-    trackEvent({ event: 'feedback', module: 'emergency', scenario_id: scenarioId, lang, outcome });
-  };
+  const triggerHoldHint = useCallback(() => {
+    setHintVisible(true);
+    if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => setHintVisible(false), 3000);
+  }, []);
+
+  useEffect(() => {
+    lockedRef.current = true;
+    try {
+      window.history.pushState({ scGlassCard: true }, '');
+    } catch {
+      // ignore history errors
+    }
+
+    const onPopState = () => {
+      if (!lockedRef.current) return;
+      try {
+        window.history.pushState({ scGlassCard: true }, '');
+      } catch {
+        // ignore
+      }
+      triggerHoldHint();
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      lockedRef.current = false;
+      window.removeEventListener('popstate', onPopState);
+      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    };
+  }, [triggerHoldHint]);
+
+  const handleUnlock = useCallback(() => {
+    lockedRef.current = false;
+    tts.stop();
+    onBack();
+  }, [onBack, tts]);
+
+  const cardSpeech = [
+    tEs(card.titleKey),
+    tEs(card.summaryKey),
+    tEs(card.redFlagKey),
+    tEs(card.requestKey)
+  ].join('. ');
 
   return (
-    <section className="card-view">
-      <div className="top-actions">
-        <button className="btn-secondary" onClick={onBack}>← {t(lang, 'nav.back')}</button>
-        <a className="btn-call-small" href="tel:112">112</a>
-      </div>
+    <section className="glass-screen" aria-label={t(lang, 'glass.modeLabel')}>
+      <header className="glass-bar">
+        <HoldToExitButton
+          label={t(lang, 'glass.holdExit')}
+          holdingLabel={t(lang, 'glass.holding')}
+          onUnlock={handleUnlock}
+          onShortTap={triggerHoldHint}
+          pulse={hintVisible}
+        />
+
+        <div className="glass-tools">
+          {wakeActive && (
+            <span className="wake-pill" title={t(lang, 'glass.wakeActive')}>
+              <IconSun size={14} />
+              <span className="wake-pill-text">{t(lang, 'glass.wakeActive')}</span>
+            </span>
+          )}
+          {tts.available && (
+            <button
+              type="button"
+              className={`glass-tool-btn ${tts.speaking ? 'is-active' : ''}`.trim()}
+              onClick={() => (tts.speaking ? tts.stop() : tts.speak(cardSpeech))}
+            >
+              {tts.speaking ? <IconStop size={16} /> : <IconVolume size={16} />}
+              <span>{tts.speaking ? t(lang, 'glass.ttsStop') : t(lang, 'glass.ttsSpeak')}</span>
+            </button>
+          )}
+          <a className="glass-call-112" href="tel:112" aria-label={t(lang, 'home.call112')}>
+            <IconPhone size={15} />
+            <span>112</span>
+          </a>
+        </div>
+      </header>
+
+      {hintVisible && (
+        <div className="hold-hint-toast" role="status" aria-live="polite">
+          {t(lang, 'glass.holdHint')}
+        </div>
+      )}
 
       <p className="show-prompt">{t(lang, 'card.showPrompt')}</p>
 
-      <article className={`official-card severity-${card.severity}`} lang="es">
-        <div className="officer-note">{tEs('card.officerNote')}</div>
-        <h2 className="official-title">{tEs(card.titleKey)}</h2>
-        <p className="official-summary">{tEs(card.summaryKey)}</p>
+      <article className={`glass-card severity-${card.severity}`} lang="es">
+        <div className="glass-card-top">
+          <span className={`severity-tag tag-${card.severity}`}>
+            {tEs(`card.severity.${card.severity}`)}
+          </span>
+          <p className="officer-note">{tEs('card.officerNote')}</p>
+        </div>
 
-        <div className="official-block flag">
+        <h1 className="official-title">{tEs(card.titleKey)}</h1>
+
+        <div className="official-block summary-block">
+          <span className="block-label">{tEs('card.label.summary')}</span>
+          <p>{tEs(card.summaryKey)}</p>
+        </div>
+
+        <div className="official-block flag-block">
           <span className="block-label">{tEs('card.label.redFlag')}</span>
           <p>{tEs(card.redFlagKey)}</p>
         </div>
 
-        <div className="official-block request">
+        <div className="official-block request-block">
           <span className="block-label">{tEs('card.label.request')}</span>
           <p>{tEs(card.requestKey)}</p>
         </div>
 
-        <div className="official-block rights">
-          <span className="block-label">{tEs('card.label.rights')}</span>
-          <p>{tEs(card.rightsKey)}</p>
-        </div>
-
         {lang !== 'es' && (
-          <details className="user-preview">
-            <summary>{t(lang, card.titleKey)}</summary>
-            <p>{t(lang, card.requestKey)}</p>
+          <details className="user-preview" lang={lang}>
+            <summary>{t(lang, 'card.translationToggle')}</summary>
+            <div className="user-preview-body">
+              <strong>{t(lang, card.titleKey)}</strong>
+              <p>{t(lang, card.summaryKey)}</p>
+              <p>{t(lang, card.requestKey)}</p>
+            </div>
           </details>
         )}
       </article>
 
-      {selectedReply && (
-        <div className="reply-banner" role="status">
-          <small>{t(lang, 'card.replySelected')}</small>
-          <strong>{t(lang, selectedReply)}</strong>
-        </div>
-      )}
+      <OfficerRepliesPanel lang={lang} scenarioId={scenarioId} />
 
-      <div className="replies-box">
-        <p className="replies-title">{t(lang, 'card.repliesTitle')}</p>
-        <div className="replies-grid">
-          {OFFICER_REPLIES.map((r) => (
-            <button key={r.id} className="reply-btn" lang="es" onClick={() => handleReply(r.id, r.labelKey)}>
-              {r.es}
-            </button>
-          ))}
-        </div>
-      </div>
+      <div className="escalation-wrap">
+        <button
+          type="button"
+          className={`btn-escalation-toggle ${escalationOpen ? 'is-open' : ''}`.trim()}
+          aria-expanded={escalationOpen}
+          onClick={() => setEscalationOpen((v) => !v)}
+        >
+          <IconShieldAlert size={18} />
+          <span>{escalationOpen ? t(lang, 'glass.escalationClose') : t(lang, 'glass.escalationOpen')}</span>
+        </button>
 
-      <div className="feedback-box">
-        {feedbackSent ? (
-          <p className="feedback-thanks">{t(lang, 'card.feedbackThanks')}</p>
-        ) : (
-          <>
-            <p>{t(lang, 'card.feedbackTitle')}</p>
-            <div className="feedback-row">
-              <button className="fb-btn" onClick={() => handleFeedback('yes')}>{t(lang, 'card.feedbackYes')}</button>
-              <button className="fb-btn" onClick={() => handleFeedback('partial')}>{t(lang, 'card.feedbackPart')}</button>
-              <button className="fb-btn" onClick={() => handleFeedback('no')}>{t(lang, 'card.feedbackNo')}</button>
-            </div>
-          </>
+        {escalationOpen && (
+          <EscalationPanel
+            lang={lang}
+            rightsKey={card.rightsKey}
+            ttsAvailable={tts.available}
+            ttsSpeaking={tts.speaking}
+            onSpeak={tts.speak}
+            onStop={tts.stop}
+          />
         )}
       </div>
+
+      <CardFeedbackBox lang={lang} scenarioId={scenarioId} />
 
       <p className="disclaimer">{t(lang, 'card.disclaimer')}</p>
     </section>

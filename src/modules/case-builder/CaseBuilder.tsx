@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { trackEvent } from '../../telemetry/beacon';
+import { IconEyeOff, IconFileText, IconLock } from '../../ui/Icons';
 
 interface Episode {
   id: string;
@@ -49,7 +50,11 @@ export function CaseBuilder({ lang, onQuickHide }: Props) {
       ...prev,
       { id: String(Date.now()), date, place, actor, facts: facts.trim(), evidence: evidence.trim() }
     ]);
-    setDate(''); setPlace(''); setActor(''); setFacts(''); setEvidence('');
+    setDate('');
+    setPlace('');
+    setActor('');
+    setFacts('');
+    setEvidence('');
   };
 
   const handlePrint = () => {
@@ -68,27 +73,51 @@ export function CaseBuilder({ lang, onQuickHide }: Props) {
         <strong>{t(lang, 'brand.tagline')}</strong> — solicarta.org
       </div>
       <div className="case-top no-print">
-        <span className="privacy-badge">🔒 {t(lang, 'case.privacyBadge')}</span>
-        <button className="btn-hide" onClick={onQuickHide}>{t(lang, 'case.quickHide')}</button>
+        <span className="privacy-badge">
+          <IconLock size={15} />
+          <span>{t(lang, 'case.privacyBadge')}</span>
+        </span>
+        <button type="button" className="btn-hide" onClick={onQuickHide}>
+          <IconEyeOff size={16} />
+          <span>{t(lang, 'case.quickHide')}</span>
+        </button>
       </div>
-      <h1>{t(lang, 'case.title')}</h1>
+      <h1 className="page-title">{t(lang, 'case.title')}</h1>
       <p className="subtitle no-print">{t(lang, 'case.subtitle')}</p>
 
       <form className="case-form no-print" onSubmit={handleAdd}>
-        <label>{t(lang, 'case.field.date')}<input value={date} onChange={(e) => setDate(e.target.value)} placeholder="2025-11" /></label>
-        <label>{t(lang, 'case.field.place')}<input value={place} onChange={(e) => setPlace(e.target.value)} /></label>
-        <label>{t(lang, 'case.field.actor')}<input value={actor} onChange={(e) => setActor(e.target.value)} /></label>
-        <label>{t(lang, 'case.field.facts')}<textarea rows={3} required value={facts} onChange={(e) => setFacts(e.target.value)} /></label>
-        <label>{t(lang, 'case.field.evidence')}<input value={evidence} onChange={(e) => setEvidence(e.target.value)} /></label>
+        <label>
+          {t(lang, 'case.field.date')}
+          <input value={date} onChange={(e) => setDate(e.target.value)} placeholder="2025-11" />
+        </label>
+        <label>
+          {t(lang, 'case.field.place')}
+          <input value={place} onChange={(e) => setPlace(e.target.value)} />
+        </label>
+        <label>
+          {t(lang, 'case.field.actor')}
+          <input value={actor} onChange={(e) => setActor(e.target.value)} />
+        </label>
+        <label>
+          {t(lang, 'case.field.facts')}
+          <textarea rows={3} required value={facts} onChange={(e) => setFacts(e.target.value)} />
+        </label>
+        <label>
+          {t(lang, 'case.field.evidence')}
+          <input value={evidence} onChange={(e) => setEvidence(e.target.value)} />
+        </label>
         <button className="btn-primary" type="submit">{t(lang, 'case.addBtn')}</button>
       </form>
 
       <div className="case-actions no-print">
-        <button className="btn-secondary" onClick={handlePrint} disabled={episodes.length === 0}>
-          📄 {t(lang, 'case.exportBtn')}
+        <button type="button" className="btn-secondary" onClick={handlePrint} disabled={episodes.length === 0}>
+          <IconFileText size={16} />
+          <span>{t(lang, 'case.exportBtn')}</span>
         </button>
         {episodes.length > 0 && (
-          <button className="btn-danger" onClick={handleWipe}>{t(lang, 'case.wipeBtn')}</button>
+          <button type="button" className="btn-danger" onClick={handleWipe}>
+            {t(lang, 'case.wipeBtn')}
+          </button>
         )}
       </div>
 
