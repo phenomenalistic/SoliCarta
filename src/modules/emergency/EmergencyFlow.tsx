@@ -14,9 +14,10 @@ interface Props {
   lang: Lang;
   offlineState: OfflineState;
   onGlassModeChange: (active: boolean) => void;
+  onOpenStats: () => void;
 }
 
-export function EmergencyFlow({ lang, offlineState, onGlassModeChange }: Props) {
+export function EmergencyFlow({ lang, offlineState, onGlassModeChange, onOpenStats }: Props) {
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [selectedChips, setSelectedChips] = useState<string[]>([]);
@@ -161,6 +162,7 @@ export function EmergencyFlow({ lang, offlineState, onGlassModeChange }: Props) 
         setBridgeOpen(true);
         trackEvent({ event: 'scenario_start', module: 'emergency', scenario_id: 'bridge', lang });
       }}
+      onOpenStats={onOpenStats}
     />
   );
 }

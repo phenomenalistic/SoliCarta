@@ -1,7 +1,7 @@
 import { SCENARIOS, t } from '../../engine/content';
 import type { Lang, Scenario } from '../../engine/schema';
 import type { OfflineState } from '../../pwa/offline';
-import { IconBridge, IconChevronRight, IconPhone, ScenarioIcon } from '../../ui/Icons';
+import { IconBarChart, IconBridge, IconChevronRight, IconPhone, ScenarioIcon } from '../../ui/Icons';
 import { OfflineBadge } from '../../ui/StatusBanners';
 
 const SECONDARY_LINES = [
@@ -15,9 +15,16 @@ interface Props {
   offlineState: OfflineState;
   onSelectScenario: (scenario: Scenario) => void;
   onOpenBridge: () => void;
+  onOpenStats: () => void;
 }
 
-export function EmergencyHomeView({ lang, offlineState, onSelectScenario, onOpenBridge }: Props) {
+export function EmergencyHomeView({
+  lang,
+  offlineState,
+  onSelectScenario,
+  onOpenBridge,
+  onOpenStats
+}: Props) {
   return (
     <section className="home-view">
       <div className="home-status-row">
@@ -77,6 +84,20 @@ export function EmergencyHomeView({ lang, offlineState, onSelectScenario, onOpen
       </div>
 
       <p className="disclaimer">{t(lang, 'card.disclaimer')}</p>
+
+      <div className="home-footer-links">
+        <a
+          href="/stats"
+          className="home-stats-link"
+          onClick={(e) => {
+            e.preventDefault();
+            onOpenStats();
+          }}
+        >
+          <IconBarChart size={15} />
+          <span>{t(lang, 'nav.openStats')}</span>
+        </a>
+      </div>
     </section>
   );
 }

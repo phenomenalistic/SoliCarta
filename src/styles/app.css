@@ -770,3 +770,42 @@
   border-block-start: 1px solid var(--sc-border-subtle);
   margin-block-start: 16px;
 }
+
+/* Sprint 4: discreet /stats footer link & lazy fallback */
+.brand-mark-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.home-footer-links {
+  display: flex;
+  justify-content: center;
+  margin-block-start: 10px;
+}
+
+.home-stats-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sc-muted);
+  text-decoration: none;
+  padding-block: 6px;
+  padding-inline: 12px;
+  border-radius: var(--sc-radius-pill);
+}
+
+.home-stats-link:hover {
+  color: var(--sc-navy);
+  background: var(--sc-surface-subtle);
+}
+
+.stats-lazy-loading {
+  text-align: center;
+  color: var(--sc-muted);
+  padding-block: 36px;
+}

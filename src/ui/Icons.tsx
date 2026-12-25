@@ -148,6 +148,13 @@ export const IconSort = (p: IconProps) => (
   <Svg {...p}><path d="M4 7h11M4 12h8M4 17h5M17 6v12m0 0-3-3m3 3 3-3" /></Svg>
 );
 
+export const IconBarChart = (p: IconProps) => (
+  <Svg {...p}><path d="M4 20h16M7 20v-7M12 20V9M17 20v-4" /></Svg>
+);
+export const IconGlobe = (p: IconProps) => (
+  <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></Svg>
+);
+
 export function ScenarioIcon({ id, size = 24 }: { id: ScenarioIconId; size?: number }) {
   if (id === 'medical') return <IconMedical size={size} />;
   if (id === 'injury') return <IconInjury size={size} />;

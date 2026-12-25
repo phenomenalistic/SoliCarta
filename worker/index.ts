@@ -1,72 +1,89 @@
-interface D1Database {
-  prepare(query: string): {
-    bind(...values: unknown[]): { run(): Promise<unknown> };
-    all(): Promise<{ results: unknown[] }>;
-  };
+import { isAllowedOrigin, MAX_BODY_BYTES, readBoundedJson } from './security';
+import { handlePublicStats } from './stats';
+import { handleDetailedStats } from './statsDetail';
+import type { Env, ExecutionContext } from './types';
+import { sanitizeEvents } from './validate';
+
+const INSERT_SQL =
+  'INSERT INTO telemetry_events (ts, event, module, scenario_id, step_id, outcome, lang, app_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff'
+    }
+  });
 }
 
-interface Fetcher {
-  fetch(input: Request | URL | string): Promise<Response>;
+async function handleEventIngest(request: Request, env: Env): Promise<Response> {
+  if (!isAllowedOrigin(request, env)) {
+    return json({ ok: false, error: 'forbidden_origin' }, 403);
+  }
+
+  const parsed = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (!parsed.ok) {
+    return json({ ok: false, error: parsed.error }, parsed.status);
+  }
+
+  const sanitized = sanitizeEvents(parsed.data);
+  if (!sanitized.ok) {
+    return json({ ok: false, error: 'invalid_payload' }, 400);
+  }
+
+  let stored = false;
+  if (env.DB && sanitized.events.length > 0) {
+    try {
+      const statements = sanitized.events.map((e) =>
+        env.DB!.prepare(INSERT_SQL).bind(
+          e.ts,
+          e.event,
+          e.module,
+          e.scenario_id,
+          e.step_id,
+          e.outcome,
+          e.lang,
+          e.app_version
+        )
+      );
+      await env.DB.batch(statements);
+      stored = true;
+    } catch {
+      return json({ ok: false, error: 'db_unavailable' }, 503);
+    }
+  }
+
+  return json({
+    ok: true,
+    accepted: sanitized.events.length,
+    dropped: sanitized.rawCount - sanitized.events.length,
+    stored
+  });
 }
-
-interface Env {
-  ASSETS: Fetcher;
-  DB?: D1Database;
-}
-
-const ALLOWED = new Set([
-  'app_open',
-  'scenario_start',
-  'card_shown',
-  'officer_reply',
-  'feedback',
-  'case_export'
-]);
-
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
-    if (url.pathname === '/api/event' && request.method === 'POST') {
-      try {
-        const body = (await request.json()) as { events?: Array<Record<string, unknown>> };
-        const events = Array.isArray(body?.events) ? body.events.slice(0, 50) : [];
-        if (env.DB && events.length > 0) {
-          for (const e of events) {
-            const name = typeof e.event === 'string' && ALLOWED.has(e.event) ? e.event : null;
-            if (!name) continue;
-            await env.DB.prepare(
-              'INSERT INTO telemetry_events (ts, event, module, scenario_id, step_id, outcome, lang, app_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-            )
-              .bind(
-                String(e.ts ?? new Date().toISOString()).slice(0, 32),
-                name,
-                String(e.module ?? 'emergency').slice(0, 20),
-                String(e.scenario_id ?? '').slice(0, 64),
-                String(e.step_id ?? '').slice(0, 64),
-                String(e.outcome ?? '').slice(0, 32),
-                String(e.lang ?? 'es').slice(0, 8),
-                String(e.app_version ?? '0.1.0').slice(0, 16)
-              )
-              .run();
-          }
-        }
-        return new Response(JSON.stringify({ ok: true, accepted: events.length }), { headers: JSON_HEADERS });
-      } catch {
-        return new Response(JSON.stringify({ ok: false }), { status: 400, headers: JSON_HEADERS });
-      }
+    if (url.pathname === '/api/event') {
+      if (request.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
+      return handleEventIngest(request, env);
     }
 
-    if (url.pathname === '/api/stats' && request.method === 'GET') {
-      if (!env.DB) {
-        return new Response(JSON.stringify({ status: 'no_db_bound', totals: [] }), { headers: JSON_HEADERS });
-      }
-      const res = await env.DB.prepare(
-        'SELECT event, scenario_id, outcome, lang, COUNT(*) as count FROM telemetry_events GROUP BY event, scenario_id, outcome, lang ORDER BY count DESC LIMIT 100'
-      ).all();
-      return new Response(JSON.stringify({ status: 'ok', totals: res.results }), { headers: JSON_HEADERS });
+    if (url.pathname === '/api/stats') {
+      if (request.method !== 'GET') return json({ ok: false, error: 'method_not_allowed' }, 405);
+      return handlePublicStats(request, env, ctx);
+    }
+
+    if (url.pathname === '/api/stats/detail') {
+      if (request.method !== 'GET') return json({ ok: false, error: 'method_not_allowed' }, 405);
+      return handleDetailedStats(request, env);
+    }
+
+    if (url.pathname.startsWith('/api/')) {
+      return json({ ok: false, error: 'not_found' }, 404);
     }
 
     return env.ASSETS.fetch(new URL('/', request.url));
