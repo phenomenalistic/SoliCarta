@@ -15,6 +15,7 @@ export const ScenarioIconSchema = z.enum([
 export const OptionSchema = z
   .object({
     labelKey: z.string().min(1),
+    keywordsKey: z.string().min(1).optional(),
     nextStep: z.string().min(1).optional(),
     nextCard: z.string().min(1).optional()
   })
@@ -60,6 +61,7 @@ export const ScenarioSchema = z.object({
   icon: ScenarioIconSchema,
   titleKey: z.string().min(1),
   subtitleKey: z.string().min(1),
+  keywordsKey: z.string().min(1).optional(),
   startStep: z.string().min(1),
   steps: z.record(z.string(), StepSchema),
   cards: z.record(z.string(), CardSchema)

@@ -45,7 +45,7 @@ export async function handleDetailedStats(request: Request, env: Env): Promise<R
       env.DB.prepare(
         `SELECT scenario_id, event, COUNT(*) AS count
         FROM telemetry_events WHERE scenario_id != '' AND ts >= ?
-        GROUP BY scenario_id, event ORDER BY count DESC LIMIT 40`
+        GROUP BY scenario_id, event ORDER BY count DESC LIMIT 80`
       ).bind(sinceIso),
       env.DB.prepare(
         `SELECT outcome, COUNT(*) AS count

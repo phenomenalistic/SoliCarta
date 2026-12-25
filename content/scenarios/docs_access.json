@@ -9,8 +9,12 @@
       "kind": "choice",
       "questionKey": "docs.q.type",
       "options": [
-        { "labelKey": "docs.opt.noSip", "nextStep": "chips_no_sip" },
-        { "labelKey": "docs.opt.asylumDoc", "nextStep": "chips_asylum_doc" }
+        { "labelKey": "docs.opt.noSip", "keywordsKey": "docs.kw.noSip", "nextStep": "chips_no_sip" },
+        { "labelKey": "docs.opt.healthCenter", "keywordsKey": "docs.kw.healthCenter", "nextStep": "chips_health_center" },
+        { "labelKey": "docs.opt.asylumDoc", "keywordsKey": "docs.kw.asylumDoc", "nextStep": "chips_asylum_doc" },
+        { "labelKey": "docs.opt.empadronamiento", "keywordsKey": "docs.kw.empadronamiento", "nextStep": "chips_empadronamiento" },
+        { "labelKey": "docs.opt.bank", "keywordsKey": "docs.kw.bank", "nextStep": "chips_bank" },
+        { "labelKey": "docs.opt.workTransit", "keywordsKey": "docs.kw.workTransit", "nextStep": "chips_work_transit" }
       ]
     },
     "chips_no_sip": {
@@ -22,6 +26,20 @@
         { "id": "acute_today", "labelKey": "chip.doc.acuteToday.label", "factKey": "chip.doc.acuteToday.fact", "elevatesTo": "critical" },
         { "id": "hoja", "labelKey": "chip.doc.hoja.label", "factKey": "chip.doc.hoja.fact" },
         { "id": "waiting", "labelKey": "chip.doc.waiting.label", "factKey": "chip.doc.waiting.fact" },
+        { "id": "acogida", "labelKey": "chip.doc.acogida.label", "factKey": "chip.doc.acogida.fact" },
+        { "id": "stamped", "labelKey": "chip.sh.stamped.label", "factKey": "chip.sh.stamped.fact", "extraRequestKey": "extra.stamped" }
+      ]
+    },
+    "chips_health_center": {
+      "kind": "chips",
+      "questionKey": "docs.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_health_center",
+      "chips": [
+        { "id": "hoja", "labelKey": "chip.doc.hoja.label", "factKey": "chip.doc.hoja.fact" },
+        { "id": "have_padron", "labelKey": "chip.doc.havePadron.label", "factKey": "chip.doc.havePadron.fact" },
+        { "id": "no_padron", "labelKey": "chip.doc.noPadron.label", "factKey": "chip.doc.noPadron.fact" },
+        { "id": "need_chronic", "labelKey": "chip.doc.needChronic.label", "factKey": "chip.doc.needChronic.fact", "elevatesTo": "high" },
         { "id": "acogida", "labelKey": "chip.doc.acogida.label", "factKey": "chip.doc.acogida.fact" },
         { "id": "stamped", "labelKey": "chip.sh.stamped.label", "factKey": "chip.sh.stamped.fact", "extraRequestKey": "extra.stamped" }
       ]
@@ -38,6 +56,48 @@
         { "id": "interpreter", "labelKey": "chip.common.interpreter.label", "factKey": "chip.common.interpreter.fact", "extraRequestKey": "extra.interpreter" },
         { "id": "lawyer", "labelKey": "chip.doc.lawyer.label", "factKey": "chip.doc.lawyer.fact", "extraRequestKey": "extra.lawyer" }
       ]
+    },
+    "chips_empadronamiento": {
+      "kind": "chips",
+      "questionKey": "docs.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_empadronamiento",
+      "chips": [
+        { "id": "shelter_letter", "labelKey": "chip.doc.shelterLetter.label", "factKey": "chip.doc.shelterLetter.fact" },
+        { "id": "no_lease", "labelKey": "chip.doc.noLease.label", "factKey": "chip.doc.noLease.fact", "elevatesTo": "high" },
+        { "id": "hoja", "labelKey": "chip.doc.hoja.label", "factKey": "chip.doc.hoja.fact" },
+        { "id": "need_for_health", "labelKey": "chip.doc.needForHealth.label", "factKey": "chip.doc.needForHealth.fact", "elevatesTo": "high" },
+        { "id": "stamped", "labelKey": "chip.sh.stamped.label", "factKey": "chip.sh.stamped.fact", "extraRequestKey": "extra.stamped" },
+        { "id": "interpreter", "labelKey": "chip.common.interpreter.label", "factKey": "chip.common.interpreter.fact", "extraRequestKey": "extra.interpreter" }
+      ]
+    },
+    "chips_bank": {
+      "kind": "chips",
+      "questionKey": "docs.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_bank",
+      "chips": [
+        { "id": "hoja", "labelKey": "chip.doc.hoja.label", "factKey": "chip.doc.hoja.fact" },
+        { "id": "have_padron", "labelKey": "chip.doc.havePadron.label", "factKey": "chip.doc.havePadron.fact" },
+        { "id": "bank_refused", "labelKey": "chip.doc.bankRefused.label", "factKey": "chip.doc.bankRefused.fact", "elevatesTo": "high" },
+        { "id": "need_salary", "labelKey": "chip.doc.needSalary.label", "factKey": "chip.doc.needSalary.fact" },
+        { "id": "stamped", "labelKey": "chip.sh.stamped.label", "factKey": "chip.sh.stamped.fact", "extraRequestKey": "extra.stamped" },
+        { "id": "interpreter", "labelKey": "chip.common.interpreter.label", "factKey": "chip.common.interpreter.fact", "extraRequestKey": "extra.interpreter" }
+      ]
+    },
+    "chips_work_transit": {
+      "kind": "chips",
+      "questionKey": "docs.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_work_transit",
+      "chips": [
+        { "id": "work_auth", "labelKey": "chip.doc.workAuth.label", "factKey": "chip.doc.workAuth.fact" },
+        { "id": "work_employer", "labelKey": "chip.doc.workEmployer.label", "factKey": "chip.doc.workEmployer.fact", "elevatesTo": "high" },
+        { "id": "transit_fine", "labelKey": "chip.doc.transitFine.label", "factKey": "chip.doc.transitFine.fact", "elevatesTo": "high" },
+        { "id": "ticket_issue", "labelKey": "chip.doc.ticketIssue.label", "factKey": "chip.doc.ticketIssue.fact" },
+        { "id": "stamped", "labelKey": "chip.sh.stamped.label", "factKey": "chip.sh.stamped.fact", "extraRequestKey": "extra.stamped" },
+        { "id": "interpreter", "labelKey": "chip.common.interpreter.label", "factKey": "chip.common.interpreter.fact", "extraRequestKey": "extra.interpreter" }
+      ]
     }
   },
   "cards": {
@@ -49,12 +109,44 @@
       "requestKey": "docs.card.noSip.request",
       "rightsKey": "medical.card.rights"
     },
+    "card_health_center": {
+      "severity": "medium",
+      "titleKey": "docs.card.healthCenter.title",
+      "summaryKey": "docs.card.healthCenter.summary",
+      "redFlagKey": "docs.card.healthCenter.redFlag",
+      "requestKey": "docs.card.healthCenter.request",
+      "rightsKey": "docs.card.rights"
+    },
     "card_asylum_doc": {
       "severity": "medium",
       "titleKey": "docs.card.asylumDoc.title",
       "summaryKey": "docs.card.asylumDoc.summary",
       "redFlagKey": "docs.card.asylumDoc.redFlag",
       "requestKey": "docs.card.asylumDoc.request",
+      "rightsKey": "docs.card.rights"
+    },
+    "card_empadronamiento": {
+      "severity": "medium",
+      "titleKey": "docs.card.empadronamiento.title",
+      "summaryKey": "docs.card.empadronamiento.summary",
+      "redFlagKey": "docs.card.empadronamiento.redFlag",
+      "requestKey": "docs.card.empadronamiento.request",
+      "rightsKey": "docs.card.rights"
+    },
+    "card_bank": {
+      "severity": "medium",
+      "titleKey": "docs.card.bank.title",
+      "summaryKey": "docs.card.bank.summary",
+      "redFlagKey": "docs.card.bank.redFlag",
+      "requestKey": "docs.card.bank.request",
+      "rightsKey": "docs.card.bankRights"
+    },
+    "card_work_transit": {
+      "severity": "medium",
+      "titleKey": "docs.card.workTransit.title",
+      "summaryKey": "docs.card.workTransit.summary",
+      "redFlagKey": "docs.card.workTransit.redFlag",
+      "requestKey": "docs.card.workTransit.request",
       "rightsKey": "docs.card.rights"
     }
   }

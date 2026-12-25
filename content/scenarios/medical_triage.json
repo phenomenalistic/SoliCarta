@@ -9,9 +9,56 @@
       "kind": "choice",
       "questionKey": "medTriage.q.type",
       "options": [
-        { "labelKey": "medTriage.opt.poisoning", "nextStep": "chips_poisoning" },
-        { "labelKey": "medTriage.opt.acute", "nextStep": "chips_acute" },
-        { "labelKey": "medTriage.opt.mental", "nextStep": "chips_mental" }
+        { "labelKey": "medTriage.opt.acute", "keywordsKey": "medTriage.kw.acute", "nextStep": "chips_acute" },
+        { "labelKey": "medTriage.opt.allergy", "keywordsKey": "medTriage.kw.allergy", "nextStep": "chips_allergy" },
+        { "labelKey": "medTriage.opt.pregnancy", "keywordsKey": "medTriage.kw.pregnancy", "nextStep": "chips_pregnancy" },
+        { "labelKey": "medTriage.opt.poisoning", "keywordsKey": "medTriage.kw.poisoning", "nextStep": "chips_poisoning" },
+        { "labelKey": "medTriage.opt.fever", "keywordsKey": "medTriage.kw.fever", "nextStep": "chips_fever" },
+        { "labelKey": "medTriage.opt.chronicMeds", "keywordsKey": "medTriage.kw.chronicMeds", "nextStep": "chips_chronic_meds" },
+        { "labelKey": "medTriage.opt.dental", "keywordsKey": "medTriage.kw.dental", "nextStep": "chips_dental" },
+        { "labelKey": "medTriage.opt.mental", "keywordsKey": "medTriage.kw.mental", "nextStep": "chips_mental" }
+      ]
+    },
+    "chips_acute": {
+      "kind": "chips",
+      "questionKey": "medTriage.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_acute",
+      "chips": [
+        { "id": "chest_breath", "labelKey": "chip.med.chestBreath.label", "factKey": "chip.med.chestBreath.fact", "elevatesTo": "critical" },
+        { "id": "faint", "labelKey": "chip.med.faint.label", "factKey": "chip.med.faint.fact", "elevatesTo": "critical" },
+        { "id": "severe_pain", "labelKey": "chip.med.severePain.label", "factKey": "chip.med.severePain.fact", "elevatesTo": "high" },
+        { "id": "blood_fever", "labelKey": "chip.med.bloodFever.label", "factKey": "chip.med.bloodFever.fact", "elevatesTo": "critical" },
+        { "id": "chronic", "labelKey": "chip.med.chronic.label", "factKey": "chip.med.chronic.fact", "elevatesTo": "high" },
+        { "id": "meds", "labelKey": "chip.med.meds.label", "factKey": "chip.med.meds.fact" }
+      ]
+    },
+    "chips_allergy": {
+      "kind": "chips",
+      "questionKey": "medTriage.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_allergy",
+      "chips": [
+        { "id": "throat_swell", "labelKey": "chip.med.throatSwell.label", "factKey": "chip.med.throatSwell.fact", "elevatesTo": "critical" },
+        { "id": "wheezing", "labelKey": "chip.med.wheezing.label", "factKey": "chip.med.wheezing.fact", "elevatesTo": "critical" },
+        { "id": "rash", "labelKey": "chip.med.rash.label", "factKey": "chip.med.rash.fact", "elevatesTo": "high" },
+        { "id": "trigger", "labelKey": "chip.med.trigger.label", "factKey": "chip.med.trigger.fact" },
+        { "id": "dizzy", "labelKey": "chip.med.dizzy.label", "factKey": "chip.med.dizzy.fact", "elevatesTo": "critical" },
+        { "id": "epipen", "labelKey": "chip.med.epipen.label", "factKey": "chip.med.epipen.fact", "elevatesTo": "critical" }
+      ]
+    },
+    "chips_pregnancy": {
+      "kind": "chips",
+      "questionKey": "medTriage.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_pregnancy",
+      "chips": [
+        { "id": "heavy_bleed", "labelKey": "chip.med.heavyBleed.label", "factKey": "chip.med.heavyBleed.fact", "elevatesTo": "critical" },
+        { "id": "preg_pain", "labelKey": "chip.med.pregPain.label", "factKey": "chip.med.pregPain.fact", "elevatesTo": "critical" },
+        { "id": "waters", "labelKey": "chip.med.waters.label", "factKey": "chip.med.waters.fact", "elevatesTo": "critical" },
+        { "id": "preg_weeks", "labelKey": "chip.med.pregWeeks.label", "factKey": "chip.med.pregWeeks.fact", "elevatesTo": "high" },
+        { "id": "dizzy", "labelKey": "chip.med.dizzy.label", "factKey": "chip.med.dizzy.fact", "elevatesTo": "critical" },
+        { "id": "blood_fever", "labelKey": "chip.med.bloodFever.label", "factKey": "chip.med.bloodFever.fact", "elevatesTo": "critical" }
       ]
     },
     "chips_poisoning": {
@@ -28,17 +75,45 @@
         { "id": "meds", "labelKey": "chip.med.meds.label", "factKey": "chip.med.meds.fact" }
       ]
     },
-    "chips_acute": {
+    "chips_fever": {
       "kind": "chips",
       "questionKey": "medTriage.q.chips",
       "hintKey": "chips.optionalHint",
-      "nextCard": "card_acute",
+      "nextCard": "card_fever",
       "chips": [
+        { "id": "fever_high", "labelKey": "chip.med.feverHigh.label", "factKey": "chip.med.feverHigh.fact", "elevatesTo": "critical" },
+        { "id": "hard_cough", "labelKey": "chip.med.hardCough.label", "factKey": "chip.med.hardCough.fact", "elevatesTo": "high" },
         { "id": "chest_breath", "labelKey": "chip.med.chestBreath.label", "factKey": "chip.med.chestBreath.fact", "elevatesTo": "critical" },
-        { "id": "faint", "labelKey": "chip.med.faint.label", "factKey": "chip.med.faint.fact", "elevatesTo": "critical" },
-        { "id": "severe_pain", "labelKey": "chip.med.severePain.label", "factKey": "chip.med.severePain.fact", "elevatesTo": "high" },
+        { "id": "days3", "labelKey": "chip.med.days3.label", "factKey": "chip.med.days3.fact", "elevatesTo": "high" },
+        { "id": "dizzy", "labelKey": "chip.med.dizzy.label", "factKey": "chip.med.dizzy.fact", "elevatesTo": "critical" },
+        { "id": "chronic", "labelKey": "chip.med.chronic.label", "factKey": "chip.med.chronic.fact", "elevatesTo": "high" }
+      ]
+    },
+    "chips_chronic_meds": {
+      "kind": "chips",
+      "questionKey": "medTriage.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_chronic_meds",
+      "chips": [
+        { "id": "hiv_art", "labelKey": "chip.med.hivArt.label", "factKey": "chip.med.hivArt.fact", "elevatesTo": "critical" },
+        { "id": "insulin", "labelKey": "chip.med.insulin.label", "factKey": "chip.med.insulin.fact", "elevatesTo": "critical" },
+        { "id": "asthma_heart", "labelKey": "chip.med.asthmaHeart.label", "factKey": "chip.med.asthmaHeart.fact", "elevatesTo": "critical" },
+        { "id": "hormone_psych", "labelKey": "chip.med.hormonePsych.label", "factKey": "chip.med.hormonePsych.fact", "elevatesTo": "high" },
+        { "id": "out_now", "labelKey": "chip.med.outNow.label", "factKey": "chip.med.outNow.fact", "elevatesTo": "critical" },
+        { "id": "have_pack", "labelKey": "chip.med.havePack.label", "factKey": "chip.med.havePack.fact" }
+      ]
+    },
+    "chips_dental": {
+      "kind": "chips",
+      "questionKey": "medTriage.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_dental",
+      "chips": [
+        { "id": "cheek_swell", "labelKey": "chip.med.cheekSwell.label", "factKey": "chip.med.cheekSwell.fact", "elevatesTo": "high" },
+        { "id": "swallow_hard", "labelKey": "chip.med.swallowHard.label", "factKey": "chip.med.swallowHard.fact", "elevatesTo": "critical" },
         { "id": "blood_fever", "labelKey": "chip.med.bloodFever.label", "factKey": "chip.med.bloodFever.fact", "elevatesTo": "critical" },
-        { "id": "chronic", "labelKey": "chip.med.chronic.label", "factKey": "chip.med.chronic.fact", "elevatesTo": "high" },
+        { "id": "severe_pain", "labelKey": "chip.med.severePain.label", "factKey": "chip.med.severePain.fact", "elevatesTo": "high" },
+        { "id": "pus_bleed", "labelKey": "chip.med.pusBleed.label", "factKey": "chip.med.pusBleed.fact", "elevatesTo": "high" },
         { "id": "meds", "labelKey": "chip.med.meds.label", "factKey": "chip.med.meds.fact" }
       ]
     },
@@ -57,6 +132,30 @@
     }
   },
   "cards": {
+    "card_acute": {
+      "severity": "critical",
+      "titleKey": "medTriage.card.acute.title",
+      "summaryKey": "medTriage.card.acute.summary",
+      "redFlagKey": "medTriage.card.acute.redFlag",
+      "requestKey": "medTriage.card.acute.request",
+      "rightsKey": "medical.card.rights"
+    },
+    "card_allergy": {
+      "severity": "critical",
+      "titleKey": "medTriage.card.allergy.title",
+      "summaryKey": "medTriage.card.allergy.summary",
+      "redFlagKey": "medTriage.card.allergy.redFlag",
+      "requestKey": "medTriage.card.allergy.request",
+      "rightsKey": "medical.card.rights"
+    },
+    "card_pregnancy": {
+      "severity": "critical",
+      "titleKey": "medTriage.card.pregnancy.title",
+      "summaryKey": "medTriage.card.pregnancy.summary",
+      "redFlagKey": "medTriage.card.pregnancy.redFlag",
+      "requestKey": "medTriage.card.pregnancy.request",
+      "rightsKey": "medical.card.rights"
+    },
     "card_poisoning": {
       "severity": "high",
       "titleKey": "medTriage.card.poisoning.title",
@@ -65,12 +164,28 @@
       "requestKey": "medTriage.card.poisoning.request",
       "rightsKey": "medical.card.rights"
     },
-    "card_acute": {
-      "severity": "critical",
-      "titleKey": "medTriage.card.acute.title",
-      "summaryKey": "medTriage.card.acute.summary",
-      "redFlagKey": "medTriage.card.acute.redFlag",
-      "requestKey": "medTriage.card.acute.request",
+    "card_fever": {
+      "severity": "high",
+      "titleKey": "medTriage.card.fever.title",
+      "summaryKey": "medTriage.card.fever.summary",
+      "redFlagKey": "medTriage.card.fever.redFlag",
+      "requestKey": "medTriage.card.fever.request",
+      "rightsKey": "medical.card.rights"
+    },
+    "card_chronic_meds": {
+      "severity": "high",
+      "titleKey": "medTriage.card.chronicMeds.title",
+      "summaryKey": "medTriage.card.chronicMeds.summary",
+      "redFlagKey": "medTriage.card.chronicMeds.redFlag",
+      "requestKey": "medTriage.card.chronicMeds.request",
+      "rightsKey": "medical.card.rights"
+    },
+    "card_dental": {
+      "severity": "medium",
+      "titleKey": "medTriage.card.dental.title",
+      "summaryKey": "medTriage.card.dental.summary",
+      "redFlagKey": "medTriage.card.dental.redFlag",
+      "requestKey": "medTriage.card.dental.request",
       "rightsKey": "medical.card.rights"
     },
     "card_mental": {

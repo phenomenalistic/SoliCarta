@@ -129,7 +129,7 @@ export function StatsDetailPanel({ lang, win }: Props) {
                   <p className="stats-empty-inline">{t(lang, 'stats.detail.noRows')}</p>
                 ) : (
                   <ul className="stats-kv-list">
-                    {detail.subcards.slice(0, 12).map((row) => (
+                    {detail.subcards.slice(0, 30).map((row) => (
                       <li key={`${row.scenario_id}-${row.event}`}>
                         <code dir="ltr">{row.scenario_id}</code>
                         <span className="stats-muted-meta">{row.event}</span>

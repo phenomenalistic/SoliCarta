@@ -36,7 +36,7 @@ describe('SoliCarta Quality Gates', () => {
     ) as Record<Lang, Record<string, string>>;
 
     const esKeys = Object.keys(dicts.es).sort();
-    expect(esKeys.length).toBeGreaterThan(500);
+    expect(esKeys.length).toBeGreaterThan(750);
 
     for (const lang of SUPPORTED_LANGS) {
       expect(Object.keys(dicts[lang]).sort(), `Key parity failed for ${lang}`).toEqual(esKeys);
@@ -46,39 +46,55 @@ describe('SoliCarta Quality Gates', () => {
     }
   });
 
-  it('provides a neutral ES-navigator card header without language-barrier phrasing in ES mode', async () => {
+  it('provides a neutral ES-navigator card header and forbids language-barrier phrasing across all ES cards', async () => {
     const es = await loadDictionary('es');
     expect(getOfficerNoteKey('es')).toBe('card.officerNoteEs');
     for (const nonEs of ['ar', 'en', 'fr', 'ru', 'uk'] as const) {
       expect(getOfficerNoteKey(nonEs)).toBe('card.officerNote');
     }
 
-    const esNote = es['card.officerNoteEs'].toLowerCase();
-    expect(esNote).not.toContain('no domina el español');
-    expect(esNote).not.toContain('no habla español');
-    expect(esNote).not.toContain('barrera de idioma');
+    const forbidden = ['no domina el español', 'no habla español', 'barrera de idioma'];
+    const keysToCheck = new Set<string>(['card.officerNoteEs']);
 
-    for (const key of [
-      'docs.card.asylumDoc.summary',
-      'docs.card.asylumDoc.redFlag',
-      'bridge.summary.medical',
-      'bridge.summary.police',
-      'bridge.summary.office'
-    ]) {
-      expect(es[key].toLowerCase(), `Language-barrier text leaked in es.${key}`).not.toContain(
-        'barrera de idioma'
-      );
+    for (const sc of SCENARIOS) {
+      for (const card of Object.values(sc.cards)) {
+        keysToCheck.add(card.titleKey);
+        keysToCheck.add(card.summaryKey);
+        keysToCheck.add(card.redFlagKey);
+        keysToCheck.add(card.requestKey);
+        keysToCheck.add(card.rightsKey);
+      }
+      for (const step of Object.values(sc.steps)) {
+        if (step.kind === 'chips') {
+          for (const chip of step.chips) {
+            keysToCheck.add(chip.factKey);
+            if (chip.extraRequestKey) keysToCheck.add(chip.extraRequestKey);
+          }
+        }
+      }
+    }
+    for (const rec of BRIDGE_CONFIG.recipients) keysToCheck.add(rec.summaryKey);
+
+    for (const key of keysToCheck) {
+      const low = es[key].toLowerCase();
+      for (const phrase of forbidden) {
+        expect(low, `Language-barrier phrase "${phrase}" leaked in es.${key}`).not.toContain(phrase);
+      }
     }
   });
 
-  it('validates all 6 scenarios, chips, bridge config, and officer replies', async () => {
+  it('validates all 6 scenarios (29 branches), keywords, chips, bridge config, and officer replies', async () => {
     expect(SCENARIOS.length).toBe(6);
+    const totalCards = SCENARIOS.reduce((sum, sc) => sum + Object.keys(sc.cards).length, 0);
+    expect(totalCards).toBe(29);
+
     const es = await loadDictionary('es');
     const keys = new Set(Object.keys(es));
 
     for (const sc of SCENARIOS) {
       expect(keys.has(sc.titleKey), sc.titleKey).toBe(true);
       expect(keys.has(sc.subtitleKey), sc.subtitleKey).toBe(true);
+      if (sc.keywordsKey) expect(keys.has(sc.keywordsKey), sc.keywordsKey).toBe(true);
       expect(sc.steps[sc.startStep]).toBeDefined();
 
       for (const step of Object.values(sc.steps)) {
@@ -86,6 +102,7 @@ describe('SoliCarta Quality Gates', () => {
         if (step.kind === 'choice') {
           for (const opt of step.options) {
             expect(keys.has(opt.labelKey), opt.labelKey).toBe(true);
+            if (opt.keywordsKey) expect(keys.has(opt.keywordsKey), opt.keywordsKey).toBe(true);
             if (opt.nextStep) expect(sc.steps[opt.nextStep]).toBeDefined();
             if (opt.nextCard) expect(sc.cards[opt.nextCard]).toBeDefined();
           }
@@ -185,6 +202,7 @@ describe('SoliCarta Quality Gates', () => {
       expect(matches, `Unexpected ALL-CAPS in es.${key}: ${matches.join(', ')}`).toEqual([]);
     }
   });
+
   it('keeps technical jargon out of everyday user screens and inside the NGO technical block', async () => {
     const jargonRe = /AES-256-GCM|PBKDF2|IndexedDB|Zero-PII|Cache API|\.solicarta|Web Crypto/i;
     for (const lang of SUPPORTED_LANGS) {

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { BRIDGE_CONFIG, SCENARIOS } from '../src/engine/content';
 import { sliceSafeBatch, type TelemetryEvent } from '../src/telemetry/beacon';
 import worker from '../worker/index';
 import type { D1Database, D1PreparedStatement, EdgeCache, Env } from '../worker/types';
@@ -338,5 +339,67 @@ describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
     expect(batchCalls.length).toBe(1);
     const langs = batchCalls[0].map((q) => q.params[6]);
     expect(langs).toEqual(['uk', 'ar', 'fr', 'en']);
+  });
+  it('whitelists every single card branch across all 6 scenarios and bridge combos without dropping', async () => {
+    const { db, batchCalls } = createMockDb();
+    const env = createMockEnv({ DB: db });
+
+    const allTags: string[] = [];
+    for (const sc of SCENARIOS) {
+      for (const cardId of Object.keys(sc.cards)) {
+        allTags.push(`${sc.id}:${cardId}`);
+      }
+    }
+    for (const rec of BRIDGE_CONFIG.recipients) {
+      for (const urg of BRIDGE_CONFIG.urgencies) {
+        allTags.push(`bridge:${rec.id}:${urg.id}`);
+      }
+    }
+    expect(allTags.length).toBe(29 + 12);
+
+    // Send in chunks of 25 (below MAX_BATCH_EVENTS = 30)
+    const savedTags: string[] = [];
+    for (let i = 0; i < allTags.length; i += 25) {
+      const chunk = allTags.slice(i, i + 25);
+      const req = new Request('https://solicarta.org/api/event', {
+        method: 'POST',
+        headers: { Origin: 'https://solicarta.org', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          events: chunk.map((tag) => ({
+            event: 'card_shown',
+            module: 'emergency',
+            scenario_id: tag,
+            lang: 'es',
+            app_version: '0.1.0'
+          }))
+        })
+      });
+      const res = await worker.fetch(req, env);
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { accepted: number; dropped: number };
+      expect(body.accepted).toBe(chunk.length);
+      expect(body.dropped).toBe(0);
+    }
+
+    for (const call of batchCalls) {
+      for (const q of call) savedTags.push(String(q.params[3]));
+    }
+    expect(savedTags).toEqual(allTags);
+
+    // Reject unknown/invented sub-card tags (scrubbed to empty string)
+    const fakeReq = new Request('https://solicarta.org/api/event', {
+      method: 'POST',
+      headers: { Origin: 'https://solicarta.org', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        events: [
+          { event: 'card_shown', module: 'emergency', scenario_id: 'medical_triage:card_invented', lang: 'es' },
+          { event: 'card_shown', module: 'emergency', scenario_id: 'bridge:unknown:high', lang: 'es' }
+        ]
+      })
+    });
+    const fakeRes = await worker.fetch(fakeReq, env);
+    expect(fakeRes.status).toBe(200);
+    const lastBatch = batchCalls[batchCalls.length - 1];
+    expect(lastBatch.map((q) => q.params[3])).toEqual(['', '']);
   });
 });
