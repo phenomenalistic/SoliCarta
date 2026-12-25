@@ -38,3 +38,14 @@ describe('PWA Armor Utilities', () => {
     expect(findSpanishVoice([{ lang: 'es-AR', localService: false, name: 'AR' }])?.name).toBe('AR');
   });
 });
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+describe('Service Worker Safety', () => {
+  it('excludes redirecting /index.html from precache and uses stripRedirect', () => {
+    const gen = fs.readFileSync(path.resolve('tools/generate-sw.mjs'), 'utf8');
+    expect(gen).toContain("entry.name !== 'index.html'");
+    expect(gen).toContain('stripRedirect');
+  });
+});

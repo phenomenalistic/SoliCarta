@@ -13,7 +13,7 @@ export async function verifyCacheReady(): Promise<boolean> {
       const cache = await caches.open(name);
       const keys = await cache.keys();
       const paths = keys.map((req) => new URL(req.url).pathname);
-      const hasShell = paths.includes('/') || paths.includes('/index.html');
+      const hasShell = paths.includes('/');
       const hasAssets = paths.some((p) => p.startsWith('/assets/'));
       if (hasShell && (hasAssets || paths.length >= 2)) {
         return true;
@@ -29,7 +29,6 @@ export function usePwaStatus() {
   const [offlineState, setOfflineState] = useState<OfflineState>('unavailable');
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const regRef = useRef<ServiceWorkerRegistration | null>(null);
-  const userRequestedReloadRef = useRef(false);
 
   const evaluateStatus = useCallback(async (installing = false) => {
     const online = typeof navigator === 'undefined' ? true : navigator.onLine;
@@ -73,12 +72,13 @@ export function usePwaStatus() {
       };
     }
 
+    const hadControllerAtStart = Boolean(navigator.serviceWorker.controller);
+
     const onControllerChange = () => {
-      if (userRequestedReloadRef.current) {
-        window.location.reload();
-        return;
-      }
       void evaluateStatus(false);
+      if (hadControllerAtStart) {
+        setUpdateAvailable(true);
+      }
     };
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
 
@@ -89,7 +89,7 @@ export function usePwaStatus() {
         if (!active) return;
         regRef.current = reg;
 
-        if (reg.waiting && navigator.serviceWorker.controller) {
+        if (reg.waiting && hadControllerAtStart) {
           setUpdateAvailable(true);
         }
         if (reg.installing) {
@@ -101,11 +101,10 @@ export function usePwaStatus() {
           if (!worker) return;
           void evaluateStatus(true);
           worker.addEventListener('statechange', () => {
-            if (worker.state === 'installed') {
-              if (navigator.serviceWorker.controller) {
+            if (worker.state === 'activated' || worker.state === 'installed') {
+              void evaluateStatus(false);
+              if (hadControllerAtStart && worker.state === 'installed') {
                 setUpdateAvailable(true);
-              } else {
-                void evaluateStatus(false);
               }
             }
           });
@@ -130,9 +129,10 @@ export function usePwaStatus() {
 
   const applyUpdate = useCallback(() => {
     const waiting = regRef.current?.waiting;
-    if (!waiting) return;
-    userRequestedReloadRef.current = true;
-    waiting.postMessage({ type: 'SKIP_WAITING' });
+    if (waiting) {
+      waiting.postMessage({ type: 'SKIP_WAITING' });
+    }
+    window.location.reload();
   }, []);
 
   return { offlineState, updateAvailable, applyUpdate };

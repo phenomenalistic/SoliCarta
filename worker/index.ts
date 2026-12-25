@@ -69,6 +69,6 @@ export default {
       return new Response(JSON.stringify({ status: 'ok', totals: res.results }), { headers: JSON_HEADERS });
     }
 
-    return env.ASSETS.fetch(new URL('/index.html', request.url));
+    return env.ASSETS.fetch(new URL('/', request.url));
   }
 };
