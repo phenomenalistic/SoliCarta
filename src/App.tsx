@@ -1,6 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { t } from './engine/content';
-import { LANG_STORAGE_KEY, resolveBrowserLang, SUPPORTED_LANGS } from './engine/lang';
+import { isDictLoaded, loadDictionary, t } from './engine/content';
+import {
+  getLangDir,
+  LANG_NATIVE_NAMES,
+  LANG_STORAGE_KEY,
+  resolveBrowserLang,
+  SUPPORTED_LANGS
+} from './engine/lang';
 import type { Lang } from './engine/schema';
 import { CaseBuilder } from './modules/case-builder/CaseBuilder';
 import { EmergencyFlow } from './modules/emergency/EmergencyFlow';
@@ -17,13 +23,32 @@ function readRoute(): 'app' | 'stats' {
   return window.location.pathname.startsWith('/stats') ? 'stats' : 'app';
 }
 
-export function App() {
-  const [lang, setLang] = useState<Lang>(() => resolveBrowserLang());
+interface AppProps {
+  initialLang?: Lang;
+}
+
+export function App({ initialLang }: AppProps) {
+  const [lang, setLang] = useState<Lang>(() => initialLang ?? resolveBrowserLang());
+  const [dictTick, setDictTick] = useState(0);
   const [route, setRoute] = useState<'app' | 'stats'>(() => readRoute());
   const [tab, setTab] = useState<'emergency' | 'case'>('emergency');
   const [glassMode, setGlassMode] = useState(false);
   const trackedOpenRef = useRef(false);
+  const langReqRef = useRef(0);
   const { offlineState, updateAvailable, applyUpdate } = usePwaStatus();
+
+  useEffect(() => {
+    if (isDictLoaded(lang)) return;
+    let active = true;
+    void loadDictionary(lang)
+      .then(() => {
+        if (active) setDictTick((n) => n + 1);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [lang]);
 
   useEffect(() => {
     try {
@@ -32,11 +57,28 @@ export function App() {
       // ignore storage errors
     }
     document.documentElement.lang = lang;
-    document.documentElement.dir = 'ltr';
+    document.documentElement.dir = getLangDir(lang);
     document.title = route === 'stats'
       ? `${t(lang, 'stats.title')} — ${t(lang, 'brand.name')}`
       : t(lang, 'brand.tagline');
-  }, [lang, route]);
+  }, [lang, route, dictTick]);
+
+  const handleSelectLang = useCallback((next: Lang) => {
+    if (next === lang && isDictLoaded(next)) return;
+    const reqId = ++langReqRef.current;
+    if (isDictLoaded(next)) {
+      setLang(next);
+      return;
+    }
+    void loadDictionary(next)
+      .catch(() => {})
+      .finally(() => {
+        if (langReqRef.current === reqId) {
+          setLang(next);
+          setDictTick((n) => n + 1);
+        }
+      });
+  }, [lang]);
 
   useEffect(() => {
     if (route === 'app' && !trackedOpenRef.current) {
@@ -78,14 +120,16 @@ export function App() {
                 <span>{t(lang, 'brand.name')}</span>
               </span>
             )}
-            <div className="lang-switch" role="group" aria-label={t(lang, 'nav.langLabel')}>
+            <div className="lang-switch" dir="ltr" role="group" aria-label={t(lang, 'nav.langLabel')}>
               {SUPPORTED_LANGS.map((code) => (
                 <button
                   key={code}
                   type="button"
                   className={lang === code ? 'active' : ''}
                   aria-pressed={lang === code}
-                  onClick={() => setLang(code)}
+                  aria-label={`${LANG_NATIVE_NAMES[code]} (${code.toUpperCase()})`}
+                  title={LANG_NATIVE_NAMES[code]}
+                  onClick={() => handleSelectLang(code)}
                 >
                   {code.toUpperCase()}
                 </button>

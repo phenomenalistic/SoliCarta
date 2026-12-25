@@ -1,5 +1,6 @@
-import type { ComposedCard } from '../../engine/composer';
+import { getOfficerNoteKey, type ComposedCard } from '../../engine/composer';
 import { t, tEs } from '../../engine/content';
+import { getLangDir } from '../../engine/lang';
 import type { Lang } from '../../engine/schema';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 
 export function GlassCardContent({ lang, card }: Props) {
   return (
-    <article className={`glass-card severity-${card.severity}`} lang="es">
+    <article className={`glass-card severity-${card.severity}`} lang="es" dir="ltr">
       <div className="glass-card-meta">
         <span className={`severity-dot dot-${card.severity}`} aria-hidden="true" />
         <span className={`severity-text text-${card.severity}`}>
@@ -18,7 +19,7 @@ export function GlassCardContent({ lang, card }: Props) {
       </div>
 
       <h1 className="official-title">{tEs(card.titleKey)}</h1>
-      <p className="officer-note">{tEs('card.officerNote')}</p>
+      <p className="officer-note">{tEs(getOfficerNoteKey(lang))}</p>
 
       <div className="official-section">
         <span className="block-label">{tEs('card.label.summary')}</span>
@@ -50,7 +51,7 @@ export function GlassCardContent({ lang, card }: Props) {
       </div>
 
       {lang !== 'es' && (
-        <details className="user-preview" lang={lang}>
+        <details className="user-preview" lang={lang} dir={getLangDir(lang)}>
           <summary>{t(lang, 'card.translationToggle')}</summary>
           <div className="user-preview-body">
             <strong>{t(lang, card.titleKey)}</strong>

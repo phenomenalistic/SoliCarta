@@ -1,7 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BRIDGE_CONFIG, DICTIONARIES, OFFICER_REPLIES, SCENARIOS } from '../src/engine/content';
+import { getOfficerNoteKey } from '../src/engine/composer';
+import {
+  BRIDGE_CONFIG,
+  isDictLoaded,
+  loadDictionary,
+  OFFICER_REPLIES,
+  SCENARIOS,
+  tEs
+} from '../src/engine/content';
+import { SUPPORTED_LANGS } from '../src/engine/lang';
+import type { Lang } from '../src/engine/schema';
 
 const walk = (dir: string): string[] =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -10,15 +20,60 @@ const walk = (dir: string): string[] =>
   });
 
 describe('SoliCarta Quality Gates', () => {
-  it('enforces 100% i18n key parity across es, ru, en', () => {
-    const esKeys = Object.keys(DICTIONARIES.es).sort();
-    expect(Object.keys(DICTIONARIES.ru).sort()).toEqual(esKeys);
-    expect(Object.keys(DICTIONARIES.en).sort()).toEqual(esKeys);
+  it('keeps es.json static and lazy-loads inactive UI dictionaries via dynamic import', () => {
+    expect(isDictLoaded('es')).toBe(true);
+    const contentSrc = fs.readFileSync(path.resolve('src/engine/content.ts'), 'utf8');
+    for (const lang of ['ar', 'en', 'fr', 'ru', 'uk']) {
+      expect(contentSrc).not.toMatch(new RegExp(`^import\\s+.*${lang}\\.json`, 'm'));
+      expect(contentSrc).toContain(`import('../../content/i18n/${lang}.json')`);
+    }
   });
 
-  it('validates all 6 scenarios, chips, bridge config, and officer replies', () => {
+  it('enforces 100% i18n key parity across all 6 languages (ar, en, es, fr, ru, uk)', async () => {
+    const dicts = Object.fromEntries(
+      await Promise.all(SUPPORTED_LANGS.map(async (lang) => [lang, await loadDictionary(lang)] as const))
+    ) as Record<Lang, Record<string, string>>;
+
+    const esKeys = Object.keys(dicts.es).sort();
+    expect(esKeys.length).toBeGreaterThan(500);
+
+    for (const lang of SUPPORTED_LANGS) {
+      expect(Object.keys(dicts[lang]).sort(), `Key parity failed for ${lang}`).toEqual(esKeys);
+      for (const k of esKeys) {
+        expect(dicts[lang][k].trim().length, `Empty string at ${lang}.${k}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('provides a neutral ES-navigator card header without language-barrier phrasing in ES mode', async () => {
+    const es = await loadDictionary('es');
+    expect(getOfficerNoteKey('es')).toBe('card.officerNoteEs');
+    for (const nonEs of ['ar', 'en', 'fr', 'ru', 'uk'] as const) {
+      expect(getOfficerNoteKey(nonEs)).toBe('card.officerNote');
+    }
+
+    const esNote = es['card.officerNoteEs'].toLowerCase();
+    expect(esNote).not.toContain('no domina el español');
+    expect(esNote).not.toContain('no habla español');
+    expect(esNote).not.toContain('barrera de idioma');
+
+    for (const key of [
+      'docs.card.asylumDoc.summary',
+      'docs.card.asylumDoc.redFlag',
+      'bridge.summary.medical',
+      'bridge.summary.police',
+      'bridge.summary.office'
+    ]) {
+      expect(es[key].toLowerCase(), `Language-barrier text leaked in es.${key}`).not.toContain(
+        'barrera de idioma'
+      );
+    }
+  });
+
+  it('validates all 6 scenarios, chips, bridge config, and officer replies', async () => {
     expect(SCENARIOS.length).toBe(6);
-    const keys = new Set(Object.keys(DICTIONARIES.es));
+    const es = await loadDictionary('es');
+    const keys = new Set(Object.keys(es));
 
     for (const sc of SCENARIOS) {
       expect(keys.has(sc.titleKey), sc.titleKey).toBe(true);
@@ -78,7 +133,7 @@ describe('SoliCarta Quality Gates', () => {
 
   it('forbids system emojis in src/ and content/', () => {
     const emojiRe = /\p{Extended_Pictographic}/u;
-    const files = [...walk(path.resolve('src')), ...walk(path.resolve('content/scenarios'))];
+    const files = [...walk(path.resolve('src')), ...walk(path.resolve('content'))];
     for (const file of files) {
       const content = fs.readFileSync(file, 'utf8');
       expect(emojiRe.test(content), `Found system emoji in ${file}`).toBe(false);
@@ -98,7 +153,7 @@ describe('SoliCarta Quality Gates', () => {
   it('enforces diplomatic Layer 1 Spanish tone without SHOUTING CAPS', () => {
     const shoutingWordRe = /\b[A-ZÁÉÍÓÚÑ]{5,}\b/g;
     const allowedAcronyms = new Set(['LGTBI', 'LGTBIFOBIA', 'DASE']);
-    const esKeysToCheck = new Set<string>();
+    const esKeysToCheck = new Set<string>(['card.officerNote', 'card.officerNoteEs']);
 
     for (const sc of SCENARIOS) {
       for (const card of Object.values(sc.cards)) {
@@ -124,7 +179,7 @@ describe('SoliCarta Quality Gates', () => {
     for (const urg of BRIDGE_CONFIG.urgencies) esKeysToCheck.add(urg.redFlagKey);
 
     for (const key of esKeysToCheck) {
-      const text = DICTIONARIES.es[key];
+      const text = tEs(key);
       const matches = (text.match(shoutingWordRe) ?? []).filter((w) => !allowedAcronyms.has(w));
       expect(matches, `Unexpected ALL-CAPS in es.${key}: ${matches.join(', ')}`).toEqual([]);
     }

@@ -43,6 +43,7 @@
   "hotline.028": "LGTBI helpline",
   "card.showPrompt": "Show this screen to the doctor, police officer, or staff",
   "card.officerNote": "La persona no domina el español. Esta tarjeta resume hechos objetivos para facilitar su valoración.",
+  "card.officerNoteEs": "Structured Spanish protocol card. Summarizes objective facts to speed up clinical, police, or administrative review.",
   "card.severity.critical": "High priority",
   "card.severity.high": "Urgent review",
   "card.severity.medium": "Formal record",

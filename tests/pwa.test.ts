@@ -1,5 +1,7 @@
-import { detectInitialLang, SUPPORTED_LANGS } from '../src/engine/lang';
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { detectInitialLang, getLangDir, isRtlLang, SUPPORTED_LANGS } from '../src/engine/lang';
 import { findSpanishVoice } from '../src/pwa/tts';
 import { detectInAppBrowser } from '../src/pwa/webview';
 
@@ -40,24 +42,32 @@ describe('PWA Armor Utilities', () => {
   });
 });
 
-import fs from 'node:fs';
-import path from 'node:path';
-
 describe('Service Worker Safety', () => {
-  it('excludes redirecting /index.html from precache and uses stripRedirect', () => {
+  it('recursively precaches all built chunks, excludes redirecting /index.html, and uses stripRedirect', () => {
     const gen = fs.readFileSync(path.resolve('tools/generate-sw.mjs'), 'utf8');
     expect(gen).toContain("entry.name !== 'index.html'");
     expect(gen).toContain('stripRedirect');
+    expect(gen).toContain('walk(distDir)');
   });
 });
 
-describe('Language Detection & Switcher', () => {
-  it('detects browser language, honors saved preference, and falls back to EN', () => {
-    expect(SUPPORTED_LANGS).toEqual(['en', 'es', 'ru']);
-    expect(detectInitialLang('ru', ['es-ES'])).toBe('ru');
-    expect(detectInitialLang(null, ['es-MX', 'en-US'])).toBe('es');
+describe('Language Detection, Alphabetical Switcher & RTL', () => {
+  it('lists all 6 supported languages alphabetically, detects browser language, and sets RTL only for AR', () => {
+    expect(SUPPORTED_LANGS).toEqual(['ar', 'en', 'es', 'fr', 'ru', 'uk']);
+    expect(detectInitialLang('uk', ['es-ES'])).toBe('uk');
+    expect(detectInitialLang(null, ['es-VE', 'en-US'])).toBe('es');
+    expect(detectInitialLang(null, ['uk-UA'])).toBe('uk');
+    expect(detectInitialLang(null, ['ar-MA'])).toBe('ar');
+    expect(detectInitialLang(null, ['fr-SN'])).toBe('fr');
     expect(detectInitialLang(null, ['ru-RU'])).toBe('ru');
-    expect(detectInitialLang(null, ['fr-FR', 'ar-SA'])).toBe('en');
+    expect(detectInitialLang(null, ['de-DE', 'it-IT'])).toBe('en');
     expect(detectInitialLang(undefined, [])).toBe('en');
+
+    expect(isRtlLang('ar')).toBe(true);
+    expect(getLangDir('ar')).toBe('rtl');
+    for (const ltr of ['en', 'es', 'fr', 'ru', 'uk'] as const) {
+      expect(isRtlLang(ltr)).toBe(false);
+      expect(getLangDir(ltr)).toBe('ltr');
+    }
   });
 });

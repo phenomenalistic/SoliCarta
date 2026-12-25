@@ -1,4 +1,4 @@
-import type { BridgeConfig, EmergencyCard, FactChip, Severity } from './schema';
+import type { BridgeConfig, EmergencyCard, FactChip, Lang, Severity } from './schema';
 
 export interface ComposedCard {
   severity: Severity;
@@ -82,4 +82,8 @@ export function composeBridgeCard(
     factKeys: activeNeeds.map((n) => n.factKey),
     extraRequestKeys: [...extraSet]
   };
+}
+
+export function getOfficerNoteKey(lang: Lang): 'card.officerNoteEs' | 'card.officerNote' {
+  return lang === 'es' ? 'card.officerNoteEs' : 'card.officerNote';
 }

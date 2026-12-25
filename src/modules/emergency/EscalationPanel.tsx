@@ -32,7 +32,7 @@ export function EscalationPanel({
     <section className="escalation-panel" aria-label={t(lang, 'glass.escalationTitle')}>
       <p className="escalation-hint">{t(lang, 'glass.escalationHint')}</p>
 
-      <div className="escalation-card" lang="es">
+      <div className="escalation-card" lang="es" dir="ltr">
         <div className="escalation-card-head">
           <h3>{tEs('glass.escalationTitle')}</h3>
           {ttsAvailable && (

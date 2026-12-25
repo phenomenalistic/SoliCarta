@@ -116,7 +116,7 @@ export function StatsDetailPanel({ lang, win }: Props) {
                 {detail.totals.first_ts && detail.totals.last_ts && (
                   <div>
                     <span className="stats-muted-meta">{t(lang, 'stats.detail.range')}</span>
-                    <strong>
+                    <strong dir="ltr">
                       {detail.totals.first_ts.slice(0, 10)} → {detail.totals.last_ts.slice(0, 10)}
                     </strong>
                   </div>
@@ -131,7 +131,7 @@ export function StatsDetailPanel({ lang, win }: Props) {
                   <ul className="stats-kv-list">
                     {detail.subcards.slice(0, 12).map((row) => (
                       <li key={`${row.scenario_id}-${row.event}`}>
-                        <code>{row.scenario_id}</code>
+                        <code dir="ltr">{row.scenario_id}</code>
                         <span className="stats-muted-meta">{row.event}</span>
                         <strong>{row.count.toLocaleString(lang)}</strong>
                       </li>

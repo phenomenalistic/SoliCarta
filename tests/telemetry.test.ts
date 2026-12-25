@@ -317,4 +317,26 @@ describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
     expect(batch.length).toBeLessThanOrEqual(25);
     expect(new TextEncoder().encode(body).byteLength).toBeLessThan(8192);
   });
+
+  it('whitelists uk, ar, fr alongside en, es, ru and normalizes unknown langs to en', async () => {
+    const { db, batchCalls } = createMockDb();
+    const env = createMockEnv({ DB: db });
+    const req = new Request('https://solicarta.org/api/event', {
+      method: 'POST',
+      headers: { Origin: 'https://solicarta.org', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        events: [
+          { event: 'app_open', module: 'emergency', lang: 'uk' },
+          { event: 'app_open', module: 'emergency', lang: 'ar' },
+          { event: 'app_open', module: 'emergency', lang: 'fr' },
+          { event: 'app_open', module: 'emergency', lang: 'de' }
+        ]
+      })
+    });
+    const res = await worker.fetch(req, env);
+    expect(res.status).toBe(200);
+    expect(batchCalls.length).toBe(1);
+    const langs = batchCalls[0].map((q) => q.params[6]);
+    expect(langs).toEqual(['uk', 'ar', 'fr', 'en']);
+  });
 });

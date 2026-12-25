@@ -20,7 +20,7 @@ export function CasePrintSheet({ lang, data, analysis }: Props) {
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <article className="case-print-sheet" aria-hidden="true">
+    <article className="case-print-sheet" aria-hidden="true" lang="es" dir="ltr">
       <header className="print-doc-header">
         <div>
           <div className="print-brand">{tEs('brand.name')} · solicarta.org</div>

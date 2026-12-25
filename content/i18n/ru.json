@@ -43,6 +43,7 @@
   "hotline.028": "Линия ЛГБТИ",
   "card.showPrompt": "Покажите этот экран врачу, полицейскому или сотруднику",
   "card.officerNote": "La persona no domina el español. Esta tarjeta resume hechos objetivos para facilitar su valoración.",
+  "card.officerNoteEs": "Структурированная карточка протокола (Испания). Резюмирует объективные факты для ускорения оценки.",
   "card.severity.critical": "Высший приоритет",
   "card.severity.high": "Срочная оценка",
   "card.severity.medium": "Официальная фиксация",

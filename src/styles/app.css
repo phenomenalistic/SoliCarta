@@ -809,3 +809,37 @@
   color: var(--sc-muted);
   padding-block: 36px;
 }
+
+/* Sprint 5: 6-language alphabetical switcher & RTL mobile fit */
+.brand-bar {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-inline: 12px;
+}
+
+.brand-mark {
+  gap: 7px;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.lang-switch {
+  flex-shrink: 0;
+}
+
+.lang-switch button {
+  padding-block: 5px;
+  padding-inline: 7px;
+  min-inline-size: 30px;
+  min-block-size: 30px;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 380px) {
+  .lang-switch button {
+    padding-inline: 5.5px;
+    min-inline-size: 27px;
+    font-size: 0.7rem;
+  }
+}

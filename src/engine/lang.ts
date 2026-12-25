@@ -1,10 +1,29 @@
 import type { Lang } from './schema';
 
 export const LANG_STORAGE_KEY = 'solicarta_lang_v1';
-export const SUPPORTED_LANGS: readonly Lang[] = ['en', 'es', 'ru'];
+export const SUPPORTED_LANGS: readonly Lang[] = ['ar', 'en', 'es', 'fr', 'ru', 'uk'];
+
+export const LANG_NATIVE_NAMES: Record<Lang, string> = {
+  ar: 'العربية',
+  en: 'English',
+  es: 'Español',
+  fr: 'Français',
+  ru: 'Русский',
+  uk: 'Українська'
+};
+
+const SUPPORTED_SET = new Set<string>(SUPPORTED_LANGS);
 
 export function isSupportedLang(value: unknown): value is Lang {
-  return value === 'en' || value === 'es' || value === 'ru';
+  return typeof value === 'string' && SUPPORTED_SET.has(value);
+}
+
+export function isRtlLang(lang: Lang): boolean {
+  return lang === 'ar';
+}
+
+export function getLangDir(lang: Lang): 'rtl' | 'ltr' {
+  return isRtlLang(lang) ? 'rtl' : 'ltr';
 }
 
 export function detectInitialLang(

@@ -34,6 +34,7 @@ export function OfficerRepliesPanel({ lang, scenarioId }: Props) {
               type="button"
               className={`reply-btn ${selectedReply === r.labelKey ? 'is-selected' : ''}`.trim()}
               lang="es"
+              dir="ltr"
               onClick={() => handleReply(r.id, r.labelKey)}
             >
               {r.es}

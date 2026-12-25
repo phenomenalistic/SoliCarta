@@ -869,3 +869,7 @@
 .export-channel .storage-sub-note {
   margin-block: 0 10px;
 }
+
+[dir='rtl'] .gap-chevron.is-open {
+  transform: rotate(90deg);
+}

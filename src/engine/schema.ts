@@ -107,4 +107,4 @@ export type Scenario = z.infer<typeof ScenarioSchema>;
 export type EmergencyCard = z.infer<typeof CardSchema>;
 export type OfficerReply = z.infer<typeof OfficerReplySchema>;
 export type BridgeConfig = z.infer<typeof BridgeConfigSchema>;
-export type Lang = 'ru' | 'en' | 'es';
+export type Lang = 'ar' | 'en' | 'es' | 'fr' | 'ru' | 'uk';
