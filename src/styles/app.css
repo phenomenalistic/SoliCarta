@@ -596,3 +596,10 @@
     background: #ffffff;
   }
 }
+
+@media (min-width: 660px) {
+  .app-header {
+    border-end-start-radius: var(--sc-radius-lg);
+    border-end-end-radius: var(--sc-radius-lg);
+  }
+}

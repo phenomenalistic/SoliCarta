@@ -26,12 +26,21 @@ for (const rel of files) {
 const hash = hasher.digest('hex').slice(0, 12);
 const precacheList = ['/', ...files];
 
-const sw = `const CACHE_NAME = 'solicarta-${hash}';
+const sw = `const CACHE_PREFIX = 'solicarta-v2-';
+const CACHE_NAME = CACHE_PREFIX + '${hash}';
 const PRECACHE = ${JSON.stringify(precacheList)};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE))
+    (async () => {
+      const existing = await caches.keys();
+      const hasLegacyCache = existing.some((k) => !k.startsWith(CACHE_PREFIX));
+      const cache = await caches.open(CACHE_NAME);
+      await cache.addAll(PRECACHE);
+      if (hasLegacyCache) {
+        await self.skipWaiting();
+      }
+    })()
   );
 });
 
@@ -58,15 +67,18 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches.match('/index.html')
-        .then((cached) => cached || caches.match('/') || fetch(req))
+      caches.open(CACHE_NAME)
+        .then((cache) => cache.match('/index.html').then((r) => r || cache.match('/')))
+        .then((cached) => cached || fetch(req))
         .catch(() => caches.match('/index.html'))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req))
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.match(req))
+      .then((cached) => cached || fetch(req))
   );
 });
 `;
