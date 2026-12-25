@@ -82,9 +82,8 @@ export function OfficerCardView({ lang, scenarioId, card, onBack }: Props) {
 
         <div className="glass-tools">
           {wakeActive && (
-            <span className="wake-pill" title={t(lang, 'glass.wakeActive')}>
-              <IconSun size={14} />
-              <span className="wake-pill-text">{t(lang, 'glass.wakeActive')}</span>
+            <span className="wake-indicator" title={t(lang, 'glass.wakeActive')} aria-label={t(lang, 'glass.wakeActive')}>
+              <IconSun size={16} />
             </span>
           )}
           {tts.available && (
@@ -113,27 +112,28 @@ export function OfficerCardView({ lang, scenarioId, card, onBack }: Props) {
       <p className="show-prompt">{t(lang, 'card.showPrompt')}</p>
 
       <article className={`glass-card severity-${card.severity}`} lang="es">
-        <div className="glass-card-top">
-          <span className={`severity-tag tag-${card.severity}`}>
+        <div className="glass-card-meta">
+          <span className={`severity-dot dot-${card.severity}`} aria-hidden="true" />
+          <span className={`severity-text text-${card.severity}`}>
             {tEs(`card.severity.${card.severity}`)}
           </span>
-          <p className="officer-note">{tEs('card.officerNote')}</p>
         </div>
 
         <h1 className="official-title">{tEs(card.titleKey)}</h1>
+        <p className="officer-note">{tEs('card.officerNote')}</p>
 
-        <div className="official-block summary-block">
+        <div className="official-section">
           <span className="block-label">{tEs('card.label.summary')}</span>
           <p>{tEs(card.summaryKey)}</p>
         </div>
 
-        <div className="official-block flag-block">
-          <span className="block-label">{tEs('card.label.redFlag')}</span>
+        <div className="official-section">
+          <span className="block-label label-alert">{tEs('card.label.redFlag')}</span>
           <p>{tEs(card.redFlagKey)}</p>
         </div>
 
-        <div className="official-block request-block">
-          <span className="block-label">{tEs('card.label.request')}</span>
+        <div className="official-request">
+          <span className="block-label label-request">{tEs('card.label.request')}</span>
           <p>{tEs(card.requestKey)}</p>
         </div>
 
@@ -158,7 +158,7 @@ export function OfficerCardView({ lang, scenarioId, card, onBack }: Props) {
           aria-expanded={escalationOpen}
           onClick={() => setEscalationOpen((v) => !v)}
         >
-          <IconShieldAlert size={18} />
+          <IconShieldAlert size={17} />
           <span>{escalationOpen ? t(lang, 'glass.escalationClose') : t(lang, 'glass.escalationOpen')}</span>
         </button>
 

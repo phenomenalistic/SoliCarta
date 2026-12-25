@@ -121,5 +121,8 @@
   "case.addBtn": "Save episode locally",
   "case.exportBtn": "Print / PDF for lawyer",
   "case.wipeBtn": "Wipe all data from device",
-  "case.empty": "No episodes saved yet. Add your first chronological event."
+  "case.empty": "No episodes saved yet. Add your first chronological event.",
+  "case.hiddenTitle": "Section hidden",
+  "case.hiddenBody": "Your notes are hidden from view and remain stored only on this device.",
+  "case.revealBtn": "Show notes"
 }

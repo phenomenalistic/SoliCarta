@@ -17,10 +17,12 @@ const STORAGE_KEY = 'solicarta_case_episodes_v1';
 
 interface Props {
   lang: Lang;
+  hidden: boolean;
   onQuickHide: () => void;
+  onReveal: () => void;
 }
 
-export function CaseBuilder({ lang, onQuickHide }: Props) {
+export function CaseBuilder({ lang, hidden, onQuickHide, onReveal }: Props) {
   const [episodes, setEpisodes] = useState<Episode[]>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -42,6 +44,30 @@ export function CaseBuilder({ lang, onQuickHide }: Props) {
       // ignore storage quota
     }
   }, [episodes]);
+
+  const handleHide = () => {
+    setDate('');
+    setPlace('');
+    setActor('');
+    setFacts('');
+    setEvidence('');
+    onQuickHide();
+  };
+
+  if (hidden) {
+    return (
+      <section className="case-locked">
+        <span className="case-locked-icon">
+          <IconLock size={28} />
+        </span>
+        <h1 className="page-title">{t(lang, 'case.hiddenTitle')}</h1>
+        <p className="subtitle">{t(lang, 'case.hiddenBody')}</p>
+        <button type="button" className="btn-primary" onClick={onReveal}>
+          {t(lang, 'case.revealBtn')}
+        </button>
+      </section>
+    );
+  }
 
   const handleAdd = (e: FormEvent) => {
     e.preventDefault();
@@ -73,11 +99,11 @@ export function CaseBuilder({ lang, onQuickHide }: Props) {
         <strong>{t(lang, 'brand.tagline')}</strong> — solicarta.org
       </div>
       <div className="case-top no-print">
-        <span className="privacy-badge">
+        <span className="privacy-note">
           <IconLock size={15} />
           <span>{t(lang, 'case.privacyBadge')}</span>
         </span>
-        <button type="button" className="btn-hide" onClick={onQuickHide}>
+        <button type="button" className="btn-hide" onClick={handleHide}>
           <IconEyeOff size={16} />
           <span>{t(lang, 'case.quickHide')}</span>
         </button>

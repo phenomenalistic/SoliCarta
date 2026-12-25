@@ -121,5 +121,8 @@
   "case.addBtn": "Guardar episodio localmente",
   "case.exportBtn": "Imprimir / PDF para abogado",
   "case.wipeBtn": "Borrar todo del dispositivo",
-  "case.empty": "Aún no hay episodios guardados. Añada el primer hecho cronológico."
+  "case.empty": "Aún no hay episodios guardados. Añada el primer hecho cronológico.",
+  "case.hiddenTitle": "Sección oculta",
+  "case.hiddenBody": "Sus notas están ocultas en pantalla y permanecen guardadas solo en este dispositivo.",
+  "case.revealBtn": "Mostrar notas"
 }

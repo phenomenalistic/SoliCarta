@@ -1,28 +1,53 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface VoiceLike {
   lang: string;
   localService?: boolean;
+  default?: boolean;
+  voiceURI?: string;
   name?: string;
 }
 
-export function findSpanishVoice<T extends VoiceLike>(voices: readonly T[]): T | null {
+function voiceKey(v: VoiceLike): string {
+  return (v.voiceURI || v.name || v.lang).toLowerCase();
+}
+
+export function findSpanishVoice<T extends VoiceLike>(
+  voices: readonly T[],
+  preferredKey?: string | null
+): T | null {
   const spanish = voices.filter((v) => v.lang.toLowerCase().startsWith('es'));
   if (spanish.length === 0) return null;
 
-  const exactLocal = spanish.find((v) => v.lang.toLowerCase() === 'es-es' && v.localService);
-  if (exactLocal) return exactLocal;
+  if (preferredKey) {
+    const kept = spanish.find((v) => voiceKey(v) === preferredKey);
+    if (kept) return kept;
+  }
 
-  const exact = spanish.find((v) => v.lang.toLowerCase() === 'es-es');
-  if (exact) return exact;
+  const sorted = [...spanish].sort((a, b) => {
+    const aEs = a.lang.toLowerCase() === 'es-es' ? 1 : 0;
+    const bEs = b.lang.toLowerCase() === 'es-es' ? 1 : 0;
+    if (aEs !== bEs) return bEs - aEs;
 
-  const anyLocal = spanish.find((v) => v.localService);
-  return anyLocal ?? spanish[0];
+    const aDef = a.default ? 1 : 0;
+    const bDef = b.default ? 1 : 0;
+    if (aDef !== bDef) return bDef - aDef;
+
+    const aLoc = a.localService ? 1 : 0;
+    const bLoc = b.localService ? 1 : 0;
+    if (aLoc !== bLoc) return bLoc - aLoc;
+
+    return voiceKey(a).localeCompare(voiceKey(b));
+  });
+
+  return sorted[0];
 }
 
 export function useSpanishTts() {
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
   const [speaking, setSpeaking] = useState(false);
+  const lockedKeyRef = useRef<string | null>(null);
+  const speakTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -30,7 +55,9 @@ export function useSpanishTts() {
 
     const refresh = () => {
       try {
-        setVoice(findSpanishVoice(synth.getVoices()));
+        const picked = findSpanishVoice(synth.getVoices(), lockedKeyRef.current);
+        if (picked) lockedKeyRef.current = voiceKey(picked);
+        setVoice(picked);
       } catch {
         setVoice(null);
       }
@@ -41,6 +68,7 @@ export function useSpanishTts() {
 
     return () => {
       synth.removeEventListener?.('voiceschanged', refresh);
+      if (speakTimerRef.current !== null) window.clearTimeout(speakTimerRef.current);
       try {
         synth.cancel();
       } catch {
@@ -50,6 +78,10 @@ export function useSpanishTts() {
   }, []);
 
   const stop = useCallback(() => {
+    if (speakTimerRef.current !== null) {
+      window.clearTimeout(speakTimerRef.current);
+      speakTimerRef.current = null;
+    }
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
@@ -65,25 +97,25 @@ export function useSpanishTts() {
       if (typeof SpeechSynthesisUtterance === 'undefined') return;
 
       const synth = window.speechSynthesis;
+      if (speakTimerRef.current !== null) window.clearTimeout(speakTimerRef.current);
       synth.cancel();
 
+      const activeVoice = findSpanishVoice(synth.getVoices(), lockedKeyRef.current) ?? voice;
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.voice = voice;
-      utterance.lang = voice.lang || 'es-ES';
+      utterance.voice = activeVoice;
+      utterance.lang = activeVoice.lang || 'es-ES';
       utterance.rate = 0.92;
       utterance.onend = () => setSpeaking(false);
       utterance.onerror = () => setSpeaking(false);
 
       setSpeaking(true);
-      synth.speak(utterance);
+      speakTimerRef.current = window.setTimeout(() => {
+        speakTimerRef.current = null;
+        synth.speak(utterance);
+      }, 40);
     },
     [voice]
   );
 
-  return {
-    available: Boolean(voice),
-    speaking,
-    speak,
-    stop
-  };
+  return { available: Boolean(voice), speaking, speak, stop };
 }

@@ -22,6 +22,7 @@ export function App() {
     return 'ru';
   });
   const [tab, setTab] = useState<'emergency' | 'case'>('emergency');
+  const [caseHidden, setCaseHidden] = useState(false);
   const [glassMode, setGlassMode] = useState(false);
   const { offlineState, updateAvailable, applyUpdate } = usePwaStatus();
 
@@ -42,13 +43,18 @@ export function App() {
 
   const hideChrome = glassMode && tab === 'emergency';
 
+  const handleQuickHideCase = () => {
+    setCaseHidden(true);
+    setTab('emergency');
+  };
+
   return (
     <div className={`app-shell ${hideChrome ? 'is-glass-mode' : ''}`.trim()}>
       {!hideChrome && (
         <header className="app-header no-print">
-          <div className="brand-row">
+          <div className="brand-bar">
             <span className="brand-mark">
-              <IconBrand size={26} />
+              <IconBrand size={22} />
               <span>{t(lang, 'brand.name')}</span>
             </span>
             <div className="lang-switch" role="group" aria-label={t(lang, 'nav.langLabel')}>
@@ -72,7 +78,7 @@ export function App() {
               className={tab === 'emergency' ? 'active' : ''}
               onClick={() => setTab('emergency')}
             >
-              <IconAlert size={18} />
+              <IconAlert size={17} />
               <span>{t(lang, 'nav.emergency')}</span>
             </button>
             <button
@@ -80,7 +86,7 @@ export function App() {
               className={tab === 'case' ? 'active' : ''}
               onClick={() => setTab('case')}
             >
-              <IconFolder size={18} />
+              <IconFolder size={17} />
               <span>{t(lang, 'nav.case')}</span>
             </button>
           </nav>
@@ -102,7 +108,12 @@ export function App() {
             onGlassModeChange={setGlassMode}
           />
         ) : (
-          <CaseBuilder lang={lang} onQuickHide={() => setTab('emergency')} />
+          <CaseBuilder
+            lang={lang}
+            hidden={caseHidden}
+            onQuickHide={handleQuickHideCase}
+            onReveal={() => setCaseHidden(false)}
+          />
         )}
       </main>
     </div>
