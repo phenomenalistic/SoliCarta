@@ -177,7 +177,7 @@ export function analyzeCaseGaps(data: OarCaseData): GapAnalysis {
   }
 
   // Step 4: Evidence checklist
-  const hasAnyEvidence = Object.values(data.evidence).some((status) => status === 'have');
+  const hasAnyEvidence = Object.values(data.evidence).some((status) => status === 'have') || data.attachments.length > 0;
   check(!hasAnyEvidence, {
     code: 'no_evidence_marked',
     severity: 'warning',

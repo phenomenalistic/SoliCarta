@@ -873,3 +873,217 @@
 [dir='rtl'] .gap-chevron.is-open {
   transform: rotate(90deg);
 }
+
+/* Sprint 8: Encrypted Attachments & Lawyer HTML Export */
+.attachments-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.attachments-counter {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--sc-muted);
+  background: var(--sc-surface-subtle);
+  padding-block: 3px;
+  padding-inline: 10px;
+  border-radius: var(--sc-radius-pill);
+}
+
+.attachment-add-btn,
+.export-html-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.attachment-err {
+  margin-block-start: 10px;
+}
+
+.attachment-empty {
+  margin-block: 12px 0;
+}
+
+.attachment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-block-start: 12px;
+}
+
+.attachment-card {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-surface-subtle);
+  align-items: start;
+}
+
+.attachment-preview {
+  inline-size: 76px;
+  block-size: 76px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--sc-border);
+  background: var(--sc-surface);
+}
+
+.attachment-img-thumb {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.attachment-pdf-thumb {
+  inline-size: 100%;
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--sc-navy);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.attachment-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.attachment-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--sc-muted);
+}
+
+.attachment-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.attachment-card-actions .episode-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.attachment-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sc-muted);
+}
+
+.attachment-field input,
+.attachment-field select {
+  padding-block: 8px;
+  padding-inline: 10px;
+  border: 1px solid var(--sc-border);
+  border-radius: 8px;
+  background: var(--sc-surface);
+  color: var(--sc-ink);
+  font-size: 0.88rem;
+  inline-size: 100%;
+}
+
+.export-warning-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--sc-amber-tint);
+  border: 1px solid var(--sc-amber-border);
+  color: var(--sc-amber);
+  border-radius: var(--sc-radius-sm);
+  padding-block: 8px;
+  padding-inline: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-block: 10px 0 !important;
+}
+
+@media (max-width: 440px) {
+  .attachment-card {
+    grid-template-columns: 64px 1fr;
+    gap: 10px;
+  }
+
+  .attachment-preview {
+    inline-size: 64px;
+    block-size: 64px;
+  }
+}
+
+@media print {
+  .print-annex-section {
+    break-inside: auto;
+  }
+
+  .print-subhead {
+    font-size: 10.5pt;
+    color: #0b2545;
+    margin-block: 8px 6px;
+  }
+
+  .print-photo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .print-photo-card {
+    margin: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px;
+    break-inside: avoid;
+  }
+
+  .print-photo-img {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 110mm;
+    object-fit: contain;
+    margin-inline: auto;
+    margin-block-end: 6px;
+  }
+
+  .print-photo-caption {
+    font-size: 9.5pt;
+    color: #0b1320;
+  }
+
+  .print-photo-meta {
+    font-size: 8.5pt;
+    color: #475569;
+    margin-block-start: 2px;
+  }
+
+  .print-table th {
+    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+    padding-block: 4px;
+    padding-inline: 7px;
+    font-size: 9pt;
+    text-align: start;
+  }
+}

@@ -1,5 +1,6 @@
 import { t, tEs } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
+import { CasePrintAnnex } from './CasePrintAnnex';
 import { sortIncidentsChronologically, type GapAnalysis } from './gapChecker';
 import { EVIDENCE_ITEM_IDS, type OarCaseData } from './schema';
 
@@ -7,6 +8,7 @@ interface Props {
   lang: Lang;
   data: OarCaseData;
   analysis: GapAnalysis;
+  previewUrls: Record<string, string>;
 }
 
 function bi(lang: Lang, key: string): string {
@@ -14,7 +16,7 @@ function bi(lang: Lang, key: string): string {
   return lang === 'es' ? es : `${es} / ${t(lang, key)}`;
 }
 
-export function CasePrintSheet({ lang, data, analysis }: Props) {
+export function CasePrintSheet({ lang, data, analysis, previewUrls }: Props) {
   const sortedIncidents = sortIncidentsChronologically(data.incidents);
   const emptyVal = bi(lang, 'case.print.emptyVal');
   const today = new Date().toISOString().slice(0, 10);
@@ -163,6 +165,13 @@ export function CasePrintSheet({ lang, data, analysis }: Props) {
           </ul>
         )}
       </section>
+
+      <CasePrintAnnex
+        lang={lang}
+        attachments={data.attachments}
+        sortedIncidents={sortedIncidents}
+        previewUrls={previewUrls}
+      />
 
       <footer className="print-footer">{bi(lang, 'card.disclaimer')}</footer>
     </article>

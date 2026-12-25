@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { clearAllEncryptedAttachments } from './attachmentStorage';
 import {
   CorruptedVaultError,
   WrongPinError,
   decryptEnvelopeWithPin,
   encryptCaseWithKey,
   encryptCaseWithPin,
-  isWebCryptoAvailable
+  isWebCryptoAvailable,
+  type UnlockedVaultResult
 } from './crypto';
 import {
   clearLegacyEpisodes,
@@ -14,32 +16,49 @@ import {
   type EncryptedEnvelope,
   type OarCaseData
 } from './schema';
-import { VaultRamSession } from './session';
+import { PreviewUrlPool, VaultRamSession } from './session';
 import {
   deleteVaultEnvelope,
-  downloadBackupFile,
   loadVaultEnvelope,
   requestPersistentStorage,
   saveVaultEnvelope,
   type PersistStatus
 } from './storage';
+import { createCaseAttachmentActions } from './useCaseAttachments';
+import { hydrateImagePreviews, persistRestoredAttachments } from './vaultActions';
 
 export type VaultLifecycle = 'loading' | 'setup' | 'locked' | 'unlocked';
 export type RestoreResult = 'ok' | 'wrong_pin' | 'corrupted';
 
 export function useVaultController(onQuickHide: () => void) {
   const sessionRef = useRef(new VaultRamSession());
+  const poolRef = useRef(new PreviewUrlPool());
+  const epochRef = useRef(0);
   const saveChainRef = useRef<Promise<void>>(Promise.resolve());
 
   const [vaultState, setVaultState] = useState<VaultLifecycle>('loading');
   const [envelope, setEnvelope] = useState<EncryptedEnvelope | null>(null);
   const [caseData, setCaseData] = useState<OarCaseData | null>(null);
+  const [previewUrls, setPreviewUrls] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [persistStatus, setPersistStatus] = useState<PersistStatus>('unsupported');
   const [legacyCount, setLegacyCount] = useState(0);
   const cryptoSupported = isWebCryptoAvailable();
+
+  const clearPreviews = () => {
+    poolRef.current.revokeAll();
+    setPreviewUrls({});
+  };
+
+  const activateSession = (u: UnlockedVaultResult, env: EncryptedEnvelope) => {
+    sessionRef.current.unlock({ key: u.key, salt: u.salt, iterations: u.iterations, data: u.data });
+    setEnvelope(env);
+    setCaseData(u.data);
+    setErrorKey(null);
+    setVaultState('unlocked');
+  };
 
   useEffect(() => {
     let active = true;
@@ -57,12 +76,16 @@ export function useVaultController(onQuickHide: () => void) {
     })();
     return () => {
       active = false;
+      epochRef.current += 1;
       sessionRef.current.wipe();
+      poolRef.current.revokeAll();
     };
   }, []);
 
   const quickHide = () => {
+    epochRef.current += 1;
     sessionRef.current.wipe();
+    clearPreviews();
     setCaseData(null);
     setErrorKey(null);
     setVaultState(envelope ? 'locked' : 'setup');
@@ -72,26 +95,19 @@ export function useVaultController(onQuickHide: () => void) {
   const createVault = async (pin: string) => {
     setBusy(true);
     setErrorKey(null);
+    const epoch = ++epochRef.current;
+    clearPreviews();
     try {
       const initial = createEmptyCase();
       const legacy = readLegacyEpisodes();
       if (legacy.length > 0) initial.incidents = legacy;
       const created = await encryptCaseWithPin(initial, pin);
+      await clearAllEncryptedAttachments().catch(() => {});
       await saveVaultEnvelope(created.envelope);
-      if (legacy.length > 0) {
-        clearLegacyEpisodes();
-        setLegacyCount(0);
-      }
+      if (legacy.length > 0) { clearLegacyEpisodes(); setLegacyCount(0); }
       setPersistStatus(await requestPersistentStorage());
-      sessionRef.current.unlock({
-        key: created.key,
-        salt: created.salt,
-        iterations: created.iterations,
-        data: created.data
-      });
-      setEnvelope(created.envelope);
-      setCaseData(created.data);
-      setVaultState('unlocked');
+      if (epochRef.current !== epoch) { created.salt.fill(0); return; }
+      activateSession(created, created.envelope);
     } catch {
       setErrorKey('case.vault.errCorrupted');
     } finally {
@@ -103,11 +119,16 @@ export function useVaultController(onQuickHide: () => void) {
     if (!envelope) return;
     setBusy(true);
     setErrorKey(null);
+    const epoch = ++epochRef.current;
+    clearPreviews();
     try {
       const unlocked = await decryptEnvelopeWithPin(envelope, pin);
-      sessionRef.current.unlock(unlocked);
-      setCaseData(unlocked.data);
-      setVaultState('unlocked');
+      if (epochRef.current !== epoch) { unlocked.salt.fill(0); return; }
+      activateSession(unlocked, envelope);
+      const isValid = () => epochRef.current === epoch && sessionRef.current.isUnlocked();
+      void hydrateImagePreviews(unlocked.data.attachments, unlocked.key, poolRef.current, isValid).then(() => {
+        if (isValid()) setPreviewUrls(poolRef.current.snapshot());
+      });
     } catch (err) {
       setErrorKey(err instanceof CorruptedVaultError ? 'case.vault.errCorrupted' : 'case.vault.errWrongPin');
     } finally {
@@ -117,14 +138,18 @@ export function useVaultController(onQuickHide: () => void) {
 
   const restoreBackup = async (imported: EncryptedEnvelope, pin: string): Promise<RestoreResult> => {
     setBusy(true);
+    const epoch = ++epochRef.current;
+    clearPreviews();
     try {
       const unlocked = await decryptEnvelopeWithPin(imported, pin);
-      await saveVaultEnvelope(imported);
-      sessionRef.current.unlock(unlocked);
-      setEnvelope(imported);
-      setCaseData(unlocked.data);
-      setErrorKey(null);
-      setVaultState('unlocked');
+      const localEnv = await encryptCaseWithKey(unlocked.data, unlocked.key, unlocked.salt, unlocked.iterations);
+      await persistRestoredAttachments(
+        unlocked.attachments, unlocked.data.attachments, unlocked.key, poolRef.current, () => epochRef.current === epoch
+      );
+      await saveVaultEnvelope(localEnv);
+      if (epochRef.current !== epoch) { unlocked.salt.fill(0); poolRef.current.revokeAll(); return 'ok'; }
+      activateSession(unlocked, localEnv);
+      setPreviewUrls(poolRef.current.snapshot());
       return 'ok';
     } catch (err) {
       return err instanceof WrongPinError ? 'wrong_pin' : 'corrupted';
@@ -149,17 +174,10 @@ export function useVaultController(onQuickHide: () => void) {
       .finally(() => setSaving(false));
   };
 
-  const downloadBackup = async () => {
-    await saveChainRef.current;
-    const active = sessionRef.current.get();
-    if (!active) return;
-    const freshEnv = await encryptCaseWithKey(active.data, active.key, active.salt, active.iterations);
-    setEnvelope(freshEnv);
-    downloadBackupFile(freshEnv);
-  };
-
   const wipeVault = async () => {
+    epochRef.current += 1;
     sessionRef.current.wipe();
+    clearPreviews();
     await deleteVaultEnvelope();
     clearLegacyEpisodes();
     setLegacyCount(0);
@@ -169,8 +187,12 @@ export function useVaultController(onQuickHide: () => void) {
     setVaultState('setup');
   };
 
+  const attActions = createCaseAttachmentActions({
+    sessionRef, poolRef, epochRef, saveChainRef, updateData, setPreviewUrls
+  });
+
   return {
-    vaultState, caseData, busy, saving, errorKey, persistStatus, legacyCount, cryptoSupported,
-    quickHide, createVault, unlockVault, restoreBackup, updateData, downloadBackup, wipeVault
+    vaultState, caseData, previewUrls, busy, saving, errorKey, persistStatus, legacyCount, cryptoSupported,
+    quickHide, createVault, unlockVault, restoreBackup, updateData, wipeVault, ...attActions
   };
 }

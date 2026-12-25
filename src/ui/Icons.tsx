@@ -162,6 +162,13 @@ export const IconMail = (p: IconProps) => (
   <Svg {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></Svg>
 );
 
+export const IconPaperclip = (p: IconProps) => (
+  <Svg {...p}><path d="m21.4 11.1-8.8 8.8a5 5 0 0 1-7.1-7.1l8.8-8.8a3.3 3.3 0 0 1 4.7 4.7l-8.8 8.8a1.7 1.7 0 0 1-2.4-2.4l8.1-8.1" /></Svg>
+);
+export const IconImage = (p: IconProps) => (
+  <Svg {...p}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="m21 15-5-5L5 20" /></Svg>
+);
+
 export function ScenarioIcon({ id, size = 24 }: { id: ScenarioIconId; size?: number }) {
   if (id === 'medical') return <IconMedical size={size} />;
   if (id === 'injury') return <IconInjury size={size} />;

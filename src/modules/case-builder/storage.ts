@@ -1,13 +1,14 @@
 import { EncryptedEnvelopeSchema, type EncryptedEnvelope } from './schema';
 
-const DB_NAME = 'solicarta_vault_db';
-const DB_VERSION = 1;
-const STORE_NAME = 'vault';
+export const DB_NAME = 'solicarta_vault_db';
+export const DB_VERSION = 2;
+export const VAULT_STORE = 'vault';
+export const ATTACHMENTS_STORE = 'attachments';
 const RECORD_KEY = 'primary';
 
 export type PersistStatus = 'persisted' | 'best-effort' | 'unsupported';
 
-function openVaultDb(): Promise<IDBDatabase> {
+export function openVaultDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
       reject(new Error('IndexedDB unavailable'));
@@ -16,8 +17,11 @@ function openVaultDb(): Promise<IDBDatabase> {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME);
+      if (!db.objectStoreNames.contains(VAULT_STORE)) {
+        db.createObjectStore(VAULT_STORE);
+      }
+      if (!db.objectStoreNames.contains(ATTACHMENTS_STORE)) {
+        db.createObjectStore(ATTACHMENTS_STORE);
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -29,8 +33,8 @@ export async function loadVaultEnvelope(): Promise<EncryptedEnvelope | null> {
   const db = await openVaultDb();
   try {
     return await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).get(RECORD_KEY);
+      const tx = db.transaction(VAULT_STORE, 'readonly');
+      const req = tx.objectStore(VAULT_STORE).get(RECORD_KEY);
       req.onsuccess = () => {
         if (!req.result) {
           resolve(null);
@@ -51,8 +55,8 @@ export async function saveVaultEnvelope(envelope: EncryptedEnvelope): Promise<vo
   const db = await openVaultDb();
   try {
     await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put(safe, RECORD_KEY);
+      const tx = db.transaction(VAULT_STORE, 'readwrite');
+      tx.objectStore(VAULT_STORE).put(safe, RECORD_KEY);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error ?? new Error('Failed to write vault'));
     });
@@ -65,10 +69,16 @@ export async function deleteVaultEnvelope(): Promise<void> {
   const db = await openVaultDb();
   try {
     await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete(RECORD_KEY);
+      const stores = db.objectStoreNames.contains(ATTACHMENTS_STORE)
+        ? [VAULT_STORE, ATTACHMENTS_STORE]
+        : [VAULT_STORE];
+      const tx = db.transaction(stores, 'readwrite');
+      tx.objectStore(VAULT_STORE).clear();
+      if (db.objectStoreNames.contains(ATTACHMENTS_STORE)) {
+        tx.objectStore(ATTACHMENTS_STORE).clear();
+      }
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error ?? new Error('Failed to delete vault'));
+      tx.onerror = () => reject(tx.error ?? new Error('Failed to wipe vault'));
     });
   } finally {
     db.close();

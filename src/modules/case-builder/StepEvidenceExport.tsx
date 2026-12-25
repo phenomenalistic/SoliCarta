@@ -1,19 +1,21 @@
-import { useState } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconDownload, IconInfo, IconPrinter, IconShieldCheck } from '../../ui/Icons';
-import { BackupRestoreControl } from './BackupRestoreControl';
+import { IconInfo } from '../../ui/Icons';
+import { AttachmentsSection } from './AttachmentsSection';
+import { CaseExportCard } from './CaseExportCard';
+import type { AttachmentErrorCode } from './media';
 import {
   EVIDENCE_ITEM_IDS,
   EVIDENCE_STATUSES,
+  type AttachmentMeta,
   type EncryptedEnvelope,
   type EvidenceItemId,
   type EvidenceMap,
-  type EvidenceStatus
+  type EvidenceStatus,
+  type Incident
 } from './schema';
 import type { PersistStatus } from './storage';
 import type { RestoreResult } from './useVaultController';
-import { WipeConfirmControl } from './WipeConfirmControl';
 
 interface Props {
   lang: Lang;
@@ -21,28 +23,24 @@ interface Props {
   persistStatus: PersistStatus;
   evidence: EvidenceMap;
   evidenceNotes: string;
+  attachments: AttachmentMeta[];
+  incidents: Incident[];
+  previewUrls: Record<string, string>;
   onEvidenceChange: (next: EvidenceMap) => void;
   onNotesChange: (notes: string) => void;
+  onAddAttachments: (files: File[]) => Promise<AttachmentErrorCode | null>;
+  onUpdateAttachmentMeta: (id: string, patch: { caption?: string; episodeId?: string }) => void;
+  onRemoveAttachment: (id: string) => Promise<void>;
+  onOpenPdfAttachment: (id: string) => Promise<void>;
   onPrintPdf: () => void;
+  onDownloadHtmlDossier: () => Promise<void>;
   onDownloadBackup: () => Promise<void>;
   onRestoreBackup: (envelope: EncryptedEnvelope, pin: string) => Promise<RestoreResult>;
   onWipeVault: () => Promise<void>;
 }
 
-export function StepEvidenceExport({
-  lang,
-  busy,
-  persistStatus,
-  evidence,
-  evidenceNotes,
-  onEvidenceChange,
-  onNotesChange,
-  onPrintPdf,
-  onDownloadBackup,
-  onRestoreBackup,
-  onWipeVault
-}: Props) {
-  const [restoredNotice, setRestoredNotice] = useState(false);
+export function StepEvidenceExport(props: Props) {
+  const { lang, evidence, evidenceNotes, onEvidenceChange, onNotesChange } = props;
 
   const setItemStatus = (id: EvidenceItemId, status: EvidenceStatus) => {
     onEvidenceChange({ ...evidence, [id]: status });
@@ -91,59 +89,27 @@ export function StepEvidenceExport({
         </label>
       </div>
 
-      <div className="case-step-card">
-        <h2 className="case-step-title">{t(lang, 'case.export.title')}</h2>
+      <AttachmentsSection
+        lang={lang}
+        attachments={props.attachments}
+        incidents={props.incidents}
+        previewUrls={props.previewUrls}
+        onAddFiles={props.onAddAttachments}
+        onUpdateMeta={props.onUpdateAttachmentMeta}
+        onRemove={props.onRemoveAttachment}
+        onOpenPdf={props.onOpenPdfAttachment}
+      />
 
-        <div className="export-channel">
-          <strong>{t(lang, 'case.export.pdfTitle')}</strong>
-          <p>{t(lang, 'case.export.pdfHint')}</p>
-          <button type="button" className="btn-primary btn-full" onClick={onPrintPdf}>
-            <IconPrinter size={17} />
-            <span>{t(lang, 'case.export.pdfBtn')}</span>
-          </button>
-        </div>
-
-        <div className="export-channel">
-          <strong>{t(lang, 'case.export.backupTitle')}</strong>
-          <p>{t(lang, 'case.export.backupHint')}</p>
-          <p className="storage-sub-note">
-            <IconShieldCheck size={14} />
-            <span>
-              {t(
-                lang,
-                persistStatus === 'persisted'
-                  ? 'case.storage.persisted'
-                  : 'case.storage.bestEffort'
-              )}
-            </span>
-          </p>
-          <div className="vault-btn-row">
-            <button type="button" className="btn-secondary" onClick={() => void onDownloadBackup()}>
-              <IconDownload size={16} />
-              <span>{t(lang, 'case.export.downloadBtn')}</span>
-            </button>
-            <BackupRestoreControl
-              lang={lang}
-              buttonLabelKey="case.export.importBtn"
-              busy={busy}
-              onRestore={onRestoreBackup}
-              onSuccess={() => setRestoredNotice(true)}
-            />
-          </div>
-          {restoredNotice && (
-            <p className="vault-success">{t(lang, 'case.vault.restoreSuccess')}</p>
-          )}
-        </div>
-
-        <div className="export-channel danger-channel">
-          <strong>{t(lang, 'case.export.wipeTitle')}</strong>
-          <WipeConfirmControl
-            lang={lang}
-            triggerLabelKey="case.export.wipeBtn"
-            onConfirm={onWipeVault}
-          />
-        </div>
-      </div>
+      <CaseExportCard
+        lang={lang}
+        busy={props.busy}
+        persistStatus={props.persistStatus}
+        onPrintPdf={props.onPrintPdf}
+        onDownloadHtmlDossier={props.onDownloadHtmlDossier}
+        onDownloadBackup={props.onDownloadBackup}
+        onRestoreBackup={props.onRestoreBackup}
+        onWipeVault={props.onWipeVault}
+      />
     </div>
   );
 }

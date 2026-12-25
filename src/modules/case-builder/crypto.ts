@@ -1,75 +1,36 @@
 import {
+  CorruptedVaultError,
+  PBKDF2_ITERATIONS,
+  WrongPinError,
+  base64ToBytes,
+  bytesToBase64,
+  copyToOwnedBytes,
+  getSubtle,
+  randomBytes
+} from './cryptoUtils';
+import {
+  BackupPayloadV2Schema,
   EncryptedEnvelopeSchema,
   OarCaseDataSchema,
+  type BackupPayloadV2,
   type EncryptedEnvelope,
   type OarCaseData
 } from './schema';
 
-export const PBKDF2_ITERATIONS = 210_000;
-export const MIN_PIN_LENGTH = 4;
+export * from './cryptoUtils';
 
-export class WebCryptoUnavailableError extends Error {
-  constructor() {
-    super('Web Crypto API is unavailable in this browser context');
-    this.name = 'WebCryptoUnavailableError';
-  }
+export interface EncryptedBinaryRecord {
+  iv: Uint8Array<ArrayBuffer>;
+  ct: ArrayBuffer;
 }
 
-export class WrongPinError extends Error {
-  constructor() {
-    super('Incorrect PIN or authentication tag mismatch');
-    this.name = 'WrongPinError';
-  }
-}
-
-export class CorruptedVaultError extends Error {
-  constructor() {
-    super('Vault data is malformed or corrupted');
-    this.name = 'CorruptedVaultError';
-  }
-}
-
-export function isWebCryptoAvailable(): boolean {
-  return Boolean(globalThis.crypto?.subtle && globalThis.crypto?.getRandomValues);
-}
-
-function getSubtle(): SubtleCrypto {
-  if (!isWebCryptoAvailable()) throw new WebCryptoUnavailableError();
-  return globalThis.crypto.subtle;
-}
-
-function allocBytes(length: number): Uint8Array<ArrayBuffer> {
-  return new Uint8Array(new ArrayBuffer(length));
-}
-
-export function randomBytes(length: number): Uint8Array<ArrayBuffer> {
-  if (!isWebCryptoAvailable()) throw new WebCryptoUnavailableError();
-  const out = allocBytes(length);
-  globalThis.crypto.getRandomValues(out);
-  return out;
-}
-
-export function bytesToBase64(bytes: Uint8Array): string {
-  let binary = '';
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    const slice = bytes.subarray(i, i + chunk);
-    binary += String.fromCharCode(...slice);
-  }
-  return btoa(binary);
-}
-
-export function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
-  try {
-    const binary = atob(b64);
-    const out = allocBytes(binary.length);
-    for (let i = 0; i < binary.length; i += 1) {
-      out[i] = binary.charCodeAt(i);
-    }
-    return out;
-  } catch {
-    throw new CorruptedVaultError();
-  }
+export interface UnlockedVaultResult {
+  data: OarCaseData;
+  attachments: Record<string, Uint8Array<ArrayBuffer>>;
+  envelopeVersion: 1 | 2;
+  key: CryptoKey;
+  salt: Uint8Array<ArrayBuffer>;
+  iterations: number;
 }
 
 export async function deriveAesKey(
@@ -78,8 +39,7 @@ export async function deriveAesKey(
   iterations = PBKDF2_ITERATIONS
 ): Promise<CryptoKey> {
   const subtle = getSubtle();
-  const rawPin = new TextEncoder().encode(pin);
-  const baseKey = await subtle.importKey('raw', rawPin, 'PBKDF2', false, ['deriveKey']);
+  const baseKey = await subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
   return subtle.deriveKey(
     { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
     baseKey,
@@ -89,20 +49,50 @@ export async function deriveAesKey(
   );
 }
 
-export async function encryptCaseWithKey(
-  data: OarCaseData,
+export async function encryptBinaryWithKey(
+  bytes: Uint8Array,
+  key: CryptoKey
+): Promise<EncryptedBinaryRecord> {
+  const subtle = getSubtle();
+  const iv = randomBytes(12);
+  const owned = copyToOwnedBytes(bytes);
+  try {
+    const ct = await subtle.encrypt({ name: 'AES-GCM', iv }, key, owned);
+    return { iv, ct };
+  } finally {
+    owned.fill(0);
+  }
+}
+
+export async function decryptBinaryWithKey(
+  record: { iv: Uint8Array; ct: ArrayBuffer },
+  key: CryptoKey
+): Promise<Uint8Array<ArrayBuffer>> {
+  const subtle = getSubtle();
+  const iv = copyToOwnedBytes(record.iv);
+  if (iv.length !== 12 || record.ct.byteLength < 16) throw new CorruptedVaultError();
+  try {
+    const plain = await subtle.decrypt({ name: 'AES-GCM', iv }, key, record.ct);
+    return new Uint8Array(plain);
+  } catch {
+    throw new WrongPinError();
+  }
+}
+
+async function sealJsonEnvelope(
+  v: 1 | 2,
+  payload: unknown,
   key: CryptoKey,
   salt: Uint8Array<ArrayBuffer>,
-  iterations = PBKDF2_ITERATIONS
+  iterations: number
 ): Promise<EncryptedEnvelope> {
   const subtle = getSubtle();
-  const safeData = OarCaseDataSchema.parse(data);
   const iv = randomBytes(12);
-  const plaintext = new TextEncoder().encode(JSON.stringify(safeData));
+  const plaintext = new TextEncoder().encode(JSON.stringify(payload));
   const cipherBuf = await subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
   return {
     format: 'solicarta-vault',
-    v: 1,
+    v,
     kdf: 'PBKDF2-SHA256',
     iter: iterations,
     salt: bytesToBase64(salt),
@@ -112,11 +102,30 @@ export async function encryptCaseWithKey(
   };
 }
 
-export interface UnlockedVaultResult {
-  data: OarCaseData;
-  key: CryptoKey;
-  salt: Uint8Array<ArrayBuffer>;
-  iterations: number;
+export async function encryptCaseWithKey(
+  data: OarCaseData,
+  key: CryptoKey,
+  salt: Uint8Array<ArrayBuffer>,
+  iterations = PBKDF2_ITERATIONS
+): Promise<EncryptedEnvelope> {
+  return sealJsonEnvelope(1, OarCaseDataSchema.parse(data), key, salt, iterations);
+}
+
+export async function encryptBackupV2WithKey(
+  data: OarCaseData,
+  attachments: Record<string, Uint8Array>,
+  key: CryptoKey,
+  salt: Uint8Array<ArrayBuffer>,
+  iterations = PBKDF2_ITERATIONS
+): Promise<EncryptedEnvelope> {
+  const safeData = OarCaseDataSchema.parse(data);
+  const encoded: Record<string, string> = {};
+  for (const meta of safeData.attachments) {
+    const raw = attachments[meta.id];
+    if (raw) encoded[meta.id] = bytesToBase64(raw);
+  }
+  const payload: BackupPayloadV2 = { version: 2, caseData: safeData, attachments: encoded };
+  return sealJsonEnvelope(2, payload, key, salt, iterations);
 }
 
 export async function encryptCaseWithPin(
@@ -126,8 +135,9 @@ export async function encryptCaseWithPin(
 ): Promise<UnlockedVaultResult & { envelope: EncryptedEnvelope }> {
   const salt = randomBytes(16);
   const key = await deriveAesKey(pin, salt, iterations);
-  const envelope = await encryptCaseWithKey(data, key, salt, iterations);
-  return { data: OarCaseDataSchema.parse(data), key, salt, iterations, envelope };
+  const safeData = OarCaseDataSchema.parse(data);
+  const envelope = await encryptCaseWithKey(safeData, key, salt, iterations);
+  return { data: safeData, attachments: {}, envelopeVersion: 1, key, salt, iterations, envelope };
 }
 
 export async function decryptEnvelopeWithPin(
@@ -141,9 +151,7 @@ export async function decryptEnvelopeWithPin(
   const salt = base64ToBytes(env.salt);
   const iv = base64ToBytes(env.iv);
   const ct = base64ToBytes(env.ct);
-  if (salt.length < 8 || iv.length !== 12 || ct.length < 16) {
-    throw new CorruptedVaultError();
-  }
+  if (salt.length < 8 || iv.length !== 12 || ct.length < 16) throw new CorruptedVaultError();
 
   const subtle = getSubtle();
   const key = await deriveAesKey(pin, salt, env.iter);
@@ -157,9 +165,17 @@ export async function decryptEnvelopeWithPin(
   }
 
   try {
-    const json = new TextDecoder().decode(plainBuf);
-    const data = OarCaseDataSchema.parse(JSON.parse(json));
-    return { data, key, salt, iterations: env.iter };
+    const rawJson: unknown = JSON.parse(new TextDecoder().decode(plainBuf));
+    if (env.v === 2) {
+      const payload = BackupPayloadV2Schema.parse(rawJson);
+      const attachments: Record<string, Uint8Array<ArrayBuffer>> = {};
+      for (const [id, b64] of Object.entries(payload.attachments)) {
+        attachments[id] = base64ToBytes(b64);
+      }
+      return { data: payload.caseData, attachments, envelopeVersion: 2, key, salt, iterations: env.iter };
+    }
+    const data = OarCaseDataSchema.parse(rawJson);
+    return { data, attachments: {}, envelopeVersion: 1, key, salt, iterations: env.iter };
   } catch {
     salt.fill(0);
     throw new CorruptedVaultError();

@@ -243,3 +243,69 @@ describe('Backwards Compatibility with earlier .solicarta v1 backups', () => {
     expect(unlocked.data.evidence.identity_docs).toBe('have');
   });
 });
+
+describe('Encrypted Binary Attachments & Memory URL Pool', () => {
+  it('encrypts and decrypts binary photo/PDF payloads with fresh IVs and rejects wrong key or tampering', async () => {
+    const {
+      encryptBinaryWithKey,
+      decryptBinaryWithKey
+    } = await import('../src/modules/case-builder/crypto');
+
+    const salt1 = randomBytes(16);
+    const key1 = await deriveAesKey('pin-alpha', salt1, 10000);
+    const key2 = await deriveAesKey('pin-beta', randomBytes(16), 10000);
+
+    const payload = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 99, 42, 7]);
+    const rec1 = await encryptBinaryWithKey(payload, key1);
+    const rec2 = await encryptBinaryWithKey(payload, key1);
+
+    expect(rec1.iv.length).toBe(12);
+    expect(Array.from(rec1.iv)).not.toEqual(Array.from(rec2.iv));
+
+    const plain = await decryptBinaryWithKey(rec1, key1);
+    expect(Array.from(plain)).toEqual(Array.from(payload));
+
+    await expect(decryptBinaryWithKey(rec1, key2)).rejects.toBeInstanceOf(WrongPinError);
+
+    const tamperedCt = new Uint8Array(rec1.ct.slice(0));
+    tamperedCt[tamperedCt.length - 1] ^= 0xff;
+    await expect(
+      decryptBinaryWithKey({ iv: rec1.iv, ct: tamperedCt.buffer }, key1)
+    ).rejects.toBeInstanceOf(WrongPinError);
+  });
+
+  it('tracks and revokes all ObjectURLs immediately on replace, remove, and revokeAll (Quick Hide)', async () => {
+    const { PreviewUrlPool } = await import('../src/modules/case-builder/session');
+    let counter = 0;
+    const revoked: string[] = [];
+    const pool = new PreviewUrlPool({
+      createObjectURL: () => `blob:mem-${++counter}`,
+      revokeObjectURL: (u) => { revoked.push(u); }
+    });
+
+    const bytes = new Uint8Array(new ArrayBuffer(4));
+    const u1 = pool.set('a1', bytes, 'image/jpeg');
+    const u2 = pool.set('a2', bytes, 'image/jpeg');
+    expect(pool.size()).toBe(2);
+
+    const u1New = pool.set('a1', bytes, 'image/jpeg');
+    expect(u1New).not.toBe(u1);
+    expect(revoked).toEqual([u1]);
+
+    pool.revoke('a2');
+    expect(revoked).toEqual([u1, u2]);
+    expect(pool.size()).toBe(1);
+
+    pool.revokeAll();
+    expect(pool.size()).toBe(0);
+    expect(pool.snapshot()).toEqual({});
+    expect(revoked).toEqual([u1, u2, u1New]);
+  });
+
+  it('computes Canvas resize dimensions bounded to 1280px without upscaling small images', async () => {
+    const { fitDimensions } = await import('../src/modules/case-builder/media');
+    expect(fitDimensions(4000, 3000, 1280)).toEqual({ width: 1280, height: 960 });
+    expect(fitDimensions(1500, 3000, 1280)).toEqual({ width: 640, height: 1280 });
+    expect(fitDimensions(800, 600, 1280)).toEqual({ width: 800, height: 600 });
+  });
+});

@@ -1,0 +1,156 @@
+import { t, tEs } from '../../engine/content';
+import type { Lang } from '../../engine/schema';
+import { bytesToBase64 } from './cryptoUtils';
+import { formatFileSize } from './media';
+import type { AttachmentMeta, Incident, OarCaseData } from './schema';
+
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/`/g, '&#96;');
+}
+
+export function safeDownloadName(raw: string, fallback: string): string {
+  const cleaned = raw
+    .replace(/[^a-zA-Z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+  if (!cleaned) return fallback;
+  return cleaned.toLowerCase().endsWith('.pdf') ? cleaned : `${cleaned}.pdf`;
+}
+
+export function biText(lang: Lang, key: string): string {
+  const es = tEs(key);
+  return lang === 'es' ? es : `${es} / ${t(lang, key)}`;
+}
+
+export function biHtml(lang: Lang, key: string): string {
+  return escapeHtml(biText(lang, key));
+}
+
+export function buildEpisodeIndex(
+  sortedIncidents: Incident[]
+): Map<string, { num: number; date: string }> {
+  const map = new Map<string, { num: number; date: string }>();
+  sortedIncidents.forEach((inc, idx) => {
+    map.set(inc.id, { num: idx + 1, date: inc.date });
+  });
+  return map;
+}
+
+export const HTML_DOSSIER_CSS = `
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0b1320;background:#f4f6f9;line-height:1.45;font-size:15px}
+.toolbar{max-inline-size:860px;margin:0 auto 16px;padding:12px 16px;background:#0b2545;color:#fff;border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.toolbar-note{font-size:13px;opacity:.92}
+.print-btn{background:#fff;color:#0b2545;border:none;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.sheet{max-inline-size:860px;margin:0 auto;background:#fff;padding:24px;border-radius:14px;border:1px solid #dce3ec}
+.doc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-block-end:2px solid #0b2545;padding-block-end:10px;margin-block-end:16px}
+.brand{font-size:12px;font-weight:700;color:#0b2545;letter-spacing:.03em}
+h1{margin:4px 0 2px;font-size:20px}
+.doc-sub{margin:0;font-size:14px;color:#334155}
+.doc-meta{text-align:end;font-size:12px;color:#475569}
+section{margin-block-end:18px}
+h2{font-size:16px;color:#0b2545;margin:0 0 8px;padding-block-end:4px;border-block-end:1px solid #cbd5e1}
+h3{font-size:14px;color:#0b2545;margin:12px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 16px;margin-block-end:8px}
+.grid span{color:#475569;font-size:13px}
+.blk{margin-block:8px}
+.blk p,.inc p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+ul{margin:4px 0;padding-inline-start:20px}
+.inc{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-block-end:10px;break-inside:avoid}
+.inc-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-block-end:1px solid #e2e8f0;padding-block-end:4px;margin-block-end:6px}
+table{inline-size:100%;border-collapse:collapse;margin-block:6px}
+th,td{border:1px solid #cbd5e1;padding:6px 8px;font-size:13.5px;text-align:start;vertical-align:top}
+th{background:#f1f5f9;color:#0b2545}
+.ev-st{font-weight:700;white-space:nowrap}
+.photo-grid{display:flex;flex-direction:column;gap:14px}
+.photo-card{margin:0;border:1px solid #cbd5e1;border-radius:8px;padding:10px;break-inside:avoid}
+.photo-card img{display:block;max-inline-size:100%;max-block-size:520px;object-fit:contain;margin:0 auto 8px;border-radius:4px;background:#f8fafc}
+.photo-card figcaption{font-size:13px;color:#1e293b}
+.photo-meta{color:#475569;font-size:12px;margin-block-start:3px}
+.pdf-btn{display:inline-block;background:#0b2545;color:#fff;text-decoration:none;padding:5px 10px;border-radius:6px;font-size:12.5px;font-weight:700;white-space:nowrap}
+footer{margin-block-start:18px;padding-block-start:8px;border-block-start:1px solid #cbd5e1;font-size:12px;color:#475569}
+@media print{@page{margin:14mm}body{background:#fff;padding:0}.no-print{display:none!important}.sheet{max-inline-size:none;border:none;padding:0;border-radius:0}.photo-card img{max-block-size:115mm}.pdf-btn{background:none;color:#0b2545;padding:0;text-decoration:underline}}
+`.trim();
+
+function formatEpisodeTag(
+  lang: Lang,
+  att: AttachmentMeta,
+  episodeIndex: Map<string, { num: number; date: string }>
+): string {
+  if (!att.episodeId) return '';
+  const ep = episodeIndex.get(att.episodeId);
+  if (!ep) return '';
+  const datePart = ep.date ? ` (${escapeHtml(ep.date)})` : '';
+  return `${biHtml(lang, 'case.attachments.episodeRef')} #${ep.num}${datePart}`;
+}
+
+export function renderAnnexHtml(
+  lang: Lang,
+  data: OarCaseData,
+  sortedIncidents: Incident[],
+  attachmentBytes: Record<string, Uint8Array>
+): string {
+  if (data.attachments.length === 0) return '';
+  const epIndex = buildEpisodeIndex(sortedIncidents);
+  const photos = data.attachments.filter((a) => a.mime === 'image/jpeg');
+  const pdfs = data.attachments.filter((a) => a.mime === 'application/pdf');
+  const parts: string[] = [`<section><h2>${biHtml(lang, 'case.print.sec6')}</h2>`];
+
+  if (photos.length > 0) {
+    parts.push(`<h3>${biHtml(lang, 'case.print.photosSub')}</h3><div class="photo-grid">`);
+    photos.forEach((att, idx) => {
+      const raw = attachmentBytes[att.id];
+      const title = escapeHtml(att.caption.trim() || biText(lang, 'case.attachments.untitled'));
+      const epTag = formatEpisodeTag(lang, att, epIndex);
+      const metaBits = [
+        `${biHtml(lang, 'case.print.annexItem')} #${idx + 1}`,
+        escapeHtml(att.createdAt.slice(0, 10)),
+        escapeHtml(formatFileSize(att.sizeBytes)),
+        epTag
+      ].filter(Boolean);
+      const imgTag = raw
+        ? `<img src="data:image/jpeg;base64,${bytesToBase64(raw)}" alt="${title}">`
+        : '';
+      parts.push(
+        `<figure class="photo-card">${imgTag}<figcaption><strong>${title}</strong><div class="photo-meta">${metaBits.join(' · ')}</div></figcaption></figure>`
+      );
+    });
+    parts.push('</div>');
+  }
+
+  if (pdfs.length > 0) {
+    parts.push(
+      `<h3>${biHtml(lang, 'case.print.pdfsSub')}</h3><table><thead><tr>` +
+        `<th>#</th><th>${biHtml(lang, 'case.print.docCol')}</th>` +
+        `<th>${biHtml(lang, 'case.print.episodeCol')}</th>` +
+        `<th>${biHtml(lang, 'case.print.dateCol')}</th>` +
+        `<th>${biHtml(lang, 'case.print.sizeCol')}</th><th>PDF</th></tr></thead><tbody>`
+    );
+    pdfs.forEach((att, idx) => {
+      const raw = attachmentBytes[att.id];
+      const label = escapeHtml(
+        att.caption.trim() || att.fileName || biText(lang, 'case.attachments.untitled')
+      );
+      const epTag = formatEpisodeTag(lang, att, epIndex) || '—';
+      const dlName = safeDownloadName(att.fileName || att.caption || '', `anexo-${idx + 1}.pdf`);
+      const actionCell = raw
+        ? `<a class="pdf-btn" href="data:application/pdf;base64,${bytesToBase64(raw)}" download="${escapeHtml(dlName)}">${biHtml(lang, 'case.print.downloadPdf')}</a>`
+        : biHtml(lang, 'case.print.pdfAttachedNote');
+      parts.push(
+        `<tr><td>PDF #${idx + 1}</td><td>${label}</td><td>${epTag}</td>` +
+          `<td>${escapeHtml(att.createdAt.slice(0, 10))}</td>` +
+          `<td>${escapeHtml(formatFileSize(att.sizeBytes))}</td><td>${actionCell}</td></tr>`
+      );
+    });
+    parts.push('</tbody></table>');
+  }
+
+  parts.push('</section>');
+  return parts.join('');
+}
