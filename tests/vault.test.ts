@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  bytesToBase64,
+  deriveAesKey,
+  randomBytes,
   CorruptedVaultError,
   PBKDF2_ITERATIONS,
   WrongPinError,
@@ -25,11 +28,14 @@ function sampleCompleteCase(): OarCaseData {
     docStatus: 'hoja_blanca',
     nieOrExp: 'Y9876543Z',
     cityInSpain: 'Madrid',
-    interviewDate: '2026-02-15'
+    interviewDate: '2026-02-15',
+    vulnerabilityOrHealth: 'Anxiety and trauma after family conversion pressure'
   };
   data.grounds = {
     categories: ['psg_lgtbi'],
     persecutorType: 'both',
+    persecutorActors: ['state_laws', 'family'],
+    persecutionForms: ['concealment', 'conversion_family'],
     stateProtectionTried: 'yes_refused',
     stateProtectionDetails: 'Local police refused to register the assault report and threatened prosecution under national laws.',
     internalFlightReason: 'National legislation and centralized police registries apply across all regions of the country.'
@@ -173,5 +179,67 @@ describe('OAR Auto Gap Checker & Chronology', () => {
 
     const sorted = sortIncidentsChronologically(data.incidents);
     expect(sorted.map((i) => i.id)).toEqual(['early', 'late', 'undated']);
+  });
+});
+
+describe('Backwards Compatibility with earlier .solicarta v1 backups', () => {
+  it('decrypts and upgrades raw v1 payloads missing newly added fields', async () => {
+    const oldPayload = {
+      version: 1,
+      profile: {
+        fullNameOrAlias: 'M.K.',
+        nationality: 'Russia',
+        dob: '',
+        spainEntryDate: '2025-12-01',
+        docStatus: 'none',
+        nieOrExp: '',
+        cityInSpain: '',
+        interviewDate: ''
+      },
+      grounds: {
+        categories: ['psg_lgtbi'],
+        persecutorType: 'state',
+        stateProtectionTried: 'police_are_persecutor',
+        stateProtectionDetails: 'Police enforce discriminatory laws nationwide.',
+        internalFlightReason: ''
+      },
+      incidents: [],
+      evidence: {
+        identity_docs: 'have',
+        asylum_papers: 'missing',
+        entry_proof: 'missing',
+        police_reports: 'missing',
+        medical_reports: 'missing',
+        digital_proof: 'missing',
+        witnesses: 'missing',
+        ngo_or_media: 'missing'
+      },
+      evidenceNotes: ''
+    };
+    const salt = randomBytes(16);
+    const iv = randomBytes(12);
+    const key = await deriveAesKey('1234', salt, 10000);
+    const ct = await globalThis.crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv },
+      key,
+      new TextEncoder().encode(JSON.stringify(oldPayload))
+    );
+    const envelope = {
+      format: 'solicarta-vault',
+      v: 1,
+      kdf: 'PBKDF2-SHA256',
+      iter: 10000,
+      salt: bytesToBase64(salt),
+      iv: bytesToBase64(iv),
+      ct: bytesToBase64(new Uint8Array(ct)),
+      updatedAt: '2026-12-25T10:39:14.719Z'
+    };
+    const unlocked = await decryptEnvelopeWithPin(envelope, '1234');
+    expect(unlocked.data.profile.vulnerabilityOrHealth).toBe('');
+    expect(unlocked.data.grounds.persecutorActors).toEqual([]);
+    expect(unlocked.data.grounds.persecutionForms).toEqual([]);
+    expect(unlocked.data.evidence.partner_or_membership).toBe('missing');
+    expect(unlocked.data.evidence.guarantors_ngo).toBe('missing');
+    expect(unlocked.data.evidence.identity_docs).toBe('have');
   });
 });

@@ -102,6 +102,16 @@ export function StepProfile({ lang, profile, onChange }: Props) {
             onChange={(e) => patch('cityInSpain', e.target.value)}
           />
         </label>
+
+        <label>
+          {t(lang, 'case.profile.health')}
+          <textarea
+            rows={2}
+            value={profile.vulnerabilityOrHealth}
+            onChange={(e) => patch('vulnerabilityOrHealth', e.target.value)}
+            placeholder={t(lang, 'case.profile.healthPh')}
+          />
+        </label>
       </div>
     </div>
   );

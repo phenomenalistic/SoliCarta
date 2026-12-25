@@ -1,12 +1,12 @@
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconCheck } from '../../ui/Icons';
+import { IconCheck, IconInfo } from '../../ui/Icons';
 import {
   GROUND_IDS,
-  PERSECUTOR_TYPES,
+  PERSECUTION_FORM_IDS,
+  PERSECUTOR_ACTOR_IDS,
   STATE_PROTECTION_MODES,
-  type CaseGrounds,
-  type GroundId
+  type CaseGrounds
 } from './schema';
 
 interface Props {
@@ -15,19 +15,27 @@ interface Props {
   onChange: (next: CaseGrounds) => void;
 }
 
-export function StepGrounds({ lang, grounds, onChange }: Props) {
-  const toggleGround = (id: GroundId) => {
-    const exists = grounds.categories.includes(id);
-    const categories = exists
-      ? grounds.categories.filter((c) => c !== id)
-      : [...grounds.categories, id];
-    onChange({ ...grounds, categories });
-  };
+function toggleItem<T extends string>(list: T[], item: T): T[] {
+  return list.includes(item) ? list.filter((v) => v !== item) : [...list, item];
+}
 
+export function StepGrounds({ lang, grounds, onChange }: Props) {
   return (
     <div className="case-step-card">
       <h2 className="case-step-title">{t(lang, 'case.grounds.title')}</h2>
       <p className="case-step-hint">{t(lang, 'case.grounds.hint')}</p>
+
+      <details className="case-rights-tip">
+        <summary>
+          <IconInfo size={16} />
+          <span>{t(lang, 'case.rights.toggle')}</span>
+        </summary>
+        <ul>
+          <li>{t(lang, 'case.rights.p1')}</li>
+          <li>{t(lang, 'case.rights.p2')}</li>
+          <li>{t(lang, 'case.rights.p3')}</li>
+        </ul>
+      </details>
 
       <div className="case-form-grid">
         <fieldset className="case-fieldset">
@@ -41,7 +49,7 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
                   type="button"
                   className={`chip-btn ${selected ? 'is-selected' : ''}`.trim()}
                   aria-pressed={selected}
-                  onClick={() => toggleGround(id)}
+                  onClick={() => onChange({ ...grounds, categories: toggleItem(grounds.categories, id) })}
                 >
                   <span className="chip-check">{selected && <IconCheck size={14} />}</span>
                   <span className="chip-label">{t(lang, `case.ground.${id}`)}</span>
@@ -53,18 +61,44 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
 
         <fieldset className="case-fieldset">
           <legend>{t(lang, 'case.grounds.persecutorLabel')}</legend>
-          <div className="case-radio-stack">
-            {PERSECUTOR_TYPES.map((ptype) => {
-              const active = grounds.persecutorType === ptype;
+          <div className="chips-grid">
+            {PERSECUTOR_ACTOR_IDS.map((id) => {
+              const selected = grounds.persecutorActors.includes(id);
               return (
                 <button
-                  key={ptype}
+                  key={id}
                   type="button"
-                  className={`case-select-pill ${active ? 'is-selected' : ''}`.trim()}
-                  aria-pressed={active}
-                  onClick={() => onChange({ ...grounds, persecutorType: ptype })}
+                  className={`chip-btn ${selected ? 'is-selected' : ''}`.trim()}
+                  aria-pressed={selected}
+                  onClick={() =>
+                    onChange({ ...grounds, persecutorActors: toggleItem(grounds.persecutorActors, id) })
+                  }
                 >
-                  {t(lang, `case.persecutor.${ptype}`)}
+                  <span className="chip-check">{selected && <IconCheck size={14} />}</span>
+                  <span className="chip-label">{t(lang, `case.actor.${id}`)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <fieldset className="case-fieldset">
+          <legend>{t(lang, 'case.grounds.formsLabel')}</legend>
+          <div className="chips-grid">
+            {PERSECUTION_FORM_IDS.map((id) => {
+              const selected = grounds.persecutionForms.includes(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={`chip-btn ${selected ? 'is-selected' : ''}`.trim()}
+                  aria-pressed={selected}
+                  onClick={() =>
+                    onChange({ ...grounds, persecutionForms: toggleItem(grounds.persecutionForms, id) })
+                  }
+                >
+                  <span className="chip-check">{selected && <IconCheck size={14} />}</span>
+                  <span className="chip-label">{t(lang, `case.form.${id}`)}</span>
                 </button>
               );
             })}

@@ -766,3 +766,106 @@
 .case-locked {
   padding-block: 24px;
 }
+
+.wizard-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.wizard-step-btn.is-done:not(.is-active) {
+  border-color: var(--sc-border);
+  color: var(--sc-ink);
+}
+
+.step-check-done {
+  color: var(--sc-green);
+  display: inline-flex;
+}
+
+.case-progress-track {
+  block-size: 4px;
+  background: var(--sc-surface-subtle);
+  border-radius: var(--sc-radius-pill);
+  overflow: hidden;
+  margin-block: 0 12px;
+}
+
+.case-progress-fill {
+  block-size: 100%;
+  background: var(--sc-navy);
+  border-radius: var(--sc-radius-pill);
+  transition: inline-size 0.2s ease;
+}
+
+.gap-banner.is-calm {
+  border-inline-start: 3px solid var(--sc-border);
+  background: var(--sc-surface);
+}
+
+.gap-banner.is-calm .gap-banner-icon {
+  color: var(--sc-navy);
+}
+
+.gap-banner.is-calm .gap-banner-head {
+  padding-block: 8px;
+  padding-inline: 12px;
+}
+
+.gap-banner.is-calm .gap-banner-summary strong {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--sc-muted);
+}
+
+.case-rights-tip {
+  background: var(--sc-teal-tint);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-sm);
+  padding-block: 9px;
+  padding-inline: 12px;
+  margin-block-end: 14px;
+}
+
+.case-rights-tip summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--sc-teal);
+  cursor: pointer;
+  list-style: none;
+}
+
+.case-rights-tip summary::-webkit-details-marker {
+  display: none;
+}
+
+.case-rights-tip ul {
+  margin-block: 8px 2px;
+  padding-inline-start: 18px;
+  font-size: 0.84rem;
+  color: var(--sc-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.evidence-deleted-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--sc-teal-tint);
+  color: var(--sc-teal);
+  border-radius: var(--sc-radius-sm);
+  padding-block: 9px;
+  padding-inline: 11px;
+  font-size: 0.83rem;
+  margin-block: 0 12px;
+}
+
+.export-channel .storage-sub-note {
+  margin-block: 0 10px;
+}

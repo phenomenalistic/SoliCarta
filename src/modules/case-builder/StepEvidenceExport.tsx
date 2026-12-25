@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconDownload, IconPrinter } from '../../ui/Icons';
+import { IconDownload, IconInfo, IconPrinter, IconShieldCheck } from '../../ui/Icons';
 import { BackupRestoreControl } from './BackupRestoreControl';
 import {
   EVIDENCE_ITEM_IDS,
@@ -11,12 +11,14 @@ import {
   type EvidenceMap,
   type EvidenceStatus
 } from './schema';
+import type { PersistStatus } from './storage';
 import type { RestoreResult } from './useVaultController';
 import { WipeConfirmControl } from './WipeConfirmControl';
 
 interface Props {
   lang: Lang;
   busy: boolean;
+  persistStatus: PersistStatus;
   evidence: EvidenceMap;
   evidenceNotes: string;
   onEvidenceChange: (next: EvidenceMap) => void;
@@ -30,6 +32,7 @@ interface Props {
 export function StepEvidenceExport({
   lang,
   busy,
+  persistStatus,
   evidence,
   evidenceNotes,
   onEvidenceChange,
@@ -72,6 +75,11 @@ export function StepEvidenceExport({
           ))}
         </div>
 
+        <p className="evidence-deleted-tip">
+          <IconInfo size={15} />
+          <span>{t(lang, 'case.evidence.deletedTip')}</span>
+        </p>
+
         <label className="evidence-notes-field">
           {t(lang, 'case.evidence.notesLabel')}
           <textarea
@@ -98,6 +106,17 @@ export function StepEvidenceExport({
         <div className="export-channel">
           <strong>{t(lang, 'case.export.backupTitle')}</strong>
           <p>{t(lang, 'case.export.backupHint')}</p>
+          <p className="storage-sub-note">
+            <IconShieldCheck size={14} />
+            <span>
+              {t(
+                lang,
+                persistStatus === 'persisted'
+                  ? 'case.storage.persisted'
+                  : 'case.storage.bestEffort'
+              )}
+            </span>
+          </p>
           <div className="vault-btn-row">
             <button type="button" className="btn-secondary" onClick={() => void onDownloadBackup()}>
               <IconDownload size={16} />

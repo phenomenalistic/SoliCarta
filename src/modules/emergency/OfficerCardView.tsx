@@ -5,7 +5,7 @@ import type { Lang } from '../../engine/schema';
 import { useSpanishTts } from '../../pwa/tts';
 import { useWakeLock } from '../../pwa/wakeLock';
 import { HoldToExitButton } from '../../ui/HoldToExitButton';
-import { IconPhone, IconShieldAlert, IconStop, IconSun, IconVolume } from '../../ui/Icons';
+import { IconPhone, IconScreenOn, IconShieldAlert, IconStop, IconVolume } from '../../ui/Icons';
 import { EscalationPanel } from './EscalationPanel';
 import { GlassCardContent } from './GlassCardContent';
 import { CardFeedbackBox, OfficerRepliesPanel } from './OfficerRepliesPanel';
@@ -83,11 +83,6 @@ export function OfficerCardView({ lang, scenarioId, card, onBack }: Props) {
         />
 
         <div className="glass-tools">
-          {wakeActive && (
-            <span className="wake-indicator" title={t(lang, 'glass.wakeActive')} aria-label={t(lang, 'glass.wakeActive')}>
-              <IconSun size={16} />
-            </span>
-          )}
           {tts.available && (
             <button
               type="button"
@@ -111,7 +106,15 @@ export function OfficerCardView({ lang, scenarioId, card, onBack }: Props) {
         </div>
       )}
 
-      <p className="show-prompt">{t(lang, 'card.showPrompt')}</p>
+      <div className="show-prompt-row">
+        <p className="show-prompt">{t(lang, 'card.showPrompt')}</p>
+        {wakeActive && (
+          <span className="wake-badge">
+            <IconScreenOn size={14} />
+            <span>{t(lang, 'glass.wakeActive')}</span>
+          </span>
+        )}
+      </div>
 
       <GlassCardContent lang={lang} card={card} />
 

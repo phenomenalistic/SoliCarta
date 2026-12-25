@@ -19,8 +19,23 @@ export const GROUND_IDS = [
 ] as const;
 export type GroundId = (typeof GROUND_IDS)[number];
 
-export const PERSECUTOR_TYPES = ['state', 'non_state', 'both'] as const;
-export type PersecutorType = (typeof PERSECUTOR_TYPES)[number] | '';
+export const PERSECUTOR_ACTOR_IDS = [
+  'state_laws',
+  'police_security',
+  'family',
+  'groups_society'
+] as const;
+export type PersecutorActorId = (typeof PERSECUTOR_ACTOR_IDS)[number];
+
+export const PERSECUTION_FORM_IDS = [
+  'concealment',
+  'criminalization',
+  'phone_raids',
+  'conversion_family',
+  'threats_violence',
+  'deleted_proof'
+] as const;
+export type PersecutionFormId = (typeof PERSECUTION_FORM_IDS)[number];
 
 export const STATE_PROTECTION_MODES = [
   'yes_refused',
@@ -36,6 +51,8 @@ export const EVIDENCE_ITEM_IDS = [
   'police_reports',
   'medical_reports',
   'digital_proof',
+  'partner_or_membership',
+  'guarantors_ngo',
   'witnesses',
   'ngo_or_media'
 ] as const;
@@ -64,13 +81,16 @@ export const CaseProfileSchema = z.object({
   docStatus: z.enum(DOC_STATUS_IDS).default('none'),
   nieOrExp: z.string().default(''),
   cityInSpain: z.string().default(''),
-  interviewDate: z.string().default('')
+  interviewDate: z.string().default(''),
+  vulnerabilityOrHealth: z.string().default('')
 });
 export type CaseProfile = z.infer<typeof CaseProfileSchema>;
 
 export const CaseGroundsSchema = z.object({
   categories: z.array(z.enum(GROUND_IDS)).default([]),
-  persecutorType: z.enum(['', ...PERSECUTOR_TYPES]).default(''),
+  persecutorType: z.enum(['', 'state', 'non_state', 'both']).default(''),
+  persecutorActors: z.array(z.enum(PERSECUTOR_ACTOR_IDS)).default([]),
+  persecutionForms: z.array(z.enum(PERSECUTION_FORM_IDS)).default([]),
   stateProtectionTried: z.enum(['', ...STATE_PROTECTION_MODES]).default(''),
   stateProtectionDetails: z.string().default(''),
   internalFlightReason: z.string().default('')
@@ -84,6 +104,8 @@ const EvidenceMapSchema = z.object({
   police_reports: z.enum(EVIDENCE_STATUSES).default('missing'),
   medical_reports: z.enum(EVIDENCE_STATUSES).default('missing'),
   digital_proof: z.enum(EVIDENCE_STATUSES).default('missing'),
+  partner_or_membership: z.enum(EVIDENCE_STATUSES).default('missing'),
+  guarantors_ngo: z.enum(EVIDENCE_STATUSES).default('missing'),
   witnesses: z.enum(EVIDENCE_STATUSES).default('missing'),
   ngo_or_media: z.enum(EVIDENCE_STATUSES).default('missing')
 });

@@ -104,7 +104,7 @@ export function parseBackupFile(rawText: string): EncryptedEnvelope | null {
 
 export function downloadBackupFile(envelope: EncryptedEnvelope): void {
   const json = serializeBackupFile(envelope);
-  const blob = new Blob([json], { type: 'application/json' });
+  const blob = new Blob([json], { type: 'application/octet-stream' });
   const url = URL.createObjectURL(blob);
   const stamp = new Date().toISOString().slice(0, 10);
   const a = document.createElement('a');

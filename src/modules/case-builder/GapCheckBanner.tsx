@@ -1,22 +1,31 @@
 import { useState } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconAlertTriangle, IconChevronRight, IconShieldCheck } from '../../ui/Icons';
+import { IconAlertTriangle, IconChevronRight, IconInfo, IconShieldCheck } from '../../ui/Icons';
 import type { GapAnalysis, WizardStep } from './gapChecker';
 
 interface Props {
   lang: Lang;
   analysis: GapAnalysis;
+  compact?: boolean;
   onJumpToStep: (step: WizardStep) => void;
 }
 
-export function GapCheckBanner({ lang, analysis, onJumpToStep }: Props) {
+export function GapCheckBanner({ lang, analysis, compact = false, onJumpToStep }: Props) {
   const [open, setOpen] = useState(false);
   const { gaps, criticalCount, scorePct } = analysis;
   const isClean = gaps.length === 0;
 
+  const toneClass = isClean
+    ? 'is-ok'
+    : compact
+      ? 'is-calm'
+      : criticalCount > 0
+        ? 'is-critical'
+        : 'is-warn';
+
   return (
-    <div className={`gap-banner no-print ${criticalCount > 0 ? 'is-critical' : isClean ? 'is-ok' : 'is-warn'}`}>
+    <div className={`gap-banner no-print ${toneClass}`}>
       <button
         type="button"
         className="gap-banner-head"
@@ -24,25 +33,33 @@ export function GapCheckBanner({ lang, analysis, onJumpToStep }: Props) {
         onClick={() => setOpen((v) => !v)}
       >
         <span className="gap-banner-icon">
-          {criticalCount === 0 && isClean ? (
-            <IconShieldCheck size={18} />
+          {isClean ? (
+            <IconShieldCheck size={17} />
+          ) : compact ? (
+            <IconInfo size={17} />
           ) : (
-            <IconAlertTriangle size={18} />
+            <IconAlertTriangle size={17} />
           )}
         </span>
         <span className="gap-banner-summary">
           <strong>
-            {t(lang, criticalCount === 0 ? 'case.gap.bannerOk' : 'case.gap.bannerIssues')}
+            {compact && !isClean
+              ? `${t(lang, 'case.gap.compactLabel')} · ${scorePct}%`
+              : t(lang, criticalCount === 0 ? 'case.gap.bannerOk' : 'case.gap.bannerIssues')}
           </strong>
-          <span>
-            {t(lang, 'case.gap.readiness')}: {scorePct}%
-            {gaps.length > 0 ? ` · ${gaps.length}` : ''}
-          </span>
+          {(!compact || isClean) && (
+            <span>
+              {t(lang, 'case.gap.readiness')}: {scorePct}%
+              {gaps.length > 0 ? ` · ${gaps.length}` : ''}
+            </span>
+          )}
         </span>
-        <IconChevronRight
-          size={18}
-          className={`gap-chevron ${open ? 'is-open' : ''}`.trim()}
-        />
+        {gaps.length > 0 && (
+          <IconChevronRight
+            size={17}
+            className={`gap-chevron ${open ? 'is-open' : ''}`.trim()}
+          />
+        )}
       </button>
 
       {open && gaps.length > 0 && (

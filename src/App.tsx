@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { t } from './engine/content';
+import { LANG_STORAGE_KEY, resolveBrowserLang, SUPPORTED_LANGS } from './engine/lang';
 import type { Lang } from './engine/schema';
 import { CaseBuilder } from './modules/case-builder/CaseBuilder';
 import { EmergencyFlow } from './modules/emergency/EmergencyFlow';
@@ -9,25 +10,15 @@ import { IconAlert, IconBrand, IconFolder } from './ui/Icons';
 import { UpdateBanner } from './ui/StatusBanners';
 import { WebViewBanner } from './ui/WebViewBanner';
 
-const LANG_KEY = 'solicarta_lang_v1';
-
 export function App() {
-  const [lang, setLang] = useState<Lang>(() => {
-    try {
-      const saved = localStorage.getItem(LANG_KEY);
-      if (saved === 'ru' || saved === 'en' || saved === 'es') return saved;
-    } catch {
-      // ignore storage errors
-    }
-    return 'ru';
-  });
+  const [lang, setLang] = useState<Lang>(() => resolveBrowserLang());
   const [tab, setTab] = useState<'emergency' | 'case'>('emergency');
   const [glassMode, setGlassMode] = useState(false);
   const { offlineState, updateAvailable, applyUpdate } = usePwaStatus();
 
   useEffect(() => {
     try {
-      localStorage.setItem(LANG_KEY, lang);
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {
       // ignore storage errors
     }
@@ -52,7 +43,7 @@ export function App() {
               <span>{t(lang, 'brand.name')}</span>
             </span>
             <div className="lang-switch" role="group" aria-label={t(lang, 'nav.langLabel')}>
-              {(['ru', 'en', 'es'] as Lang[]).map((code) => (
+              {SUPPORTED_LANGS.map((code) => (
                 <button
                   key={code}
                   type="button"

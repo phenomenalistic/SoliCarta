@@ -1,3 +1,4 @@
+import { detectInitialLang, SUPPORTED_LANGS } from '../src/engine/lang';
 import { describe, expect, it } from 'vitest';
 import { findSpanishVoice } from '../src/pwa/tts';
 import { detectInAppBrowser } from '../src/pwa/webview';
@@ -47,5 +48,16 @@ describe('Service Worker Safety', () => {
     const gen = fs.readFileSync(path.resolve('tools/generate-sw.mjs'), 'utf8');
     expect(gen).toContain("entry.name !== 'index.html'");
     expect(gen).toContain('stripRedirect');
+  });
+});
+
+describe('Language Detection & Switcher', () => {
+  it('detects browser language, honors saved preference, and falls back to EN', () => {
+    expect(SUPPORTED_LANGS).toEqual(['en', 'es', 'ru']);
+    expect(detectInitialLang('ru', ['es-ES'])).toBe('ru');
+    expect(detectInitialLang(null, ['es-MX', 'en-US'])).toBe('es');
+    expect(detectInitialLang(null, ['ru-RU'])).toBe('ru');
+    expect(detectInitialLang(null, ['fr-FR', 'ar-SA'])).toBe('en');
+    expect(detectInitialLang(undefined, [])).toBe('en');
   });
 });

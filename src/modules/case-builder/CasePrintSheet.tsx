@@ -11,8 +11,7 @@ interface Props {
 
 function bi(lang: Lang, key: string): string {
   const es = tEs(key);
-  if (lang === 'es') return es;
-  return `${es} / ${t(lang, key)}`;
+  return lang === 'es' ? es : `${es} / ${t(lang, key)}`;
 }
 
 export function CasePrintSheet({ lang, data, analysis }: Props) {
@@ -46,6 +45,12 @@ export function CasePrintSheet({ lang, data, analysis }: Props) {
           <div><span>{bi(lang, 'case.profile.city')}:</span> <strong>{data.profile.cityInSpain || emptyVal}</strong></div>
           <div><span>{bi(lang, 'case.profile.interviewDate')}:</span> <strong>{data.profile.interviewDate || emptyVal}</strong></div>
         </div>
+        {data.profile.vulnerabilityOrHealth && (
+          <div className="print-block">
+            <strong>{bi(lang, 'case.profile.health')}:</strong>
+            <p>{data.profile.vulnerabilityOrHealth}</p>
+          </div>
+        )}
       </section>
 
       <section className="print-section">
@@ -62,23 +67,33 @@ export function CasePrintSheet({ lang, data, analysis }: Props) {
             </ul>
           )}
         </div>
-        <div className="print-grid">
-          <div>
-            <span>{bi(lang, 'case.grounds.persecutorLabel')}:</span>{' '}
-            <strong>
-              {data.grounds.persecutorType
-                ? bi(lang, `case.persecutor.${data.grounds.persecutorType}`)
-                : emptyVal}
-            </strong>
+        {data.grounds.persecutorActors.length > 0 && (
+          <div className="print-block">
+            <strong>{bi(lang, 'case.grounds.persecutorLabel')}:</strong>
+            <ul className="print-list">
+              {data.grounds.persecutorActors.map((aid) => (
+                <li key={aid}>{bi(lang, `case.actor.${aid}`)}</li>
+              ))}
+            </ul>
           </div>
-          <div>
-            <span>{bi(lang, 'case.grounds.protectionModeLabel')}:</span>{' '}
-            <strong>
-              {data.grounds.stateProtectionTried
-                ? bi(lang, `case.protection.${data.grounds.stateProtectionTried}`)
-                : emptyVal}
-            </strong>
+        )}
+        {data.grounds.persecutionForms.length > 0 && (
+          <div className="print-block">
+            <strong>{bi(lang, 'case.grounds.formsLabel')}:</strong>
+            <ul className="print-list">
+              {data.grounds.persecutionForms.map((fid) => (
+                <li key={fid}>{bi(lang, `case.form.${fid}`)}</li>
+              ))}
+            </ul>
           </div>
+        )}
+        <div className="print-block">
+          <strong>{bi(lang, 'case.grounds.protectionModeLabel')}:</strong>{' '}
+          <span>
+            {data.grounds.stateProtectionTried
+              ? bi(lang, `case.protection.${data.grounds.stateProtectionTried}`)
+              : emptyVal}
+          </span>
         </div>
         <div className="print-block">
           <strong>{bi(lang, 'case.grounds.protectionDetails')}:</strong>
@@ -104,16 +119,10 @@ export function CasePrintSheet({ lang, data, analysis }: Props) {
                   {inc.place ? ` · ${inc.place}` : ''}
                 </span>
               </div>
-              {inc.actor && (
-                <p><strong>{bi(lang, 'case.incidents.actor')}:</strong> {inc.actor}</p>
-              )}
+              {inc.actor && <p><strong>{bi(lang, 'case.incidents.actor')}:</strong> {inc.actor}</p>}
               <p><strong>{bi(lang, 'case.incidents.facts')}:</strong> {inc.facts}</p>
-              {inc.policeResponse && (
-                <p><strong>{bi(lang, 'case.incidents.police')}:</strong> {inc.policeResponse}</p>
-              )}
-              {inc.evidenceNote && (
-                <p><strong>{bi(lang, 'case.incidents.evidence')}:</strong> {inc.evidenceNote}</p>
-              )}
+              {inc.policeResponse && <p><strong>{bi(lang, 'case.incidents.police')}:</strong> {inc.policeResponse}</p>}
+              {inc.evidenceNote && <p><strong>{bi(lang, 'case.incidents.evidence')}:</strong> {inc.evidenceNote}</p>}
             </div>
           ))
         )}

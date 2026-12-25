@@ -2,14 +2,14 @@ import type { ReactNode } from 'react';
 import { t } from '../engine/content';
 import type { Lang } from '../engine/schema';
 import type { OfflineState } from '../pwa/offline';
-import { IconAlert, IconCheckCircle, IconRefresh, IconWifiOff } from './Icons';
+import { IconAlert, IconCloudCheck, IconRefresh, IconWifiOff } from './Icons';
 
 export function OfflineBadge({ lang, state }: { lang: Lang; state: OfflineState }) {
   const config: Record<OfflineState, { key: string; cls: string; icon: ReactNode }> = {
     'ready-online': {
       key: 'pwa.offline.readyOnline',
       cls: 'status-pill status-ready',
-      icon: <IconCheckCircle size={15} />
+      icon: <IconCloudCheck size={16} />
     },
     'ready-offline': {
       key: 'pwa.offline.readyOffline',

@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { trackEvent } from '../../telemetry/beacon';
-import { IconEyeOff, IconLock, IconShieldCheck } from '../../ui/Icons';
+import { IconCheck, IconEyeOff, IconLock } from '../../ui/Icons';
 import { CasePrintSheet } from './CasePrintSheet';
 import { GapCheckBanner } from './GapCheckBanner';
 import { analyzeCaseGaps, type WizardStep } from './gapChecker';
-import { createEmptyCase } from './schema';
+import { createEmptyCase, type OarCaseData } from './schema';
 import { StepEvidenceExport } from './StepEvidenceExport';
 import { StepGrounds } from './StepGrounds';
 import { StepIncidents } from './StepIncidents';
@@ -20,6 +20,13 @@ interface Props {
 }
 
 const STEPS: WizardStep[] = [1, 2, 3, 4];
+
+function isStepComplete(step: WizardStep, data: OarCaseData): boolean {
+  if (step === 1) return Boolean(data.profile.nationality.trim());
+  if (step === 2) return data.grounds.categories.length > 0 && Boolean(data.grounds.stateProtectionTried);
+  if (step === 3) return data.incidents.length > 0;
+  return Object.values(data.evidence).some((v) => v === 'have');
+}
 
 export function CaseBuilder({ lang, onQuickHide }: Props) {
   const [step, setStep] = useState<WizardStep>(1);
@@ -71,22 +78,10 @@ export function CaseBuilder({ lang, onQuickHide }: Props) {
     <section className="case-view">
       <div className="no-print">
         <div className="case-top">
-          <div className="case-security-meta">
-            <span className="privacy-note">
-              <IconLock size={14} />
-              <span>{t(lang, 'case.privacyBadge')}</span>
-            </span>
-            <span className="storage-sub-note">
-              <IconShieldCheck size={13} />
-              <span>
-                {vault.saving
-                  ? t(lang, 'case.saving')
-                  : vault.persistStatus === 'persisted'
-                    ? t(lang, 'case.storage.persisted')
-                    : t(lang, 'case.savedEncrypted')}
-              </span>
-            </span>
-          </div>
+          <span className="privacy-note">
+            <IconLock size={14} />
+            <span>{vault.saving ? t(lang, 'case.saving') : t(lang, 'case.privacyBadge')}</span>
+          </span>
           <button
             type="button"
             className="btn-hide"
@@ -97,27 +92,35 @@ export function CaseBuilder({ lang, onQuickHide }: Props) {
           </button>
         </div>
 
-        <h1 className="page-title">{t(lang, 'case.title')}</h1>
-
         <nav className="wizard-steps" aria-label={t(lang, 'case.title')}>
           {STEPS.map((s) => {
-            const hasStepGap = analysis.gaps.some((g) => g.step === s && g.severity === 'critical');
+            const done = isStepComplete(s, data);
             return (
               <button
                 key={s}
                 type="button"
-                className={`wizard-step-btn ${step === s ? 'is-active' : ''}`.trim()}
+                className={`wizard-step-btn ${step === s ? 'is-active' : ''} ${done ? 'is-done' : ''}`.trim()}
                 aria-current={step === s ? 'step' : undefined}
                 onClick={() => goStep(s)}
               >
+                {done && step !== s && (
+                  <span className="step-check-done" aria-hidden="true">
+                    <IconCheck size={12} />
+                  </span>
+                )}
                 <span>{t(lang, `case.steps.${s}`)}</span>
-                {hasStepGap && <span className="step-dot-critical" aria-hidden="true" />}
               </button>
             );
           })}
         </nav>
 
-        <GapCheckBanner lang={lang} analysis={analysis} onJumpToStep={goStep} />
+        <div className="case-progress-track" aria-hidden="true">
+          <div className="case-progress-fill" style={{ inlineSize: `${(step / 4) * 100}%` }} />
+        </div>
+
+        {step < 4 && (
+          <GapCheckBanner lang={lang} analysis={analysis} compact onJumpToStep={goStep} />
+        )}
 
         {step === 1 && (
           <StepProfile
@@ -141,18 +144,22 @@ export function CaseBuilder({ lang, onQuickHide }: Props) {
           />
         )}
         {step === 4 && (
-          <StepEvidenceExport
-            lang={lang}
-            busy={vault.busy}
-            evidence={data.evidence}
-            evidenceNotes={data.evidenceNotes}
-            onEvidenceChange={(evidence) => vault.updateData({ ...data, evidence })}
-            onNotesChange={(evidenceNotes) => vault.updateData({ ...data, evidenceNotes })}
-            onPrintPdf={handlePrintPdf}
-            onDownloadBackup={vault.downloadBackup}
-            onRestoreBackup={vault.restoreBackup}
-            onWipeVault={vault.wipeVault}
-          />
+          <>
+            <GapCheckBanner lang={lang} analysis={analysis} onJumpToStep={goStep} />
+            <StepEvidenceExport
+              lang={lang}
+              busy={vault.busy}
+              persistStatus={vault.persistStatus}
+              evidence={data.evidence}
+              evidenceNotes={data.evidenceNotes}
+              onEvidenceChange={(evidence) => vault.updateData({ ...data, evidence })}
+              onNotesChange={(evidenceNotes) => vault.updateData({ ...data, evidenceNotes })}
+              onPrintPdf={handlePrintPdf}
+              onDownloadBackup={vault.downloadBackup}
+              onRestoreBackup={vault.restoreBackup}
+              onWipeVault={vault.wipeVault}
+            />
+          </>
         )}
 
         <div className="wizard-footer-nav">

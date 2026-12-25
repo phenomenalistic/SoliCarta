@@ -87,6 +87,15 @@ export const IconShieldAlert = (p: IconProps) => (
 export const IconShieldCheck = (p: IconProps) => (
   <Svg {...p}><path d="M12 3 4 6.5V12c0 4.6 3.4 7.9 8 9 4.6-1.1 8-4.4 8-9V6.5L12 3Z" /><path d="m9 12.2 2 2 4-4.2" /></Svg>
 );
+export const IconCloudCheck = (p: IconProps) => (
+  <Svg {...p}><path d="M6.5 18h11a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.7 8.4 3.8 3.8 0 0 0 6.5 18Z" /><path d="m9.5 13.3 1.8 1.8 3.4-3.6" /></Svg>
+);
+export const IconScreenOn = (p: IconProps) => (
+  <Svg {...p}><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18h3M12 7v4M10 9h4" /></Svg>
+);
+export const IconInfo = (p: IconProps) => (
+  <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></Svg>
+);
 export const IconCheckCircle = (p: IconProps) => (
   <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.3 2.3 4.7-5.1" /></Svg>
 );
