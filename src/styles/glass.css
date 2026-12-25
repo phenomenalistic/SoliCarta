@@ -529,3 +529,22 @@
   margin-block: 6px;
   padding-inline-start: 18px;
 }
+
+/* Sprint 2 Gate 4 polish: single-glance card density on mobile */
+.glass-card {
+  padding-block: 16px;
+  padding-inline: 18px;
+}
+
+.officer-note {
+  margin-block: 0 12px;
+}
+
+.official-section {
+  padding-block: 11px;
+}
+
+.official-facts-list {
+  font-size: 1.02rem;
+  line-height: 1.38;
+}

@@ -742,3 +742,31 @@
   line-height: 1.2;
   margin-block-start: 2px;
 }
+
+/* Sprint 2 Gate 4 polish: tighter vertical rhythm + sticky thumb CTA */
+.subtitle {
+  margin-block: 0 14px;
+}
+
+.scenario-grid {
+  gap: 8px;
+}
+
+.scenario-card {
+  min-block-size: 66px;
+  padding-block: 11px;
+  padding-inline: 13px;
+}
+
+.btn-call-112 {
+  margin-block-start: 16px;
+}
+
+.chips-footer {
+  position: sticky;
+  inset-block-end: 0;
+  background: var(--sc-bg);
+  padding-block: 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-block-start: 1px solid var(--sc-border-subtle);
+  margin-block-start: 16px;
+}

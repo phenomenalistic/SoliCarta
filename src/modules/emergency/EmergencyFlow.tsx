@@ -24,11 +24,16 @@ export function EmergencyFlow({ lang, offlineState, onGlassModeChange }: Props) 
   const [activeCard, setActiveCard] = useState<{ card: ComposedCard; tag: string } | null>(null);
 
   const isGlassActive = activeCard !== null;
+  const currentStepId = history[history.length - 1] ?? '';
 
   useEffect(() => {
     onGlassModeChange(isGlassActive);
     return () => onGlassModeChange(false);
   }, [isGlassActive, onGlassModeChange]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [scenario?.id, currentStepId, bridgeOpen, isGlassActive]);
 
   const resetAll = () => {
     setScenario(null);
@@ -80,7 +85,6 @@ export function EmergencyFlow({ lang, offlineState, onGlassModeChange }: Props) 
     );
   }
 
-  const currentStepId = history[history.length - 1];
   const currentStep = scenario && currentStepId ? scenario.steps[currentStepId] : null;
 
   if (scenario && currentStep) {
