@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { detectInitialLang, getLangDir, isRtlLang, SUPPORTED_LANGS } from '../src/engine/lang';
 import { findSpanishVoice } from '../src/pwa/tts';
@@ -69,5 +70,42 @@ describe('Language Detection, Alphabetical Switcher & RTL', () => {
       expect(isRtlLang(ltr)).toBe(false);
       expect(getLangDir(ltr)).toBe('ltr');
     }
+  });
+});
+
+describe('Maskable Icon Safe Zone (Android Adaptive Icons)', () => {
+  it('keeps all foreground pixels of icon-maskable-512.png inside the 76% safe circle', () => {
+    const png = fs.readFileSync(path.resolve('public/icons/icon-maskable-512.png'));
+    let pos = 8;
+    const idatChunks: Buffer[] = [];
+    while (pos < png.length) {
+      const len = png.readUInt32BE(pos);
+      const type = png.subarray(pos + 4, pos + 8).toString('ascii');
+      if (type === 'IDAT') idatChunks.push(png.subarray(pos + 8, pos + 8 + len));
+      pos += 12 + len;
+    }
+    const raw = zlib.inflateSync(Buffer.concat(idatChunks));
+    const size = 512;
+    const bgR = raw[1];
+    const bgG = raw[2];
+    const bgB = raw[3];
+    let maxDist = 0;
+    let redPixels = 0;
+
+    for (let y = 0; y < size; y++) {
+      const row = y * (size * 4 + 1);
+      for (let x = 0; x < size; x++) {
+        const i = row + 1 + x * 4;
+        const r = raw[i], g = raw[i + 1], b = raw[i + 2];
+        if (r !== bgR || g !== bgG || b !== bgB) {
+          const dist = Math.hypot(x - size / 2, y - size / 2);
+          if (dist > maxDist) maxDist = dist;
+          if (r > 180 && g < 80) redPixels += 1;
+        }
+      }
+    }
+
+    expect(redPixels).toBeGreaterThan(2000);
+    expect(maxDist / size).toBeLessThan(0.38);
   });
 });

@@ -20,24 +20,59 @@ function chunk(type, data) {
   return Buffer.concat([len, t, data, crcBuf]);
 }
 
+function inRoundedRect(x, y, left, top, right, bottom, radius) {
+  if (x < left || x >= right || y < top || y >= bottom) return false;
+  const cx = x < left + radius ? left + radius : x >= right - radius ? right - radius : x;
+  const cy = y < top + radius ? top + radius : y >= bottom - radius ? bottom - radius : y;
+  return Math.hypot(x - cx, y - cy) <= radius;
+}
+
 function makePng(size, maskable) {
   const raw = Buffer.alloc((size * 4 + 1) * size);
-  const pad = maskable ? Math.round(size * 0.16) : Math.round(size * 0.08);
+  // Maskable safe zone: inner circle radius <= 0.40 * size (Android adaptive icons).
+  // Card corners sit at hypot(0.27, 0.22) = 0.348 * size from center — never clipped.
+  const padX = maskable ? size * 0.23 : size * 0.11;
+  const padY = maskable ? size * 0.28 : size * 0.17;
+  const left = padX;
+  const right = size - padX;
+  const top = padY;
+  const bottom = size - padY;
+  const cardW = right - left;
+  const cardH = bottom - top;
+  const radius = cardH * 0.13;
+
+  const stripeBottom = top + cardH * 0.26;
+  const line1Left = left + cardW * 0.12;
+  const line1Right = left + cardW * 0.68;
+  const line1Top = top + cardH * 0.44;
+  const line1Bottom = top + cardH * 0.53;
+  const line2Right = left + cardW * 0.50;
+  const line2Top = top + cardH * 0.64;
+  const line2Bottom = top + cardH * 0.73;
+  const dotCx = right - cardW * 0.18;
+  const dotCy = bottom - cardH * 0.27;
+  const dotR = cardH * 0.11;
+
   for (let y = 0; y < size; y++) {
     const row = y * (size * 4 + 1);
     raw[row] = 0;
     for (let x = 0; x < size; x++) {
       const idx = row + 1 + x * 4;
       let r = 15, g = 41, b = 66, a = 255;
-      const inCard = x >= pad && x < size - pad && y >= pad + size * 0.06 && y < size - pad - size * 0.06;
-      const stripe = inCard && y < pad + size * 0.24;
-      const line1 = inCard && x >= pad + size * 0.1 && x < size - pad - size * 0.18 && y >= size * 0.45 && y < size * 0.51;
-      const line2 = inCard && x >= pad + size * 0.1 && x < size - pad - size * 0.30 && y >= size * 0.58 && y < size * 0.64;
-      const dot = inCard && Math.hypot(x - (size - pad - size * 0.14), y - (size - pad - size * 0.18)) < size * 0.08;
-      if (inCard) { r = 248; g = 250; b = 252; }
-      if (stripe) { r = 217; g = 45; b = 32; }
-      if (line1 || line2) { r = 15; g = 41; b = 66; }
-      if (dot) { r = 14; g = 165; b = 164; }
+      const inCard = inRoundedRect(x, y, left, top, right, bottom, radius);
+      if (inCard) {
+        r = 248; g = 250; b = 252;
+        if (y < stripeBottom) {
+          r = 217; g = 45; b = 32;
+        } else if (
+          (x >= line1Left && x < line1Right && y >= line1Top && y < line1Bottom) ||
+          (x >= line1Left && x < line2Right && y >= line2Top && y < line2Bottom)
+        ) {
+          r = 15; g = 41; b = 66;
+        } else if (Math.hypot(x - dotCx, y - dotCy) <= dotR) {
+          r = 14; g = 165; b = 164;
+        }
+      }
       raw[idx] = r; raw[idx + 1] = g; raw[idx + 2] = b; raw[idx + 3] = a;
     }
   }

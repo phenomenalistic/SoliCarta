@@ -17,22 +17,20 @@ import { UpdateBanner } from './ui/StatusBanners';
 import { WebViewBanner } from './ui/WebViewBanner';
 
 const StatsDashboard = lazy(() => import('./modules/stats/StatsDashboard'));
+const AboutModal = lazy(() => import('./modules/about/AboutModal'));
 
 function readRoute(): 'app' | 'stats' {
   if (typeof window === 'undefined') return 'app';
   return window.location.pathname.startsWith('/stats') ? 'stats' : 'app';
 }
 
-interface AppProps {
-  initialLang?: Lang;
-}
-
-export function App({ initialLang }: AppProps) {
+export function App({ initialLang }: { initialLang?: Lang }) {
   const [lang, setLang] = useState<Lang>(() => initialLang ?? resolveBrowserLang());
   const [dictTick, setDictTick] = useState(0);
   const [route, setRoute] = useState<'app' | 'stats'>(() => readRoute());
   const [tab, setTab] = useState<'emergency' | 'case'>('emergency');
   const [glassMode, setGlassMode] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const trackedOpenRef = useRef(false);
   const langReqRef = useRef(0);
   const { offlineState, updateAvailable, applyUpdate } = usePwaStatus();
@@ -40,22 +38,12 @@ export function App({ initialLang }: AppProps) {
   useEffect(() => {
     if (isDictLoaded(lang)) return;
     let active = true;
-    void loadDictionary(lang)
-      .then(() => {
-        if (active) setDictTick((n) => n + 1);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
+    void loadDictionary(lang).then(() => { if (active) setDictTick((n) => n + 1); }).catch(() => {});
+    return () => { active = false; };
   }, [lang]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(LANG_STORAGE_KEY, lang);
-    } catch {
-      // ignore storage errors
-    }
+    try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch { /* ignore */ }
     document.documentElement.lang = lang;
     document.documentElement.dir = getLangDir(lang);
     document.title = route === 'stats'
@@ -66,18 +54,13 @@ export function App({ initialLang }: AppProps) {
   const handleSelectLang = useCallback((next: Lang) => {
     if (next === lang && isDictLoaded(next)) return;
     const reqId = ++langReqRef.current;
-    if (isDictLoaded(next)) {
-      setLang(next);
-      return;
-    }
-    void loadDictionary(next)
-      .catch(() => {})
-      .finally(() => {
-        if (langReqRef.current === reqId) {
-          setLang(next);
-          setDictTick((n) => n + 1);
-        }
-      });
+    if (isDictLoaded(next)) { setLang(next); return; }
+    void loadDictionary(next).catch(() => {}).finally(() => {
+      if (langReqRef.current === reqId) {
+        setLang(next);
+        setDictTick((n) => n + 1);
+      }
+    });
   }, [lang]);
 
   useEffect(() => {
@@ -111,14 +94,10 @@ export function App({ initialLang }: AppProps) {
           <div className="brand-bar">
             {route === 'stats' ? (
               <button type="button" className="brand-mark brand-mark-btn" onClick={() => navigate('app')}>
-                <IconBrand size={22} />
-                <span>{t(lang, 'brand.name')}</span>
+                <IconBrand size={22} /><span>{t(lang, 'brand.name')}</span>
               </button>
             ) : (
-              <span className="brand-mark">
-                <IconBrand size={22} />
-                <span>{t(lang, 'brand.name')}</span>
-              </span>
+              <span className="brand-mark"><IconBrand size={22} /><span>{t(lang, 'brand.name')}</span></span>
             )}
             <div className="lang-switch" dir="ltr" role="group" aria-label={t(lang, 'nav.langLabel')}>
               {SUPPORTED_LANGS.map((code) => (
@@ -139,21 +118,11 @@ export function App({ initialLang }: AppProps) {
 
           {route === 'app' && (
             <nav className="nav-tabs" aria-label="Main">
-              <button
-                type="button"
-                className={tab === 'emergency' ? 'active' : ''}
-                onClick={() => setTab('emergency')}
-              >
-                <IconAlert size={17} />
-                <span>{t(lang, 'nav.emergency')}</span>
+              <button type="button" className={tab === 'emergency' ? 'active' : ''} onClick={() => setTab('emergency')}>
+                <IconAlert size={17} /><span>{t(lang, 'nav.emergency')}</span>
               </button>
-              <button
-                type="button"
-                className={tab === 'case' ? 'active' : ''}
-                onClick={() => setTab('case')}
-              >
-                <IconFolder size={17} />
-                <span>{t(lang, 'nav.case')}</span>
+              <button type="button" className={tab === 'case' ? 'active' : ''} onClick={() => setTab('case')}>
+                <IconFolder size={17} /><span>{t(lang, 'nav.case')}</span>
               </button>
             </nav>
           )}
@@ -178,14 +147,18 @@ export function App({ initialLang }: AppProps) {
             offlineState={offlineState}
             onGlassModeChange={setGlassMode}
             onOpenStats={() => navigate('stats')}
+            onOpenAbout={() => setAboutOpen(true)}
           />
         ) : (
-          <CaseBuilder
-            lang={lang}
-            onQuickHide={() => setTab('emergency')}
-          />
+          <CaseBuilder lang={lang} onQuickHide={() => setTab('emergency')} />
         )}
       </main>
+
+      {aboutOpen && (
+        <Suspense fallback={null}>
+          <AboutModal lang={lang} onClose={() => setAboutOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

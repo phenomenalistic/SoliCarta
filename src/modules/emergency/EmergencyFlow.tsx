@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { composeScenarioCard, type ComposedCard } from '../../engine/composer';
 import { t } from '../../engine/content';
+import type { SearchHit } from '../../engine/search';
 import type { Lang, Scenario } from '../../engine/schema';
 import type { OfflineState } from '../../pwa/offline';
 import { trackEvent } from '../../telemetry/beacon';
@@ -15,9 +16,16 @@ interface Props {
   offlineState: OfflineState;
   onGlassModeChange: (active: boolean) => void;
   onOpenStats: () => void;
+  onOpenAbout: () => void;
 }
 
-export function EmergencyFlow({ lang, offlineState, onGlassModeChange, onOpenStats }: Props) {
+export function EmergencyFlow({
+  lang,
+  offlineState,
+  onGlassModeChange,
+  onOpenStats,
+  onOpenAbout
+}: Props) {
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [selectedChips, setSelectedChips] = useState<string[]>([]);
@@ -53,11 +61,25 @@ export function EmergencyFlow({ lang, offlineState, onGlassModeChange, onOpenSta
     trackEvent({ event: 'scenario_start', module: 'emergency', scenario_id: item.id, lang });
   };
 
-  const stepBack = () => {
-    if (history.length <= 1) {
-      resetAll();
-      return;
+  const openSearchHit = (hit: SearchHit) => {
+    const item = hit.scenario;
+    setScenario(item);
+    setHistory(hit.stepPath);
+    setSelectedChips([]);
+    setBridgeOpen(false);
+    trackEvent({ event: 'scenario_start', module: 'emergency', scenario_id: item.id, lang });
+    if (hit.directCardId && item.cards[hit.directCardId]) {
+      const composed = composeScenarioCard(item.cards[hit.directCardId], [], []);
+      const tag = `${item.id}:${hit.directCardId}`;
+      setActiveCard({ card: composed, tag });
+      trackEvent({ event: 'card_shown', module: 'emergency', scenario_id: tag, lang });
+    } else {
+      setActiveCard(null);
     }
+  };
+
+  const stepBack = () => {
+    if (history.length <= 1) { resetAll(); return; }
     setSelectedChips([]);
     setHistory((prev) => prev.slice(0, -1));
   };
@@ -158,11 +180,13 @@ export function EmergencyFlow({ lang, offlineState, onGlassModeChange, onOpenSta
       lang={lang}
       offlineState={offlineState}
       onSelectScenario={openScenario}
+      onSelectSearchHit={openSearchHit}
       onOpenBridge={() => {
         setBridgeOpen(true);
         trackEvent({ event: 'scenario_start', module: 'emergency', scenario_id: 'bridge', lang });
       }}
       onOpenStats={onOpenStats}
+      onOpenAbout={onOpenAbout}
     />
   );
 }

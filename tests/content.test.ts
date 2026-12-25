@@ -10,6 +10,7 @@ import {
   SCENARIOS,
   tEs
 } from '../src/engine/content';
+import { getAuthorMailto, PROJECT_CONTACT } from '../src/config/contact';
 import { SUPPORTED_LANGS } from '../src/engine/lang';
 import type { Lang } from '../src/engine/schema';
 
@@ -183,5 +184,35 @@ describe('SoliCarta Quality Gates', () => {
       const matches = (text.match(shoutingWordRe) ?? []).filter((w) => !allowedAcronyms.has(w));
       expect(matches, `Unexpected ALL-CAPS in es.${key}: ${matches.join(', ')}`).toEqual([]);
     }
+  });
+  it('keeps technical jargon out of everyday user screens and inside the NGO technical block', async () => {
+    const jargonRe = /AES-256-GCM|PBKDF2|IndexedDB|Zero-PII|Cache API|\.solicarta|Web Crypto/i;
+    for (const lang of SUPPORTED_LANGS) {
+      const dict = await loadDictionary(lang);
+      for (const [key, val] of Object.entries(dict)) {
+        if (key.startsWith('about.tech.')) continue;
+        expect(jargonRe.test(val), `Technical jargon found in ${lang}.${key}: ${val}`).toBe(false);
+      }
+      const techBlock = [
+        dict['about.tech.crypto'],
+        dict['about.tech.storage'],
+        dict['about.tech.telemetry'],
+        dict['about.tech.license']
+      ].join(' ');
+      expect(techBlock).toContain('AES-256-GCM');
+      expect(techBlock).toContain('IndexedDB');
+      expect(techBlock).toContain('Zero-PII');
+      expect(techBlock).toContain('MIT');
+    }
+  });
+
+  it('centralizes project contacts and lazy-loads AboutModal', () => {
+    expect(PROJECT_CONTACT.email).toBe('semyonsychov@gmail.com');
+    expect(PROJECT_CONTACT.repoUrl).toContain('github.com/phenomenalistic/SoliCarta');
+    expect(PROJECT_CONTACT.ngoReviewUrl).toContain('docs/NGO_VERIFICATION.md');
+    expect(getAuthorMailto()).toContain('mailto:semyonsychov@gmail.com');
+
+    const appSrc = fs.readFileSync(path.resolve('src/App.tsx'), 'utf8');
+    expect(appSrc).toContain("lazy(() => import('./modules/about/AboutModal'))");
   });
 });
