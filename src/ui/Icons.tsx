@@ -84,6 +84,9 @@ export const IconSun = (p: IconProps) => (
 export const IconShieldAlert = (p: IconProps) => (
   <Svg {...p}><path d="M12 3 4 6.5V12c0 4.6 3.4 7.9 8 9 4.6-1.1 8-4.4 8-9V6.5L12 3Z" /><path d="M12 8.5v4M12 15.5h.01" /></Svg>
 );
+export const IconShieldCheck = (p: IconProps) => (
+  <Svg {...p}><path d="M12 3 4 6.5V12c0 4.6 3.4 7.9 8 9 4.6-1.1 8-4.4 8-9V6.5L12 3Z" /><path d="m9 12.2 2 2 4-4.2" /></Svg>
+);
 export const IconCheckCircle = (p: IconProps) => (
   <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.3 2.3 4.7-5.1" /></Svg>
 );
@@ -110,6 +113,30 @@ export const IconFileText = (p: IconProps) => (
 );
 export const IconEyeOff = (p: IconProps) => (
   <Svg {...p}><path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6 0 9.5 7 9.5 7a16.4 16.4 0 0 1-3.1 4.1" /><path d="M6.6 6.6C4.1 8.3 2.5 12 2.5 12S6 19 12 19c1.5 0 2.9-.3 4.1-.9" /></Svg>
+);
+export const IconKey = (p: IconProps) => (
+  <Svg {...p}><circle cx="8" cy="15" r="4" /><path d="m11 12 9-9M16 7l3 3M19 4l2 2" /></Svg>
+);
+export const IconDownload = (p: IconProps) => (
+  <Svg {...p}><path d="M12 3v12M7 10l5 5 5-5M4 19h16" /></Svg>
+);
+export const IconUpload = (p: IconProps) => (
+  <Svg {...p}><path d="M12 15V3M7 8l5-5 5 5M4 19h16" /></Svg>
+);
+export const IconTrash = (p: IconProps) => (
+  <Svg {...p}><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></Svg>
+);
+export const IconPlus = (p: IconProps) => (
+  <Svg {...p}><path d="M12 5v14M5 12h14" /></Svg>
+);
+export const IconAlertTriangle = (p: IconProps) => (
+  <Svg {...p}><path d="M10.3 4.3 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0Z" /><path d="M12 9.5v4.5M12 17h.01" /></Svg>
+);
+export const IconPrinter = (p: IconProps) => (
+  <Svg {...p}><path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="6" rx="1" /></Svg>
+);
+export const IconSort = (p: IconProps) => (
+  <Svg {...p}><path d="M4 7h11M4 12h8M4 17h5M17 6v12m0 0-3-3m3 3 3-3" /></Svg>
 );
 
 export function ScenarioIcon({ id, size = 24 }: { id: ScenarioIconId; size?: number }) {

@@ -22,7 +22,6 @@ export function App() {
     return 'ru';
   });
   const [tab, setTab] = useState<'emergency' | 'case'>('emergency');
-  const [caseHidden, setCaseHidden] = useState(false);
   const [glassMode, setGlassMode] = useState(false);
   const { offlineState, updateAvailable, applyUpdate } = usePwaStatus();
 
@@ -42,11 +41,6 @@ export function App() {
   }, []);
 
   const hideChrome = glassMode && tab === 'emergency';
-
-  const handleQuickHideCase = () => {
-    setCaseHidden(true);
-    setTab('emergency');
-  };
 
   return (
     <div className={`app-shell ${hideChrome ? 'is-glass-mode' : ''}`.trim()}>
@@ -94,7 +88,7 @@ export function App() {
       )}
 
       {!hideChrome && (
-        <div className="banners-stack">
+        <div className="banners-stack no-print">
           <WebViewBanner lang={lang} />
           <UpdateBanner lang={lang} visible={updateAvailable} onApply={applyUpdate} />
         </div>
@@ -110,9 +104,7 @@ export function App() {
         ) : (
           <CaseBuilder
             lang={lang}
-            hidden={caseHidden}
-            onQuickHide={handleQuickHideCase}
-            onReveal={() => setCaseHidden(false)}
+            onQuickHide={() => setTab('emergency')}
           />
         )}
       </main>

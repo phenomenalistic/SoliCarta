@@ -1,0 +1,177 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CorruptedVaultError,
+  PBKDF2_ITERATIONS,
+  WrongPinError,
+  decryptEnvelopeWithPin,
+  encryptCaseWithKey,
+  encryptCaseWithPin
+} from '../src/modules/case-builder/crypto';
+import {
+  analyzeCaseGaps,
+  sortIncidentsChronologically
+} from '../src/modules/case-builder/gapChecker';
+import { createEmptyCase, type OarCaseData } from '../src/modules/case-builder/schema';
+import { VaultRamSession } from '../src/modules/case-builder/session';
+import { parseBackupFile, serializeBackupFile } from '../src/modules/case-builder/storage';
+
+function sampleCompleteCase(): OarCaseData {
+  const data = createEmptyCase();
+  data.profile = {
+    fullNameOrAlias: 'A.S.',
+    nationality: 'Russia',
+    dob: '1993-04-12',
+    spainEntryDate: '2025-11-10',
+    docStatus: 'hoja_blanca',
+    nieOrExp: 'Y9876543Z',
+    cityInSpain: 'Madrid',
+    interviewDate: '2026-02-15'
+  };
+  data.grounds = {
+    categories: ['psg_lgtbi'],
+    persecutorType: 'both',
+    stateProtectionTried: 'yes_refused',
+    stateProtectionDetails: 'Local police refused to register the assault report and threatened prosecution under national laws.',
+    internalFlightReason: 'National legislation and centralized police registries apply across all regions of the country.'
+  };
+  data.incidents = [
+    {
+      id: 'i1',
+      date: '2025-05-03',
+      datePrecision: 'exact',
+      place: 'Saint Petersburg',
+      actor: 'Unidentified group near apartment',
+      facts: 'Targeted physical attack with explicit LGTBI slurs resulting in bruises and broken glasses.',
+      policeResponse: 'Went to district station; duty officer refused to issue a written receipt.',
+      evidenceNote: 'Emergency room clinic note and photos.'
+    },
+    {
+      id: 'i2',
+      date: '2025-09-20',
+      datePrecision: 'approx',
+      place: 'Saint Petersburg',
+      actor: 'Local police inspector',
+      facts: 'Repeated phone threats and summons warning of criminal charges if activism continued.',
+      policeResponse: 'Persecutor was state police; filing complaint was unsafe.',
+      evidenceNote: 'Call log screenshots and witness statement.'
+    }
+  ];
+  data.evidence.identity_docs = 'have';
+  data.evidence.asylum_papers = 'have';
+  data.evidence.digital_proof = 'have';
+  return data;
+}
+
+describe('Crypto Vault (Web Crypto AES-256-GCM + PBKDF2)', () => {
+  it('encrypts and decrypts an OAR dossier with a non-extractable key and Zero-PII ciphertext', async () => {
+    const sample = sampleCompleteCase();
+    const created = await encryptCaseWithPin(sample, '7391-safe');
+
+    expect(created.key.extractable).toBe(false);
+    expect(created.envelope.format).toBe('solicarta-vault');
+    expect(created.envelope.kdf).toBe('PBKDF2-SHA256');
+    expect(created.envelope.iter).toBe(PBKDF2_ITERATIONS);
+
+    const rawJson = serializeBackupFile(created.envelope);
+    expect(rawJson).not.toContain('Saint Petersburg');
+    expect(rawJson).not.toContain('Y9876543Z');
+    expect(rawJson).not.toContain('7391-safe');
+
+    const parsedBackup = parseBackupFile(rawJson);
+    expect(parsedBackup).not.toBeNull();
+
+    const unlocked = await decryptEnvelopeWithPin(parsedBackup, '7391-safe');
+    expect(unlocked.data).toEqual(sample);
+    expect(unlocked.key.extractable).toBe(false);
+  });
+
+  it('rejects an incorrect PIN with WrongPinError', async () => {
+    const sample = sampleCompleteCase();
+    const created = await encryptCaseWithPin(sample, 'correct-pin');
+    await expect(decryptEnvelopeWithPin(created.envelope, 'wrong-pin')).rejects.toBeInstanceOf(
+      WrongPinError
+    );
+  });
+
+  it('detects tampered ciphertext and rejects corrupted backup envelopes', async () => {
+    const sample = sampleCompleteCase();
+    const created = await encryptCaseWithPin(sample, '2468');
+    const tampered = {
+      ...created.envelope,
+      ct: created.envelope.ct.slice(0, -2) + (created.envelope.ct.endsWith('A=') ? 'B=' : 'A=')
+    };
+    await expect(decryptEnvelopeWithPin(tampered, '2468')).rejects.toBeInstanceOf(WrongPinError);
+    await expect(decryptEnvelopeWithPin({ format: 'bad' }, '2468')).rejects.toBeInstanceOf(
+      CorruptedVaultError
+    );
+    expect(parseBackupFile('not-json')).toBeNull();
+  });
+
+  it('generates a fresh random 12-byte IV on every re-encryption', async () => {
+    const sample = sampleCompleteCase();
+    const created = await encryptCaseWithPin(sample, '9012');
+    const env1 = await encryptCaseWithKey(sample, created.key, created.salt, created.iterations);
+    const env2 = await encryptCaseWithKey(sample, created.key, created.salt, created.iterations);
+    expect(env1.iv).not.toBe(env2.iv);
+    expect(env1.ct).not.toBe(env2.ct);
+  });
+
+  it('wipes key reference and zeroes salt bytes in RAM on Quick Hide', async () => {
+    const sample = sampleCompleteCase();
+    const created = await encryptCaseWithPin(sample, '5555');
+    const session = new VaultRamSession();
+
+    session.unlock({
+      key: created.key,
+      salt: created.salt,
+      iterations: created.iterations,
+      data: created.data
+    });
+    expect(session.isUnlocked()).toBe(true);
+    expect(created.salt.some((b) => b !== 0)).toBe(true);
+
+    session.wipe();
+    expect(session.isUnlocked()).toBe(false);
+    expect(session.get()).toBeNull();
+    expect(created.salt.every((b) => b === 0)).toBe(true);
+  });
+});
+
+describe('OAR Auto Gap Checker & Chronology', () => {
+  it('flags critical gaps on an empty dossier', () => {
+    const report = analyzeCaseGaps(createEmptyCase());
+    const codes = report.gaps.map((g) => g.code);
+    expect(codes).toContain('missing_origin');
+    expect(codes).toContain('missing_grounds');
+    expect(codes).toContain('missing_state_protection');
+    expect(codes).toContain('no_incidents');
+    expect(report.criticalCount).toBe(4);
+    expect(report.scorePct).toBeLessThan(50);
+  });
+
+  it('returns 100% readiness and 0 gaps on a complete OAR case', () => {
+    const report = analyzeCaseGaps(sampleCompleteCase());
+    expect(report.gaps).toEqual([]);
+    expect(report.criticalCount).toBe(0);
+    expect(report.scorePct).toBe(100);
+  });
+
+  it('detects missing dates, unsorted timeline, and >12m arrival delay, and sorts chronologically', () => {
+    const data = sampleCompleteCase();
+    data.profile.spainEntryDate = '2026-12-01';
+    data.incidents = [
+      { ...data.incidents[1], id: 'late', date: '2025-02-10' },
+      { ...data.incidents[0], id: 'early', date: '2024-06' },
+      { ...data.incidents[0], id: 'undated', date: '' }
+    ];
+
+    const report = analyzeCaseGaps(data);
+    const codes = report.gaps.map((g) => g.code);
+    expect(codes).toContain('incident_missing_date');
+    expect(codes).toContain('incidents_unsorted');
+    expect(codes).toContain('entry_delay_gap');
+
+    const sorted = sortIncidentsChronologically(data.incidents);
+    expect(sorted.map((i) => i.id)).toEqual(['early', 'late', 'undated']);
+  });
+});

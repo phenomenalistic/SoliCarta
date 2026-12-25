@@ -1,166 +1,177 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useMemo, useState } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { trackEvent } from '../../telemetry/beacon';
-import { IconEyeOff, IconFileText, IconLock } from '../../ui/Icons';
-
-interface Episode {
-  id: string;
-  date: string;
-  place: string;
-  actor: string;
-  facts: string;
-  evidence: string;
-}
-
-const STORAGE_KEY = 'solicarta_case_episodes_v1';
+import { IconEyeOff, IconLock, IconShieldCheck } from '../../ui/Icons';
+import { CasePrintSheet } from './CasePrintSheet';
+import { GapCheckBanner } from './GapCheckBanner';
+import { analyzeCaseGaps, type WizardStep } from './gapChecker';
+import { createEmptyCase } from './schema';
+import { StepEvidenceExport } from './StepEvidenceExport';
+import { StepGrounds } from './StepGrounds';
+import { StepIncidents } from './StepIncidents';
+import { StepProfile } from './StepProfile';
+import { useVaultController } from './useVaultController';
+import { VaultLockView } from './VaultLockView';
 
 interface Props {
   lang: Lang;
-  hidden: boolean;
   onQuickHide: () => void;
-  onReveal: () => void;
 }
 
-export function CaseBuilder({ lang, hidden, onQuickHide, onReveal }: Props) {
-  const [episodes, setEpisodes] = useState<Episode[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as Episode[]) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [date, setDate] = useState('');
-  const [place, setPlace] = useState('');
-  const [actor, setActor] = useState('');
-  const [facts, setFacts] = useState('');
-  const [evidence, setEvidence] = useState('');
+const STEPS: WizardStep[] = [1, 2, 3, 4];
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(episodes));
-    } catch {
-      // ignore storage quota
-    }
-  }, [episodes]);
+export function CaseBuilder({ lang, onQuickHide }: Props) {
+  const [step, setStep] = useState<WizardStep>(1);
+  const vault = useVaultController(onQuickHide);
 
-  const handleHide = () => {
-    setDate('');
-    setPlace('');
-    setActor('');
-    setFacts('');
-    setEvidence('');
-    onQuickHide();
+  const analysis = useMemo(
+    () => analyzeCaseGaps(vault.caseData ?? createEmptyCase()),
+    [vault.caseData]
+  );
+
+  const goStep = (next: WizardStep) => {
+    setStep(next);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  if (hidden) {
-    return (
-      <section className="case-locked">
-        <span className="case-locked-icon">
-          <IconLock size={28} />
-        </span>
-        <h1 className="page-title">{t(lang, 'case.hiddenTitle')}</h1>
-        <p className="subtitle">{t(lang, 'case.hiddenBody')}</p>
-        <button type="button" className="btn-primary" onClick={onReveal}>
-          {t(lang, 'case.revealBtn')}
-        </button>
-      </section>
-    );
-  }
-
-  const handleAdd = (e: FormEvent) => {
-    e.preventDefault();
-    if (!facts.trim()) return;
-    setEpisodes((prev) => [
-      ...prev,
-      { id: String(Date.now()), date, place, actor, facts: facts.trim(), evidence: evidence.trim() }
-    ]);
-    setDate('');
-    setPlace('');
-    setActor('');
-    setFacts('');
-    setEvidence('');
-  };
-
-  const handlePrint = () => {
+  const handlePrintPdf = () => {
     trackEvent({ event: 'case_export', module: 'case', lang });
     window.print();
   };
 
-  const handleWipe = () => {
-    setEpisodes([]);
-    localStorage.removeItem(STORAGE_KEY);
-  };
+  if (vault.vaultState === 'loading') {
+    return (
+      <section className="case-locked">
+        <p className="subtitle">{t(lang, 'case.vault.unlocking')}</p>
+      </section>
+    );
+  }
+
+  if (vault.vaultState === 'setup' || vault.vaultState === 'locked' || !vault.caseData) {
+    return (
+      <VaultLockView
+        lang={lang}
+        mode={vault.vaultState === 'locked' ? 'locked' : 'setup'}
+        busy={vault.busy}
+        errorKey={vault.errorKey}
+        cryptoSupported={vault.cryptoSupported}
+        legacyCount={vault.legacyCount}
+        onCreate={vault.createVault}
+        onUnlock={vault.unlockVault}
+        onRestoreBackup={vault.restoreBackup}
+        onWipe={vault.wipeVault}
+      />
+    );
+  }
+
+  const data = vault.caseData;
 
   return (
     <section className="case-view">
-      <div className="print-only-header">
-        <strong>{t(lang, 'brand.tagline')}</strong> — solicarta.org
-      </div>
-      <div className="case-top no-print">
-        <span className="privacy-note">
-          <IconLock size={15} />
-          <span>{t(lang, 'case.privacyBadge')}</span>
-        </span>
-        <button type="button" className="btn-hide" onClick={handleHide}>
-          <IconEyeOff size={16} />
-          <span>{t(lang, 'case.quickHide')}</span>
-        </button>
-      </div>
-      <h1 className="page-title">{t(lang, 'case.title')}</h1>
-      <p className="subtitle no-print">{t(lang, 'case.subtitle')}</p>
-
-      <form className="case-form no-print" onSubmit={handleAdd}>
-        <label>
-          {t(lang, 'case.field.date')}
-          <input value={date} onChange={(e) => setDate(e.target.value)} placeholder="2025-11" />
-        </label>
-        <label>
-          {t(lang, 'case.field.place')}
-          <input value={place} onChange={(e) => setPlace(e.target.value)} />
-        </label>
-        <label>
-          {t(lang, 'case.field.actor')}
-          <input value={actor} onChange={(e) => setActor(e.target.value)} />
-        </label>
-        <label>
-          {t(lang, 'case.field.facts')}
-          <textarea rows={3} required value={facts} onChange={(e) => setFacts(e.target.value)} />
-        </label>
-        <label>
-          {t(lang, 'case.field.evidence')}
-          <input value={evidence} onChange={(e) => setEvidence(e.target.value)} />
-        </label>
-        <button className="btn-primary" type="submit">{t(lang, 'case.addBtn')}</button>
-      </form>
-
-      <div className="case-actions no-print">
-        <button type="button" className="btn-secondary" onClick={handlePrint} disabled={episodes.length === 0}>
-          <IconFileText size={16} />
-          <span>{t(lang, 'case.exportBtn')}</span>
-        </button>
-        {episodes.length > 0 && (
-          <button type="button" className="btn-danger" onClick={handleWipe}>
-            {t(lang, 'case.wipeBtn')}
+      <div className="no-print">
+        <div className="case-top">
+          <div className="case-security-meta">
+            <span className="privacy-note">
+              <IconLock size={14} />
+              <span>{t(lang, 'case.privacyBadge')}</span>
+            </span>
+            <span className="storage-sub-note">
+              <IconShieldCheck size={13} />
+              <span>
+                {vault.saving
+                  ? t(lang, 'case.saving')
+                  : vault.persistStatus === 'persisted'
+                    ? t(lang, 'case.storage.persisted')
+                    : t(lang, 'case.savedEncrypted')}
+              </span>
+            </span>
+          </div>
+          <button
+            type="button"
+            className="btn-hide"
+            onClick={() => { setStep(1); vault.quickHide(); }}
+          >
+            <IconEyeOff size={16} />
+            <span>{t(lang, 'case.quickHide')}</span>
           </button>
+        </div>
+
+        <h1 className="page-title">{t(lang, 'case.title')}</h1>
+
+        <nav className="wizard-steps" aria-label={t(lang, 'case.title')}>
+          {STEPS.map((s) => {
+            const hasStepGap = analysis.gaps.some((g) => g.step === s && g.severity === 'critical');
+            return (
+              <button
+                key={s}
+                type="button"
+                className={`wizard-step-btn ${step === s ? 'is-active' : ''}`.trim()}
+                aria-current={step === s ? 'step' : undefined}
+                onClick={() => goStep(s)}
+              >
+                <span>{t(lang, `case.steps.${s}`)}</span>
+                {hasStepGap && <span className="step-dot-critical" aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </nav>
+
+        <GapCheckBanner lang={lang} analysis={analysis} onJumpToStep={goStep} />
+
+        {step === 1 && (
+          <StepProfile
+            lang={lang}
+            profile={data.profile}
+            onChange={(profile) => vault.updateData({ ...data, profile })}
+          />
         )}
+        {step === 2 && (
+          <StepGrounds
+            lang={lang}
+            grounds={data.grounds}
+            onChange={(grounds) => vault.updateData({ ...data, grounds })}
+          />
+        )}
+        {step === 3 && (
+          <StepIncidents
+            lang={lang}
+            incidents={data.incidents}
+            onChange={(incidents) => vault.updateData({ ...data, incidents })}
+          />
+        )}
+        {step === 4 && (
+          <StepEvidenceExport
+            lang={lang}
+            busy={vault.busy}
+            evidence={data.evidence}
+            evidenceNotes={data.evidenceNotes}
+            onEvidenceChange={(evidence) => vault.updateData({ ...data, evidence })}
+            onNotesChange={(evidenceNotes) => vault.updateData({ ...data, evidenceNotes })}
+            onPrintPdf={handlePrintPdf}
+            onDownloadBackup={vault.downloadBackup}
+            onRestoreBackup={vault.restoreBackup}
+            onWipeVault={vault.wipeVault}
+          />
+        )}
+
+        <div className="wizard-footer-nav">
+          {step > 1 ? (
+            <button type="button" className="btn-secondary" onClick={() => goStep((step - 1) as WizardStep)}>
+              {t(lang, 'case.nav.prev')}
+            </button>
+          ) : (
+            <span />
+          )}
+          {step < 4 && (
+            <button type="button" className="btn-primary" onClick={() => goStep((step + 1) as WizardStep)}>
+              {t(lang, 'case.nav.next')}
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="episodes-list">
-        {episodes.length === 0 ? (
-          <p className="empty-msg">{t(lang, 'case.empty')}</p>
-        ) : (
-          episodes.map((ep, idx) => (
-            <article key={ep.id} className="episode-card">
-              <div className="episode-meta">#{idx + 1} · {ep.date || '—'} · {ep.place || '—'}</div>
-              {ep.actor && <p><strong>{t(lang, 'case.field.actor')}:</strong> {ep.actor}</p>}
-              <p><strong>{t(lang, 'case.field.facts')}:</strong> {ep.facts}</p>
-              {ep.evidence && <p><strong>{t(lang, 'case.field.evidence')}:</strong> {ep.evidence}</p>}
-            </article>
-          ))
-        )}
-      </div>
+      <CasePrintSheet lang={lang} data={data} analysis={analysis} />
     </section>
   );
 }
