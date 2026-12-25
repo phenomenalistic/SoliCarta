@@ -1,0 +1,85 @@
+{
+  "id": "medical_triage",
+  "icon": "medical",
+  "titleKey": "scenario.medical_triage.title",
+  "subtitleKey": "scenario.medical_triage.subtitle",
+  "startStep": "type",
+  "steps": {
+    "type": {
+      "kind": "choice",
+      "questionKey": "medTriage.q.type",
+      "options": [
+        { "labelKey": "medTriage.opt.poisoning", "nextStep": "chips_poisoning" },
+        { "labelKey": "medTriage.opt.acute", "nextStep": "chips_acute" },
+        { "labelKey": "medTriage.opt.mental", "nextStep": "chips_mental" }
+      ]
+    },
+    "chips_poisoning": {
+      "kind": "chips",
+      "questionKey": "medTriage.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_poisoning",
+      "chips": [
+        { "id": "gt6h", "labelKey": "chip.med.gt6h.label", "factKey": "chip.med.gt6h.fact", "elevatesTo": "high" },
+        { "id": "no_water", "labelKey": "chip.med.noWater.label", "factKey": "chip.med.noWater.fact", "elevatesTo": "critical" },
+        { "id": "blood_fever", "labelKey": "chip.med.bloodFever.label", "factKey": "chip.med.bloodFever.fact", "elevatesTo": "critical" },
+        { "id": "dizzy", "labelKey": "chip.med.dizzy.label", "factKey": "chip.med.dizzy.fact", "elevatesTo": "critical" },
+        { "id": "chronic", "labelKey": "chip.med.chronic.label", "factKey": "chip.med.chronic.fact", "elevatesTo": "high" },
+        { "id": "meds", "labelKey": "chip.med.meds.label", "factKey": "chip.med.meds.fact" }
+      ]
+    },
+    "chips_acute": {
+      "kind": "chips",
+      "questionKey": "medTriage.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_acute",
+      "chips": [
+        { "id": "chest_breath", "labelKey": "chip.med.chestBreath.label", "factKey": "chip.med.chestBreath.fact", "elevatesTo": "critical" },
+        { "id": "faint", "labelKey": "chip.med.faint.label", "factKey": "chip.med.faint.fact", "elevatesTo": "critical" },
+        { "id": "severe_pain", "labelKey": "chip.med.severePain.label", "factKey": "chip.med.severePain.fact", "elevatesTo": "high" },
+        { "id": "blood_fever", "labelKey": "chip.med.bloodFever.label", "factKey": "chip.med.bloodFever.fact", "elevatesTo": "critical" },
+        { "id": "chronic", "labelKey": "chip.med.chronic.label", "factKey": "chip.med.chronic.fact", "elevatesTo": "high" },
+        { "id": "meds", "labelKey": "chip.med.meds.label", "factKey": "chip.med.meds.fact" }
+      ]
+    },
+    "chips_mental": {
+      "kind": "chips",
+      "questionKey": "medTriage.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_mental",
+      "chips": [
+        { "id": "panic", "labelKey": "chip.med.panic.label", "factKey": "chip.med.panic.fact", "elevatesTo": "high" },
+        { "id": "self_risk", "labelKey": "chip.med.selfRisk.label", "factKey": "chip.med.selfRisk.fact", "elevatesTo": "critical" },
+        { "id": "no_sleep", "labelKey": "chip.med.noSleep.label", "factKey": "chip.med.noSleep.fact" },
+        { "id": "meds", "labelKey": "chip.med.meds.label", "factKey": "chip.med.meds.fact" },
+        { "id": "interpreter", "labelKey": "chip.common.interpreter.label", "factKey": "chip.common.interpreter.fact", "extraRequestKey": "extra.interpreter" }
+      ]
+    }
+  },
+  "cards": {
+    "card_poisoning": {
+      "severity": "high",
+      "titleKey": "medTriage.card.poisoning.title",
+      "summaryKey": "medTriage.card.poisoning.summary",
+      "redFlagKey": "medTriage.card.poisoning.redFlag",
+      "requestKey": "medTriage.card.poisoning.request",
+      "rightsKey": "medical.card.rights"
+    },
+    "card_acute": {
+      "severity": "critical",
+      "titleKey": "medTriage.card.acute.title",
+      "summaryKey": "medTriage.card.acute.summary",
+      "redFlagKey": "medTriage.card.acute.redFlag",
+      "requestKey": "medTriage.card.acute.request",
+      "rightsKey": "medical.card.rights"
+    },
+    "card_mental": {
+      "severity": "high",
+      "titleKey": "medTriage.card.mental.title",
+      "summaryKey": "medTriage.card.mental.summary",
+      "redFlagKey": "medTriage.card.mental.redFlag",
+      "requestKey": "medTriage.card.mental.request",
+      "rightsKey": "medical.card.rights"
+    }
+  }
+}

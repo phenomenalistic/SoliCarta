@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
-import { SCENARIOS, t } from '../../engine/content';
+import { composeScenarioCard, type ComposedCard } from '../../engine/composer';
+import { t } from '../../engine/content';
 import type { Lang, Scenario } from '../../engine/schema';
 import type { OfflineState } from '../../pwa/offline';
 import { trackEvent } from '../../telemetry/beacon';
-import { IconArrowLeft, IconChevronRight, IconPhone, ScenarioIcon } from '../../ui/Icons';
-import { OfflineBadge } from '../../ui/StatusBanners';
+import { IconArrowLeft, IconChevronRight, ScenarioIcon } from '../../ui/Icons';
+import { BridgeFlow } from './BridgeFlow';
+import { ChipsStepView } from './ChipsStepView';
+import { EmergencyHomeView } from './EmergencyHomeView';
 import { OfficerCardView } from './OfficerCardView';
 
 interface Props {
@@ -15,73 +18,124 @@ interface Props {
 
 export function EmergencyFlow({ lang, offlineState, onGlassModeChange }: Props) {
   const [scenario, setScenario] = useState<Scenario | null>(null);
-  const [stepId, setStepId] = useState<string | null>(null);
-  const [cardId, setCardId] = useState<string | null>(null);
+  const [history, setHistory] = useState<string[]>([]);
+  const [selectedChips, setSelectedChips] = useState<string[]>([]);
+  const [bridgeOpen, setBridgeOpen] = useState(false);
+  const [activeCard, setActiveCard] = useState<{ card: ComposedCard; tag: string } | null>(null);
 
-  const isGlassActive = Boolean(scenario && cardId && scenario.cards[cardId]);
+  const isGlassActive = activeCard !== null;
 
   useEffect(() => {
     onGlassModeChange(isGlassActive);
     return () => onGlassModeChange(false);
   }, [isGlassActive, onGlassModeChange]);
 
+  const resetAll = () => {
+    setScenario(null);
+    setHistory([]);
+    setSelectedChips([]);
+    setBridgeOpen(false);
+    setActiveCard(null);
+  };
+
   const openScenario = (item: Scenario) => {
     setScenario(item);
-    setStepId(item.startStep);
-    setCardId(null);
+    setHistory([item.startStep]);
+    setSelectedChips([]);
+    setBridgeOpen(false);
+    setActiveCard(null);
     trackEvent({ event: 'scenario_start', module: 'emergency', scenario_id: item.id, lang });
   };
 
-  const reset = () => {
-    setScenario(null);
-    setStepId(null);
-    setCardId(null);
+  const stepBack = () => {
+    if (history.length <= 1) {
+      resetAll();
+      return;
+    }
+    setSelectedChips([]);
+    setHistory((prev) => prev.slice(0, -1));
   };
 
-  if (scenario && cardId && scenario.cards[cardId]) {
+  if (activeCard) {
     return (
       <OfficerCardView
         lang={lang}
-        scenarioId={`${scenario.id}:${cardId}`}
-        card={scenario.cards[cardId]}
-        onBack={() => setCardId(null)}
+        scenarioId={activeCard.tag}
+        card={activeCard.card}
+        onBack={() => setActiveCard(null)}
       />
     );
   }
 
-  if (scenario && stepId && scenario.steps[stepId]) {
-    const step = scenario.steps[stepId];
+  if (bridgeOpen) {
+    return (
+      <BridgeFlow
+        lang={lang}
+        onCancel={() => setBridgeOpen(false)}
+        onComplete={(card, tag) => {
+          setActiveCard({ card, tag });
+          trackEvent({ event: 'card_shown', module: 'emergency', scenario_id: tag, lang });
+        }}
+      />
+    );
+  }
+
+  const currentStepId = history[history.length - 1];
+  const currentStep = scenario && currentStepId ? scenario.steps[currentStepId] : null;
+
+  if (scenario && currentStep) {
+    if (currentStep.kind === 'chips') {
+      return (
+        <ChipsStepView
+          lang={lang}
+          icon={scenario.icon}
+          step={currentStep}
+          selectedIds={selectedChips}
+          onToggle={(id) =>
+            setSelectedChips((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+          }
+          onBack={stepBack}
+          onSubmit={() => {
+            const base = scenario.cards[currentStep.nextCard];
+            if (!base) return;
+            const composed = composeScenarioCard(base, currentStep.chips, selectedChips);
+            const tag = `${scenario.id}:${currentStep.nextCard}`;
+            setActiveCard({ card: composed, tag });
+            trackEvent({ event: 'card_shown', module: 'emergency', scenario_id: tag, lang });
+          }}
+        />
+      );
+    }
+
     return (
       <section className="quiz-view">
-        <button type="button" className="btn-back" onClick={reset}>
+        <button type="button" className="btn-back" onClick={stepBack}>
           <IconArrowLeft size={18} />
-          <span>{t(lang, 'nav.home')}</span>
+          <span>{history.length === 1 ? t(lang, 'nav.home') : t(lang, 'nav.back')}</span>
         </button>
 
         <div className="quiz-head">
           <span className={`scenario-badge badge-${scenario.icon}`}>
             <ScenarioIcon id={scenario.icon} size={22} />
           </span>
-          <h1 className="quiz-question">{t(lang, step.questionKey)}</h1>
+          <h1 className="quiz-question">{t(lang, currentStep.questionKey)}</h1>
         </div>
 
         <div className="options-stack">
-          {step.options.map((opt) => (
+          {currentStep.options.map((opt) => (
             <button
               key={opt.labelKey}
               type="button"
               className="option-btn"
               onClick={() => {
-                if (opt.nextCard) {
-                  setCardId(opt.nextCard);
-                  trackEvent({
-                    event: 'card_shown',
-                    module: 'emergency',
-                    scenario_id: `${scenario.id}:${opt.nextCard}`,
-                    lang
-                  });
+                if (opt.nextCard && scenario.cards[opt.nextCard]) {
+                  const composed = composeScenarioCard(scenario.cards[opt.nextCard], [], []);
+                  const tag = `${scenario.id}:${opt.nextCard}`;
+                  setActiveCard({ card: composed, tag });
+                  trackEvent({ event: 'card_shown', module: 'emergency', scenario_id: tag, lang });
                 } else if (opt.nextStep) {
-                  setStepId(opt.nextStep);
+                  setSelectedChips([]);
+                  setHistory((prev) => [...prev, opt.nextStep!]);
                 }
               }}
             >
@@ -95,39 +149,14 @@ export function EmergencyFlow({ lang, offlineState, onGlassModeChange }: Props) 
   }
 
   return (
-    <section className="home-view">
-      <div className="home-status-row">
-        <OfflineBadge lang={lang} state={offlineState} />
-      </div>
-
-      <h1 className="page-title">{t(lang, 'home.title')}</h1>
-      <p className="subtitle">{t(lang, 'home.subtitle')}</p>
-
-      <div className="scenario-grid">
-        {SCENARIOS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="scenario-card"
-            onClick={() => openScenario(item)}
-          >
-            <span className={`scenario-badge badge-${item.icon}`}>
-              <ScenarioIcon id={item.icon} size={24} />
-            </span>
-            <div className="scenario-text">
-              <strong>{t(lang, item.titleKey)}</strong>
-              <span>{t(lang, item.subtitleKey)}</span>
-            </div>
-            <IconChevronRight size={20} className="scenario-chevron" />
-          </button>
-        ))}
-      </div>
-
-      <a className="btn-call-112" href="tel:112">
-        <IconPhone size={20} />
-        <span>{t(lang, 'home.call112')}</span>
-      </a>
-      <p className="disclaimer">{t(lang, 'card.disclaimer')}</p>
-    </section>
+    <EmergencyHomeView
+      lang={lang}
+      offlineState={offlineState}
+      onSelectScenario={openScenario}
+      onOpenBridge={() => {
+        setBridgeOpen(true);
+        trackEvent({ event: 'scenario_start', module: 'emergency', scenario_id: 'bridge', lang });
+      }}
+    />
   );
 }

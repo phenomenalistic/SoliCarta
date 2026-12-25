@@ -45,11 +45,20 @@ export const IconFolder = (p: IconProps) => (
 export const IconMedical = (p: IconProps) => (
   <Svg {...p}><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M12 8v8M8 12h8" /></Svg>
 );
+export const IconInjury = (p: IconProps) => (
+  <Svg {...p}><path d="M4 12h4l2.5-6 3 12 2.5-6H20" /></Svg>
+);
 export const IconPolice = (p: IconProps) => (
   <Svg {...p}><path d="M12 3 4 6.5V12c0 4.6 3.4 7.9 8 9 4.6-1.1 8-4.4 8-9V6.5L12 3Z" /><path d="M12 8v4M12 15.5h.01" /></Svg>
 );
+export const IconHate = (p: IconProps) => (
+  <Svg {...p}><path d="M12 3 4 6.5V12c0 4.6 3.4 7.9 8 9 4.6-1.1 8-4.4 8-9V6.5L12 3Z" /><path d="M9.5 11.2a2.1 2.1 0 0 1 2.5.4 2.1 2.1 0 0 1 2.5-.4c.9.7.9 2.1 0 3L12 16.5l-2.5-2.3c-.9-.9-.9-2.3 0-3Z" /></Svg>
+);
 export const IconShelter = (p: IconProps) => (
   <Svg {...p}><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v9.5h13V10" /><path d="M10 19.5V14h4v5.5" /></Svg>
+);
+export const IconBridge = (p: IconProps) => (
+  <Svg {...p}><path d="M4 15c2.5-4 5.5-6 8-6s5.5 2 8 6" /><path d="M3 15h18M8 15v-4M16 15v-4" /></Svg>
 );
 export const IconPhone = (p: IconProps) => (
   <Svg {...p}><path d="M21 16.5v3a2 2 0 0 1-2.2 2A19.2 19.2 0 0 1 2.5 5.2 2 2 0 0 1 4.5 3h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.4 2.1L8.6 10.6a15.3 15.3 0 0 0 4.8 4.8l1.2-1.2a2 2 0 0 1 2.1-.4c.8.3 1.7.6 2.6.7A2 2 0 0 1 21 16.5Z" /></Svg>
@@ -105,8 +114,10 @@ export const IconEyeOff = (p: IconProps) => (
 
 export function ScenarioIcon({ id, size = 24 }: { id: ScenarioIconId; size?: number }) {
   if (id === 'medical') return <IconMedical size={size} />;
+  if (id === 'injury') return <IconInjury size={size} />;
   if (id === 'police') return <IconPolice size={size} />;
+  if (id === 'hate') return <IconHate size={size} />;
   if (id === 'shelter') return <IconShelter size={size} />;
   if (id === 'docs') return <IconFileText size={size} />;
-  return <IconAlert size={size} />;
+  return <IconBridge size={size} />;
 }

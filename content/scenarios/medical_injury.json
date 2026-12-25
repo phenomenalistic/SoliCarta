@@ -1,0 +1,33 @@
+{
+  "id": "medical_injury",
+  "icon": "injury",
+  "titleKey": "scenario.medical_injury.title",
+  "subtitleKey": "scenario.medical_injury.subtitle",
+  "startStep": "chips_injury",
+  "steps": {
+    "chips_injury": {
+      "kind": "chips",
+      "questionKey": "medInjury.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_injury",
+      "chips": [
+        { "id": "assault", "labelKey": "chip.inj.assault.label", "factKey": "chip.inj.assault.fact", "elevatesTo": "high" },
+        { "id": "head_neck", "labelKey": "chip.inj.headNeck.label", "factKey": "chip.inj.headNeck.fact", "elevatesTo": "critical" },
+        { "id": "visible", "labelKey": "chip.inj.visible.label", "factKey": "chip.inj.visible.fact", "elevatesTo": "high" },
+        { "id": "shock", "labelKey": "chip.inj.shock.label", "factKey": "chip.inj.shock.fact" },
+        { "id": "parte", "labelKey": "chip.inj.parte.label", "factKey": "chip.inj.parte.fact", "extraRequestKey": "extra.parte" },
+        { "id": "hate_ctx", "labelKey": "chip.inj.hateCtx.label", "factKey": "chip.inj.hateCtx.fact", "elevatesTo": "high" }
+      ]
+    }
+  },
+  "cards": {
+    "card_injury": {
+      "severity": "high",
+      "titleKey": "medInjury.card.title",
+      "summaryKey": "medInjury.card.summary",
+      "redFlagKey": "medInjury.card.redFlag",
+      "requestKey": "medInjury.card.request",
+      "rightsKey": "medical.card.rights"
+    }
+  }
+}

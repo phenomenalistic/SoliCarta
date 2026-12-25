@@ -1,0 +1,60 @@
+{
+  "id": "shelter_conflict",
+  "icon": "shelter",
+  "titleKey": "scenario.shelter_conflict.title",
+  "subtitleKey": "scenario.shelter_conflict.subtitle",
+  "startStep": "type",
+  "steps": {
+    "type": {
+      "kind": "choice",
+      "questionKey": "shelter.q.type",
+      "options": [
+        { "labelKey": "shelter.opt.noise", "nextStep": "chips_noise" },
+        { "labelKey": "shelter.opt.intimidation", "nextStep": "chips_intimidation" }
+      ]
+    },
+    "chips_noise": {
+      "kind": "chips",
+      "questionKey": "shelter.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_noise",
+      "chips": [
+        { "id": "prev_warn", "labelKey": "chip.sh.prevWarn.label", "factKey": "chip.sh.prevWarn.fact", "elevatesTo": "high" },
+        { "id": "nights", "labelKey": "chip.sh.nights.label", "factKey": "chip.sh.nights.fact", "elevatesTo": "high" },
+        { "id": "records", "labelKey": "chip.sh.records.label", "factKey": "chip.sh.records.fact" },
+        { "id": "stamped", "labelKey": "chip.sh.stamped.label", "factKey": "chip.sh.stamped.fact", "extraRequestKey": "extra.stamped" }
+      ]
+    },
+    "chips_intimidation": {
+      "kind": "chips",
+      "questionKey": "shelter.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_intimidation",
+      "chips": [
+        { "id": "door_fear", "labelKey": "chip.sh.doorFear.label", "factKey": "chip.sh.doorFear.fact", "elevatesTo": "critical", "extraRequestKey": "extra.relocation" },
+        { "id": "prev_warn", "labelKey": "chip.sh.prevWarn.label", "factKey": "chip.sh.prevWarn.fact", "elevatesTo": "high" },
+        { "id": "records", "labelKey": "chip.sh.records.label", "factKey": "chip.sh.records.fact" },
+        { "id": "stamped", "labelKey": "chip.sh.stamped.label", "factKey": "chip.sh.stamped.fact", "extraRequestKey": "extra.stamped" },
+        { "id": "interpreter", "labelKey": "chip.common.interpreter.label", "factKey": "chip.common.interpreter.fact", "extraRequestKey": "extra.interpreter" }
+      ]
+    }
+  },
+  "cards": {
+    "card_noise": {
+      "severity": "medium",
+      "titleKey": "shelter.card.noise.title",
+      "summaryKey": "shelter.card.noise.summary",
+      "redFlagKey": "shelter.card.noise.redFlag",
+      "requestKey": "shelter.card.noise.request",
+      "rightsKey": "shelter.card.rights"
+    },
+    "card_intimidation": {
+      "severity": "high",
+      "titleKey": "shelter.card.intimidation.title",
+      "summaryKey": "shelter.card.intimidation.summary",
+      "redFlagKey": "shelter.card.intimidation.redFlag",
+      "requestKey": "shelter.card.intimidation.request",
+      "rightsKey": "shelter.card.rights"
+    }
+  }
+}

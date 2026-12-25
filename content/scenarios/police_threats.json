@@ -1,0 +1,64 @@
+{
+  "id": "police_threats",
+  "icon": "police",
+  "titleKey": "scenario.police_threats.title",
+  "subtitleKey": "scenario.police_threats.subtitle",
+  "startStep": "type",
+  "steps": {
+    "type": {
+      "kind": "choice",
+      "questionKey": "polThreats.q.type",
+      "options": [
+        { "labelKey": "polThreats.opt.threats", "nextStep": "chips_threats" },
+        { "labelKey": "polThreats.opt.assault", "nextStep": "chips_assault" }
+      ]
+    },
+    "chips_threats": {
+      "kind": "chips",
+      "questionKey": "polThreats.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_threats",
+      "chips": [
+        { "id": "nearby", "labelKey": "chip.pol.nearby.label", "factKey": "chip.pol.nearby.fact", "elevatesTo": "critical" },
+        { "id": "repeated", "labelKey": "chip.pol.repeated.label", "factKey": "chip.pol.repeated.fact", "elevatesTo": "high" },
+        { "id": "same_home", "labelKey": "chip.pol.sameHome.label", "factKey": "chip.pol.sameHome.fact", "elevatesTo": "critical", "extraRequestKey": "extra.protection" },
+        { "id": "weapon", "labelKey": "chip.pol.weapon.label", "factKey": "chip.pol.weapon.fact", "elevatesTo": "critical" },
+        { "id": "evidence", "labelKey": "chip.pol.evidence.label", "factKey": "chip.pol.evidence.fact" },
+        { "id": "witness", "labelKey": "chip.pol.witness.label", "factKey": "chip.pol.witness.fact" },
+        { "id": "interpreter", "labelKey": "chip.common.interpreter.label", "factKey": "chip.common.interpreter.fact", "extraRequestKey": "extra.interpreter" }
+      ]
+    },
+    "chips_assault": {
+      "kind": "chips",
+      "questionKey": "polThreats.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_assault",
+      "chips": [
+        { "id": "nearby", "labelKey": "chip.pol.nearby.label", "factKey": "chip.pol.nearby.fact", "elevatesTo": "critical" },
+        { "id": "same_home", "labelKey": "chip.pol.sameHome.label", "factKey": "chip.pol.sameHome.fact", "elevatesTo": "critical", "extraRequestKey": "extra.protection" },
+        { "id": "weapon", "labelKey": "chip.pol.weapon.label", "factKey": "chip.pol.weapon.fact", "elevatesTo": "critical" },
+        { "id": "evidence", "labelKey": "chip.pol.evidence.label", "factKey": "chip.pol.evidence.fact" },
+        { "id": "witness", "labelKey": "chip.pol.witness.label", "factKey": "chip.pol.witness.fact" },
+        { "id": "interpreter", "labelKey": "chip.common.interpreter.label", "factKey": "chip.common.interpreter.fact", "extraRequestKey": "extra.interpreter" }
+      ]
+    }
+  },
+  "cards": {
+    "card_threats": {
+      "severity": "high",
+      "titleKey": "polThreats.card.threats.title",
+      "summaryKey": "polThreats.card.threats.summary",
+      "redFlagKey": "polThreats.card.threats.redFlag",
+      "requestKey": "polThreats.card.threats.request",
+      "rightsKey": "police.card.rights"
+    },
+    "card_assault": {
+      "severity": "critical",
+      "titleKey": "polThreats.card.assault.title",
+      "summaryKey": "polThreats.card.assault.summary",
+      "redFlagKey": "polThreats.card.assault.redFlag",
+      "requestKey": "polThreats.card.assault.request",
+      "rightsKey": "police.card.rights"
+    }
+  }
+}

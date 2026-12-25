@@ -1,16 +1,22 @@
-import medicalRaw from '../../content/scenarios/medical.json';
-import policeRaw from '../../content/scenarios/police.json';
-import shelterRaw from '../../content/scenarios/shelter.json';
+import medicalTriageRaw from '../../content/scenarios/medical_triage.json';
+import medicalInjuryRaw from '../../content/scenarios/medical_injury.json';
+import policeThreatsRaw from '../../content/scenarios/police_threats.json';
+import policeHateRaw from '../../content/scenarios/police_hate.json';
+import shelterConflictRaw from '../../content/scenarios/shelter_conflict.json';
+import docsAccessRaw from '../../content/scenarios/docs_access.json';
+import bridgeRaw from '../../content/bridge.json';
 import repliesRaw from '../../content/officer_replies.json';
 import esDict from '../../content/i18n/es.json';
 import ruDict from '../../content/i18n/ru.json';
 import enDict from '../../content/i18n/en.json';
 import {
-  ScenarioSchema,
+  BridgeConfigSchema,
   OfficerReplySchema,
-  type Scenario,
+  ScenarioSchema,
+  type BridgeConfig,
+  type Lang,
   type OfficerReply,
-  type Lang
+  type Scenario
 } from './schema';
 
 export const DICTIONARIES: Record<Lang, Record<string, string>> = {
@@ -19,9 +25,16 @@ export const DICTIONARIES: Record<Lang, Record<string, string>> = {
   en: enDict
 };
 
-export const SCENARIOS: Scenario[] = [medicalRaw, policeRaw, shelterRaw].map((s) =>
-  ScenarioSchema.parse(s)
-);
+export const SCENARIOS: Scenario[] = [
+  medicalTriageRaw,
+  medicalInjuryRaw,
+  policeThreatsRaw,
+  policeHateRaw,
+  shelterConflictRaw,
+  docsAccessRaw
+].map((s) => ScenarioSchema.parse(s));
+
+export const BRIDGE_CONFIG: BridgeConfig = BridgeConfigSchema.parse(bridgeRaw);
 
 export const OFFICER_REPLIES: OfficerReply[] = repliesRaw.map((r) =>
   OfficerReplySchema.parse(r)

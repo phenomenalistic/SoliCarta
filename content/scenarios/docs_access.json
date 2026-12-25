@@ -1,0 +1,61 @@
+{
+  "id": "docs_access",
+  "icon": "docs",
+  "titleKey": "scenario.docs_access.title",
+  "subtitleKey": "scenario.docs_access.subtitle",
+  "startStep": "type",
+  "steps": {
+    "type": {
+      "kind": "choice",
+      "questionKey": "docs.q.type",
+      "options": [
+        { "labelKey": "docs.opt.noSip", "nextStep": "chips_no_sip" },
+        { "labelKey": "docs.opt.asylumDoc", "nextStep": "chips_asylum_doc" }
+      ]
+    },
+    "chips_no_sip": {
+      "kind": "chips",
+      "questionKey": "docs.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_no_sip",
+      "chips": [
+        { "id": "acute_today", "labelKey": "chip.doc.acuteToday.label", "factKey": "chip.doc.acuteToday.fact", "elevatesTo": "critical" },
+        { "id": "hoja", "labelKey": "chip.doc.hoja.label", "factKey": "chip.doc.hoja.fact" },
+        { "id": "waiting", "labelKey": "chip.doc.waiting.label", "factKey": "chip.doc.waiting.fact" },
+        { "id": "acogida", "labelKey": "chip.doc.acogida.label", "factKey": "chip.doc.acogida.fact" },
+        { "id": "stamped", "labelKey": "chip.sh.stamped.label", "factKey": "chip.sh.stamped.fact", "extraRequestKey": "extra.stamped" }
+      ]
+    },
+    "chips_asylum_doc": {
+      "kind": "chips",
+      "questionKey": "docs.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_asylum_doc",
+      "chips": [
+        { "id": "hoja", "labelKey": "chip.doc.hoja.label", "factKey": "chip.doc.hoja.fact" },
+        { "id": "waiting", "labelKey": "chip.doc.waiting.label", "factKey": "chip.doc.waiting.fact" },
+        { "id": "acogida", "labelKey": "chip.doc.acogida.label", "factKey": "chip.doc.acogida.fact" },
+        { "id": "interpreter", "labelKey": "chip.common.interpreter.label", "factKey": "chip.common.interpreter.fact", "extraRequestKey": "extra.interpreter" },
+        { "id": "lawyer", "labelKey": "chip.doc.lawyer.label", "factKey": "chip.doc.lawyer.fact", "extraRequestKey": "extra.lawyer" }
+      ]
+    }
+  },
+  "cards": {
+    "card_no_sip": {
+      "severity": "high",
+      "titleKey": "docs.card.noSip.title",
+      "summaryKey": "docs.card.noSip.summary",
+      "redFlagKey": "docs.card.noSip.redFlag",
+      "requestKey": "docs.card.noSip.request",
+      "rightsKey": "medical.card.rights"
+    },
+    "card_asylum_doc": {
+      "severity": "medium",
+      "titleKey": "docs.card.asylumDoc.title",
+      "summaryKey": "docs.card.asylumDoc.summary",
+      "redFlagKey": "docs.card.asylumDoc.redFlag",
+      "requestKey": "docs.card.asylumDoc.request",
+      "rightsKey": "docs.card.rights"
+    }
+  }
+}

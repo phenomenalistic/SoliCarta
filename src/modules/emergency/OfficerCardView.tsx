@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ComposedCard } from '../../engine/composer';
 import { t, tEs } from '../../engine/content';
-import type { EmergencyCard, Lang } from '../../engine/schema';
+import type { Lang } from '../../engine/schema';
 import { useSpanishTts } from '../../pwa/tts';
 import { useWakeLock } from '../../pwa/wakeLock';
 import { HoldToExitButton } from '../../ui/HoldToExitButton';
 import { IconPhone, IconShieldAlert, IconStop, IconSun, IconVolume } from '../../ui/Icons';
 import { EscalationPanel } from './EscalationPanel';
+import { GlassCardContent } from './GlassCardContent';
 import { CardFeedbackBox, OfficerRepliesPanel } from './OfficerRepliesPanel';
 
 interface Props {
   lang: Lang;
   scenarioId: string;
-  card: EmergencyCard;
+  card: ComposedCard;
   onBack: () => void;
 }
 
@@ -37,7 +39,6 @@ export function OfficerCardView({ lang, scenarioId, card, onBack }: Props) {
     } catch {
       // ignore history errors
     }
-
     const onPopState = () => {
       if (!lockedRef.current) return;
       try {
@@ -47,7 +48,6 @@ export function OfficerCardView({ lang, scenarioId, card, onBack }: Props) {
       }
       triggerHoldHint();
     };
-
     window.addEventListener('popstate', onPopState);
     return () => {
       lockedRef.current = false;
@@ -65,8 +65,10 @@ export function OfficerCardView({ lang, scenarioId, card, onBack }: Props) {
   const cardSpeech = [
     tEs(card.titleKey),
     tEs(card.summaryKey),
+    ...card.factKeys.map((k) => tEs(k)),
     tEs(card.redFlagKey),
-    tEs(card.requestKey)
+    tEs(card.requestKey),
+    ...card.extraRequestKeys.map((k) => tEs(k))
   ].join('. ');
 
   return (
@@ -111,43 +113,7 @@ export function OfficerCardView({ lang, scenarioId, card, onBack }: Props) {
 
       <p className="show-prompt">{t(lang, 'card.showPrompt')}</p>
 
-      <article className={`glass-card severity-${card.severity}`} lang="es">
-        <div className="glass-card-meta">
-          <span className={`severity-dot dot-${card.severity}`} aria-hidden="true" />
-          <span className={`severity-text text-${card.severity}`}>
-            {tEs(`card.severity.${card.severity}`)}
-          </span>
-        </div>
-
-        <h1 className="official-title">{tEs(card.titleKey)}</h1>
-        <p className="officer-note">{tEs('card.officerNote')}</p>
-
-        <div className="official-section">
-          <span className="block-label">{tEs('card.label.summary')}</span>
-          <p>{tEs(card.summaryKey)}</p>
-        </div>
-
-        <div className="official-section">
-          <span className="block-label label-alert">{tEs('card.label.redFlag')}</span>
-          <p>{tEs(card.redFlagKey)}</p>
-        </div>
-
-        <div className="official-request">
-          <span className="block-label label-request">{tEs('card.label.request')}</span>
-          <p>{tEs(card.requestKey)}</p>
-        </div>
-
-        {lang !== 'es' && (
-          <details className="user-preview" lang={lang}>
-            <summary>{t(lang, 'card.translationToggle')}</summary>
-            <div className="user-preview-body">
-              <strong>{t(lang, card.titleKey)}</strong>
-              <p>{t(lang, card.summaryKey)}</p>
-              <p>{t(lang, card.requestKey)}</p>
-            </div>
-          </details>
-        )}
-      </article>
+      <GlassCardContent lang={lang} card={card} />
 
       <OfficerRepliesPanel lang={lang} scenarioId={scenarioId} />
 

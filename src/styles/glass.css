@@ -503,3 +503,29 @@
     grid-template-columns: 1fr;
   }
 }
+
+.official-facts-list {
+  margin-block: 6px 0;
+  margin-inline: 0;
+  padding-inline-start: 20px;
+  font-size: 1.05rem;
+  line-height: 1.44;
+  color: var(--sc-ink);
+}
+
+.official-facts-list li + li {
+  margin-block-start: 6px;
+}
+
+.official-extra-req {
+  margin-block: 8px 0 !important;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--sc-border);
+  font-size: 1.04rem !important;
+  font-weight: 600 !important;
+}
+
+.user-preview-body ul {
+  margin-block: 6px;
+  padding-inline-start: 18px;
+}

@@ -1,0 +1,33 @@
+{
+  "id": "police_hate",
+  "icon": "hate",
+  "titleKey": "scenario.police_hate.title",
+  "subtitleKey": "scenario.police_hate.subtitle",
+  "startStep": "chips_hate",
+  "steps": {
+    "chips_hate": {
+      "kind": "chips",
+      "questionKey": "polHate.q.chips",
+      "hintKey": "chips.optionalHint",
+      "nextCard": "card_hate",
+      "chips": [
+        { "id": "slurs", "labelKey": "chip.hate.slurs.label", "factKey": "chip.hate.slurs.fact", "elevatesTo": "high" },
+        { "id": "physical", "labelKey": "chip.hate.physical.label", "factKey": "chip.hate.physical.fact", "elevatesTo": "critical" },
+        { "id": "same_home", "labelKey": "chip.pol.sameHome.label", "factKey": "chip.pol.sameHome.fact", "elevatesTo": "critical", "extraRequestKey": "extra.protection" },
+        { "id": "evidence", "labelKey": "chip.pol.evidence.label", "factKey": "chip.pol.evidence.fact" },
+        { "id": "line028", "labelKey": "chip.hate.line028.label", "factKey": "chip.hate.line028.fact" },
+        { "id": "interpreter", "labelKey": "chip.common.interpreter.label", "factKey": "chip.common.interpreter.fact", "extraRequestKey": "extra.interpreter" }
+      ]
+    }
+  },
+  "cards": {
+    "card_hate": {
+      "severity": "high",
+      "titleKey": "polHate.card.title",
+      "summaryKey": "polHate.card.summary",
+      "redFlagKey": "polHate.card.redFlag",
+      "requestKey": "polHate.card.request",
+      "rightsKey": "police.card.rights"
+    }
+  }
+}
