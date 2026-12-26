@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { t, tEs } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { CasePrintAnnex } from './CasePrintAnnex';
@@ -12,21 +13,27 @@ interface Props {
   previewUrls: Record<string, string>;
 }
 
-export function CasePrintSheet({ lang, data, analysis, previewUrls }: Props) {
+export const CasePrintSheet = memo(function CasePrintSheet({
+  lang,
+  data,
+  analysis,
+  previewUrls
+}: Props) {
   const sortedIncidents = sortIncidentsChronologically(data.incidents);
   const emptyVal = bi(lang, 'case.print.emptyVal');
   const today = new Date().toISOString().slice(0, 10);
+  const langPair = lang === 'es' ? 'ES' : `ES · ${lang.toUpperCase()}`;
 
   return (
     <article className="case-print-sheet" aria-hidden="true" lang="es" dir="ltr">
       <header className="print-doc-header">
         <div>
-          <div className="print-brand">{tEs('brand.name')} · solicarta.org</div>
+          <div className="print-brand">{`${tEs('brand.name').toUpperCase()} · DOSSIER PREPARATORIO`}</div>
           <h1 className="print-doc-title">{tEs('case.print.docTitle')}</h1>
           {lang !== 'es' && <p className="print-doc-sub">{t(lang, 'case.print.docTitle')}</p>}
         </div>
-        <div className="print-doc-meta">
-          <div>{today}</div>
+        <div className="print-doc-meta tabular-nums">
+          <div>{`${today} · ${langPair}`}</div>
           <div>{tEs('case.print.generated')}</div>
         </div>
       </header>
@@ -117,7 +124,10 @@ export function CasePrintSheet({ lang, data, analysis, previewUrls }: Props) {
         previewUrls={previewUrls}
       />
 
-      <footer className="print-footer">{bi(lang, 'case.print.disclaimer')}</footer>
+      <footer className="print-footer">
+        <div className="print-footer-brand">solicarta.org · CONFIDENCIAL</div>
+        <div>{bi(lang, 'case.print.disclaimer')}</div>
+      </footer>
     </article>
   );
-}
+});

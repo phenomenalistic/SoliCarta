@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { trackEvent, type TelemetryStepId } from '../../telemetry/beacon';
@@ -18,18 +18,27 @@ import { VaultLockView } from './VaultLockView';
 
 interface Props {
   lang: Lang;
+  onSelectLang: (next: Lang) => void;
   onQuickHide: () => void;
   onUnlockedChange?: (unlocked: boolean) => void;
 }
 
-export function CaseBuilder({ lang, onQuickHide, onUnlockedChange }: Props) {
+export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange }: Props) {
   const [step, setStep] = useState<WizardStep>(1);
+  const [printReady, setPrintReady] = useState(false);
   const viewedStepsRef = useRef(new Set<WizardStep>());
   const vault = useVaultController(onQuickHide, lang);
-  const analysis = useMemo(() => analyzeCaseGaps(vault.caseData ?? createEmptyCase()), [vault.caseData]);
+  const deferredData = useDeferredValue(vault.caseData);
+  const analysis = useMemo(() => analyzeCaseGaps(deferredData ?? createEmptyCase()), [deferredData]);
   const isUnlocked = vault.vaultState === 'unlocked' && Boolean(vault.caseData);
 
   useEffect(() => { onUnlockedChange?.(isUnlocked); }, [isUnlocked, onUnlockedChange]);
+
+  useEffect(() => {
+    const onBeforePrint = () => setPrintReady(true);
+    window.addEventListener('beforeprint', onBeforePrint);
+    return () => window.removeEventListener('beforeprint', onBeforePrint);
+  }, []);
 
   useEffect(() => {
     if (!isUnlocked || viewedStepsRef.current.has(step)) return;
@@ -38,13 +47,20 @@ export function CaseBuilder({ lang, onQuickHide, onUnlockedChange }: Props) {
   }, [isUnlocked, step, lang]);
 
   const goStep = (next: WizardStep) => {
+    void vault.flushSave();
     setStep(next);
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handlePrintPdf = () => {
+    void vault.flushSave();
     trackEvent({ event: 'case_export', module: 'case', outcome: 'pdf', lang });
-    window.print();
+    if (step === 5 || printReady) {
+      window.print();
+      return;
+    }
+    setPrintReady(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
   };
 
   const handleDownloadHtml = async () => {
@@ -99,6 +115,7 @@ export function CaseBuilder({ lang, onQuickHide, onUnlockedChange }: Props) {
           lang={lang}
           step={step}
           saving={vault.saving}
+          onSelectLang={onSelectLang}
           onSelectStep={goStep}
           onQuickHide={() => { setStep(1); vault.quickHide(); }}
         />
@@ -171,7 +188,9 @@ export function CaseBuilder({ lang, onQuickHide, onUnlockedChange }: Props) {
         </div>
       </div>
 
-      <CasePrintSheet lang={lang} data={data} analysis={analysis} previewUrls={vault.previewUrls} />
+      {(step === 5 || printReady) && (
+        <CasePrintSheet lang={lang} data={deferredData ?? data} analysis={analysis} previewUrls={vault.previewUrls} />
+      )}
     </section>
   );
 }

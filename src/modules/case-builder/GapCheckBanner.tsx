@@ -4,12 +4,42 @@ import type { Lang } from '../../engine/schema';
 import { IconArrowRight, IconChevronDown, IconShieldCheck } from '../../ui/Icons';
 import type { GapAnalysis, WizardStep } from './gapChecker';
 
+type GapItem = GapAnalysis['gaps'][number];
+
 interface Props {
   lang: Lang;
   analysis: GapAnalysis;
   compact?: boolean;
   defaultOpen?: boolean;
   onJumpToStep: (step: WizardStep) => void;
+}
+
+function GapCardRow({
+  lang,
+  gap,
+  onFix
+}: {
+  lang: Lang;
+  gap: GapItem;
+  onFix: () => void;
+}) {
+  return (
+    <li className="gap-item">
+      <div className="gap-item-top">
+        <span className={`gap-badge badge-${gap.severity}`}>
+          {t(lang, gap.severity === 'critical' ? 'case.gap.criticalBadge' : 'case.gap.warningBadge')}
+        </span>
+        <button type="button" className="gap-fix-btn" onClick={onFix}>
+          <span>{t(lang, 'case.gap.fixAction')}</span>
+          <IconArrowRight size={14} />
+        </button>
+      </div>
+      <div className="gap-item-copy">
+        <strong>{t(lang, gap.titleKey)}</strong>
+        <p>{t(lang, gap.hintKey)}</p>
+      </div>
+    </li>
+  );
 }
 
 export function GapCheckBanner({
@@ -52,26 +82,15 @@ export function GapCheckBanner({
         {open && !isClean && (
           <ul className="gap-list">
             {gaps.map((gap) => (
-              <li key={gap.code} className="gap-item">
-                <div className="gap-item-copy">
-                  <span className={`gap-badge badge-${gap.severity}`}>
-                    {t(lang, gap.severity === 'critical' ? 'case.gap.criticalBadge' : 'case.gap.warningBadge')}
-                  </span>
-                  <strong>{t(lang, gap.titleKey)}</strong>
-                  <p>{t(lang, gap.hintKey)}</p>
-                </div>
-                <button
-                  type="button"
-                  className="gap-fix-btn"
-                  onClick={() => {
-                    setOpen(false);
-                    onJumpToStep(gap.step);
-                  }}
-                >
-                  <span>{t(lang, 'case.gap.fixAction')}</span>
-                  <IconArrowRight size={14} />
-                </button>
-              </li>
+              <GapCardRow
+                key={gap.code}
+                lang={lang}
+                gap={gap}
+                onFix={() => {
+                  setOpen(false);
+                  onJumpToStep(gap.step);
+                }}
+              />
             ))}
           </ul>
         )}
@@ -99,23 +118,12 @@ export function GapCheckBanner({
       {!isClean && (
         <ul className="gap-list gap-list-ochre">
           {gaps.map((gap) => (
-            <li key={gap.code} className="gap-item">
-              <div className="gap-item-copy">
-                <span className={`gap-badge badge-${gap.severity}`}>
-                  {t(lang, gap.severity === 'critical' ? 'case.gap.criticalBadge' : 'case.gap.warningBadge')}
-                </span>
-                <strong>{t(lang, gap.titleKey)}</strong>
-                <p>{t(lang, gap.hintKey)}</p>
-              </div>
-              <button
-                type="button"
-                className="gap-fix-btn"
-                onClick={() => onJumpToStep(gap.step)}
-              >
-                <span>{t(lang, 'case.gap.fixAction')}</span>
-                <IconArrowRight size={14} />
-              </button>
-            </li>
+            <GapCardRow
+              key={gap.code}
+              lang={lang}
+              gap={gap}
+              onFix={() => onJumpToStep(gap.step)}
+            />
           ))}
         </ul>
       )}

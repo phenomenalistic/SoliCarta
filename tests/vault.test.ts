@@ -460,3 +460,67 @@ describe('Encrypted Binary Attachments & Memory URL Pool', () => {
     expect(fitDimensions(800, 600, 1280)).toEqual({ width: 800, height: 600 });
   });
 });
+
+describe('Debounced Vault Autosave Queue (Zero Typing Lag)', () => {
+  it('coalesces a rapid burst of edits into a single persist and flushes immediately on demand', async () => {
+    const { DebouncedSaveQueue } = await import('../src/modules/case-builder/vaultSaveQueue');
+    const persisted: string[] = [];
+    const savingStates: boolean[] = [];
+
+    const queue = new DebouncedSaveQueue<string>(
+      async (val) => {
+        persisted.push(val);
+      },
+      60,
+      (s) => savingStates.push(s)
+    );
+
+    // 50 rapid keystrokes coalesce into 1 scheduled write
+    for (let i = 1; i <= 50; i += 1) {
+      queue.schedule(`draft-${i}`);
+    }
+    expect(persisted).toEqual([]);
+
+    // Explicit flush writes the latest snapshot immediately without waiting for timer
+    await queue.flush();
+    expect(persisted).toEqual(['draft-50']);
+    expect(savingStates[0]).toBe(true);
+    expect(savingStates[savingStates.length - 1]).toBe(false);
+
+    // Timer-driven coalescing also produces exactly 1 write
+    queue.schedule('timer-1');
+    queue.schedule('timer-2');
+    queue.schedule('timer-3');
+    await new Promise((r) => setTimeout(r, 95));
+    await queue.whenIdle();
+    expect(persisted).toEqual(['draft-50', 'timer-3']);
+  });
+
+  it('detaches pending snapshot with a cloned salt for safe background save on Quick Hide', async () => {
+    const { DebouncedSaveQueue, detachPendingForQuickHide } = await import(
+      '../src/modules/case-builder/vaultSaveQueue'
+    );
+    const created = await encryptCaseWithPin(createEmptyCase(), '4321', 10000);
+    const session = new VaultRamSession();
+    session.unlock({
+      key: created.key,
+      salt: created.salt,
+      iterations: created.iterations,
+      data: created.data
+    });
+
+    const queue = new DebouncedSaveQueue<OarCaseData>(async () => {}, 400);
+    const edited = { ...created.data, evidenceNotes: 'unsaved-final-char' };
+    queue.schedule(edited);
+
+    const detached = detachPendingForQuickHide(queue, session.get());
+    session.wipe();
+
+    expect(detached).not.toBeNull();
+    expect(detached?.data.evidenceNotes).toBe('unsaved-final-char');
+    // Session salt is wiped to zero, while detached salt copy retains original bytes until flushed
+    expect(created.salt.every((b) => b === 0)).toBe(true);
+    expect(detached?.saltCopy.some((b) => b !== 0)).toBe(true);
+    detached?.saltCopy.fill(0);
+  });
+});

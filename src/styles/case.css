@@ -230,8 +230,8 @@
   inline-size: 100%;
   background: var(--status-sage-bg);
   color: var(--status-sage);
-  border-block: 1px solid var(--hairline);
-  border-inline-start: 3px solid var(--status-sage);
+  border: 1px solid var(--status-sage);
+  border-radius: var(--radius-sharp);
   padding-block: 10px;
   padding-inline: 12px;
   font-size: 0.875rem;
@@ -242,8 +242,7 @@
   inline-size: 100%;
   color: var(--danger-ink);
   background: var(--danger-bg);
-  border: 1px solid var(--danger-border);
-  border-inline-start: 3px solid var(--danger-terracotta);
+  border: 1px solid var(--danger-terracotta);
   border-radius: var(--radius-sharp);
   padding-block: 10px;
   padding-inline: 12px;
@@ -255,8 +254,7 @@
 .vault-success {
   color: var(--status-sage);
   background: var(--status-sage-bg);
-  border: 1px solid var(--hairline);
-  border-inline-start: 3px solid var(--status-sage);
+  border: 1px solid var(--status-sage);
   border-radius: var(--radius-sharp);
   padding-block: 10px;
   padding-inline: 12px;
@@ -313,9 +311,10 @@
 
 .danger-details-body {
   background: var(--danger-bg);
-  border-inline-start: 4px solid var(--danger-terracotta);
-  border-block-start: 1px solid var(--danger-border);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sharp);
   padding: var(--space-4);
+  margin-block-end: var(--space-2);
 }
 
 .wipe-confirm-box {
@@ -344,7 +343,7 @@
 .wizard-sticky-inner {
   max-inline-size: var(--content-max);
   margin-inline: auto;
-  padding-block: var(--space-2);
+  padding-block: calc(var(--space-2) + env(safe-area-inset-top, 0px)) var(--space-1);
   padding-inline: var(--gutter-mobile);
 }
 
@@ -352,17 +351,20 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .wizard-save-status {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.75rem;
+  gap: 7px;
+  font-size: 0.78rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .wizard-save-dot {
@@ -373,24 +375,41 @@
   flex-shrink: 0;
 }
 
+.wizard-save-dot.is-saving {
+  background: var(--gap-ochre-accent);
+}
+
+.wizard-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.wizard-top-actions .lang-menu-trigger {
+  block-size: 38px;
+  min-inline-size: 56px;
+  padding-inline: 10px;
+}
+
 .btn-hide {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  block-size: 40px;
-  padding-inline: 12px;
+  gap: 6px;
+  block-size: 38px;
+  padding-inline: 11px;
   border-radius: var(--radius-sharp);
   background: var(--surface-sheet);
   border: 1px solid var(--border-control);
   color: var(--ink-primary);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .wizard-mobile-stepper {
-  margin-block-start: var(--space-1);
+  margin-block-start: 2px;
 }
 
 .stepper-bars {
@@ -402,7 +421,7 @@
 .stepper-bar-btn {
   display: flex;
   align-items: center;
-  block-size: 32px;
+  block-size: 22px;
   padding: 0;
   background: transparent;
   border: none;
@@ -583,19 +602,17 @@
 /* ===== GapCheckBanner (Warm Ochre — never red) ===== */
 .gap-compact {
   margin-block-end: var(--space-5);
-  border-radius: var(--radius-none);
+  border-radius: var(--radius-sharp);
 }
 
 .gap-compact.is-ochre {
   background: var(--gap-ochre-bg);
-  border-block: 1px solid var(--gap-ochre-border);
-  border-inline-start: 3px solid var(--gap-ochre-accent);
+  border: 1px solid var(--gap-ochre-frame);
 }
 
 .gap-compact.is-clean {
   background: var(--status-sage-bg);
-  border-block: 1px solid var(--hairline);
-  border-inline-start: 3px solid var(--status-sage);
+  border: 1px solid var(--status-sage);
 }
 
 .gap-compact-head {
@@ -690,15 +707,14 @@
 
 .gap-list-ochre {
   background: var(--gap-ochre-bg);
-  border-block: 1px solid var(--gap-ochre-border);
-  border-inline-start: 3px solid var(--gap-ochre-accent);
+  border: 1px solid var(--gap-ochre-frame);
+  border-radius: var(--radius-sharp);
 }
 
 .gap-item {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-2);
   padding-block: 12px;
   padding-inline: 14px;
   border-block-end: 1px solid var(--gap-ochre-border);
@@ -708,16 +724,22 @@
   border-block-end: none;
 }
 
+.gap-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
 .gap-item-copy {
-  flex: 1;
+  inline-size: 100%;
   min-inline-size: 0;
 }
 
 .gap-item-copy strong {
   display: block;
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   color: var(--ink-primary);
-  margin-block-start: 4px;
 }
 
 .gap-item-copy p {
@@ -921,8 +943,8 @@
 /* Collapsible Rights Tip & SOGIESC Tonal Bands */
 .case-rights-tip {
   background: var(--surface-limestone);
-  border-block: 1px solid var(--hairline);
-  border-inline-start: 2px solid var(--ink-secondary);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sharp);
   padding-block: 10px;
   padding-inline: 14px;
   margin-block-end: var(--space-5);
@@ -966,8 +988,8 @@
 
 .sogiesc-section {
   background: var(--surface-limestone);
-  border-block: 1px solid var(--hairline);
-  border-inline-start: 3px solid var(--ink-primary);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sharp);
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
@@ -994,7 +1016,8 @@
   align-items: flex-start;
   gap: 8px;
   background: var(--surface-limestone);
-  border-inline-start: 2px solid var(--ink-secondary);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sharp);
   padding-block: 10px;
   padding-inline: 12px;
   font-size: 0.84rem;
@@ -1185,30 +1208,30 @@
   color: var(--ink-secondary);
 }
 
-/* Step 4 Stop Warning — Calm Terracotta Band (never bright red fill) */
+/* Step 4 Stop Warning — Solid Terracotta Block per Folio UI-Kit */
 .attachment-stop-warning {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  background: var(--danger-bg);
-  border-block: 1px solid var(--danger-border);
-  border-inline-start: 4px solid var(--danger-terracotta);
-  border-radius: var(--radius-none);
-  padding-block: 12px;
-  padding-inline: 14px;
+  background: var(--danger-terracotta);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-sharp);
+  padding-block: 14px;
+  padding-inline: 16px;
   margin-block-end: var(--space-4);
 }
 
 .stop-warning-icon {
-  color: var(--danger-terracotta);
+  color: #FFFFFF;
   margin-block-start: 2px;
 }
 
 .attachment-stop-warning strong {
   display: block;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  color: var(--danger-ink);
+  color: #FFFFFF;
   margin-block-end: 4px;
 }
 
@@ -1216,7 +1239,7 @@
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.48;
-  color: var(--ink-primary);
+  color: #FFFFFF;
 }
 
 .attachment-add-btn {
@@ -1486,20 +1509,23 @@
   padding-inline: var(--space-6);
 }
 
-/* ===== Bilingual OAR Print / PDF Sheet (preserved until Sprint 11B) ===== */
+/* ===== Bilingual OAR Print / PDF Sheet — Folio System v3.0 ===== */
 .case-print-sheet {
   display: none;
 }
 
 @media print {
   @page {
-    margin: 14mm;
+    size: A4 portrait;
+    margin: 15mm;
   }
 
   .app-shell {
     max-inline-size: none;
     padding: 0;
-    background: #ffffff;
+    background: #FFFFFF;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .app-main {
@@ -1509,9 +1535,11 @@
 
   .case-print-sheet {
     display: block;
-    color: #000000;
+    color: #171614;
     font-size: 10.5pt;
-    line-height: 1.4;
+    line-height: 1.42;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .print-doc-header {
@@ -1519,34 +1547,38 @@
     justify-content: space-between;
     align-items: flex-start;
     gap: 12px;
-    border-block-end: 2px solid #0b2545;
-    padding-block-end: 8px;
+    background: #F5F3EE;
+    padding-block: 10px;
+    padding-inline: 12px;
+    border-block-end: 2px solid #171614;
     margin-block-end: 14px;
   }
 
   .print-brand {
-    font-size: 9pt;
+    font-size: 8.5pt;
     font-weight: 700;
-    color: #0b2545;
-    letter-spacing: 0.03em;
+    color: #171614;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   .print-doc-title {
     margin-block: 3px 2px;
     font-size: 14pt;
-    color: #000000;
+    color: #171614;
   }
 
   .print-doc-sub {
     margin: 0;
     font-size: 10pt;
-    color: #334155;
+    color: #5C5851;
   }
 
   .print-doc-meta {
     text-align: end;
     font-size: 8.5pt;
-    color: #475569;
+    color: #5C5851;
+    white-space: nowrap;
   }
 
   .print-section {
@@ -1556,10 +1588,10 @@
 
   .print-section h2 {
     font-size: 11.5pt;
-    margin-block: 0 6px;
-    padding-block-end: 3px;
-    border-block-end: 1px solid #cbd5e1;
-    color: #0b2545;
+    margin-block: 0 7px;
+    padding-block-end: 4px;
+    border-block-end: 1px solid #D6D2C8;
+    color: #171614;
   }
 
   .print-grid {
@@ -1570,7 +1602,7 @@
   }
 
   .print-grid span {
-    color: #334155;
+    color: #5C5851;
     font-size: 9.5pt;
   }
 
@@ -1589,7 +1621,7 @@
   }
 
   .print-incident {
-    border: 1px solid #cbd5e1;
+    border: 1px solid #D6D2C8;
     border-radius: 2px;
     padding: 8px 10px;
     margin-block-end: 8px;
@@ -1601,7 +1633,7 @@
     justify-content: space-between;
     gap: 8px;
     margin-block-end: 4px;
-    border-block-end: 1px solid #e2e8f0;
+    border-block-end: 1px solid #D6D2C8;
     padding-block-end: 3px;
   }
 
@@ -1617,15 +1649,16 @@
   }
 
   .print-table td {
-    border: 1px solid #cbd5e1;
+    border: 1px solid #D6D2C8;
     padding-block: 4px;
     padding-inline: 7px;
     font-size: 9.5pt;
   }
 
   .print-table th {
-    border: 1px solid #cbd5e1;
-    background: #f1f5f9;
+    border: 1px solid #D6D2C8;
+    background: #F5F3EE;
+    color: #171614;
     padding-block: 4px;
     padding-inline: 7px;
     font-size: 9pt;
@@ -1640,9 +1673,16 @@
   .print-footer {
     margin-block-start: 14px;
     padding-block-start: 6px;
-    border-block-start: 1px solid #cbd5e1;
+    border-block-start: 1px solid #D6D2C8;
     font-size: 8.5pt;
-    color: #475569;
+    color: #5C5851;
+  }
+
+  .print-footer-brand {
+    font-weight: 700;
+    color: #171614;
+    letter-spacing: 0.04em;
+    margin-block-end: 2px;
   }
 
   .print-annex-section {
@@ -1651,7 +1691,7 @@
 
   .print-subhead {
     font-size: 10.5pt;
-    color: #0b2545;
+    color: #171614;
     margin-block: 8px 6px;
   }
 
@@ -1663,7 +1703,7 @@
 
   .print-photo-card {
     margin: 0;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #D6D2C8;
     border-radius: 2px;
     padding: 8px;
     break-inside: avoid;
@@ -1680,29 +1720,28 @@
 
   .print-photo-caption {
     font-size: 9.5pt;
-    color: #0b1320;
+    color: #171614;
   }
 
   .print-photo-meta {
     font-size: 8.5pt;
-    color: #475569;
+    color: #5C5851;
     margin-block-start: 2px;
   }
 
   .print-safeguards {
-    border: 1.5px solid #0b2545;
-    border-inline-start: 4px solid #0b2545;
-    background: #f8fafc;
+    border: 1px solid #171614;
+    background: #EFECE6;
     border-radius: 2px;
-    padding-block: 7px;
-    padding-inline: 10px;
+    padding-block: 8px;
+    padding-inline: 11px;
     margin-block-end: 10px;
     break-inside: avoid;
   }
 
   .print-safeguards-title {
     font-weight: 700;
-    color: #0b2545;
+    color: #171614;
     margin-block-end: 3px;
   }
 
@@ -1714,6 +1753,6 @@
 
   .print-source-line {
     font-size: 9pt;
-    color: #334155;
+    color: #5C5851;
   }
 }

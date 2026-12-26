@@ -87,22 +87,24 @@ export function App({ initialLang }: { initialLang?: Lang }) {
 
   return (
     <div className={isWide ? 'app-shell is-wide' : 'app-shell'}>
-      <header className={isWide ? 'app-header is-compact no-print' : 'app-header no-print'}>
-        <div className="brand-bar">
-          {route === 'stats' ? (
-            <button type="button" className="brand-wordmark brand-mark-btn" onClick={() => navigate('app')}>
-              <span>{t(lang, 'brand.name')}</span>
-              <span className="brand-rule" aria-hidden="true" />
-            </button>
-          ) : (
-            <span className="brand-wordmark">
-              <span>{t(lang, 'brand.name')}</span>
-              <span className="brand-rule" aria-hidden="true" />
-            </span>
-          )}
-          <LangMenu lang={lang} onSelect={handleSelectLang} />
-        </div>
-      </header>
+      {!isWide && (
+        <header className="app-header no-print">
+          <div className="brand-bar">
+            {route === 'stats' ? (
+              <button type="button" className="brand-wordmark brand-mark-btn" onClick={() => navigate('app')}>
+                <span>{t(lang, 'brand.name')}</span>
+                <span className="brand-rule" aria-hidden="true" />
+              </button>
+            ) : (
+              <span className="brand-wordmark">
+                <span>{t(lang, 'brand.name')}</span>
+                <span className="brand-rule" aria-hidden="true" />
+              </span>
+            )}
+            <LangMenu lang={lang} onSelect={handleSelectLang} />
+          </div>
+        </header>
+      )}
 
       {route === 'app' && (
         <div className="banners-stack no-print">
@@ -119,6 +121,7 @@ export function App({ initialLang }: { initialLang?: Lang }) {
         ) : (
           <CaseBuilder
             lang={lang}
+            onSelectLang={handleSelectLang}
             onQuickHide={handleQuickHide}
             onUnlockedChange={setVaultUnlocked}
           />
@@ -129,11 +132,9 @@ export function App({ initialLang }: { initialLang?: Lang }) {
         <footer className="app-footer no-print">
           <div className="app-footer-inner">
             <OfflineBadge lang={lang} state={offlineState} />
-            <span className="footer-sep" aria-hidden="true">·</span>
             <button type="button" className="app-footer-link" onClick={() => setAboutOpen(true)}>
               {t(lang, 'nav.about')}
             </button>
-            <span className="footer-sep" aria-hidden="true">·</span>
             <button type="button" className="app-footer-link" onClick={() => navigate('stats')}>
               {t(lang, 'nav.openStats')}
             </button>

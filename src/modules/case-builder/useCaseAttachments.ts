@@ -19,7 +19,7 @@ interface Deps {
   sessionRef: MutableRefObject<VaultRamSession>;
   poolRef: MutableRefObject<PreviewUrlPool>;
   epochRef: MutableRefObject<number>;
-  saveChainRef: MutableRefObject<Promise<void>>;
+  flushSave: () => Promise<void>;
   updateData: (next: OarCaseData) => void;
   setPreviewUrls: (urls: Record<string, string>) => void;
 }
@@ -28,11 +28,12 @@ export function createCaseAttachmentActions({
   sessionRef,
   poolRef,
   epochRef,
-  saveChainRef,
+  flushSave,
   updateData,
   setPreviewUrls
 }: Deps) {
   const addAttachments = async (files: File[]): Promise<AttachmentErrorCode | null> => {
+    await flushSave();
     const active = sessionRef.current.get();
     if (!active || files.length === 0) return null;
     const epoch = epochRef.current;
@@ -66,6 +67,7 @@ export function createCaseAttachmentActions({
         firstErr ??= err instanceof AttachmentProcessError ? err.code : 'decode_failed';
       }
     }
+    await flushSave();
     return firstErr;
   };
 
@@ -79,6 +81,7 @@ export function createCaseAttachmentActions({
   };
 
   const removeAttachment = async (id: string) => {
+    await flushSave();
     const active = sessionRef.current.get();
     if (!active) return;
     poolRef.current.revoke(id);
@@ -87,6 +90,7 @@ export function createCaseAttachmentActions({
     const latest = sessionRef.current.get();
     if (!latest) return;
     updateData({ ...latest.data, attachments: latest.data.attachments.filter((a) => a.id !== id) });
+    await flushSave();
   };
 
   const openPdfAttachment = async (id: string) => {
@@ -97,7 +101,7 @@ export function createCaseAttachmentActions({
   };
 
   const downloadBackup = async () => {
-    await saveChainRef.current;
+    await flushSave();
     const active = sessionRef.current.get();
     if (!active) return;
     const rawMap = await decryptAllAttachments(active.data.attachments, active.key);
@@ -112,7 +116,7 @@ export function createCaseAttachmentActions({
   };
 
   const downloadHtmlDossier = async (lang: Lang, analysis: GapAnalysis) => {
-    await saveChainRef.current;
+    await flushSave();
     const active = sessionRef.current.get();
     if (!active) return;
     const rawMap = await decryptAllAttachments(active.data.attachments, active.key);

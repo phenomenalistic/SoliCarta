@@ -22,11 +22,6 @@
   padding-inline: var(--gutter-mobile);
 }
 
-.app-header.is-compact .brand-bar {
-  padding-block-start: calc(var(--space-2) + env(safe-area-inset-top, 0px));
-  padding-block-end: var(--space-2);
-}
-
 @media (min-width: 1024px) {
   .app-shell.is-wide .brand-bar,
   .app-shell.is-wide .app-footer-inner {
@@ -149,7 +144,7 @@
   color: var(--ink-primary);
 }
 
-/* System Banners — full-width flat bands */
+/* System Banners — flat blocks with uniform 1px borders */
 .banners-stack {
   display: flex;
   flex-direction: column;
@@ -173,8 +168,7 @@
 
 .banner-webview {
   background: var(--gap-ochre-bg);
-  border-block-end-color: var(--gap-ochre-border);
-  border-inline-start: 4px solid var(--gap-ochre-accent);
+  border: 1px solid var(--gap-ochre-frame);
 }
 
 .banner-head {
@@ -205,6 +199,9 @@
 }
 
 .icon-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: 1px solid transparent;
   padding: 6px;
@@ -281,7 +278,7 @@
   padding: 0;
 }
 
-/* Compact Swiss Footer */
+/* Compact Swiss Footer (no dot separators) */
 .app-footer {
   background: var(--surface-limestone);
   border-block-start: 1px solid var(--hairline);
@@ -297,11 +294,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
-}
-
-.footer-sep {
-  color: var(--border-control);
+  gap: 8px 18px;
 }
 
 .app-footer-link {
@@ -464,7 +457,7 @@
   font-size: 0.92rem;
 }
 
-/* Multi-select Chips (Steps 1 & 2) */
+/* Multi-select Legal Chips (Soft Sage active state per Folio UI-Kit) */
 .chips-grid {
   display: flex;
   flex-direction: column;
@@ -483,16 +476,16 @@
   border-radius: var(--radius-sharp);
   padding-block: 10px;
   padding-inline: 14px;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 500;
   color: var(--ink-primary);
   cursor: pointer;
 }
 
 .chip-btn.is-selected {
-  background: var(--surface-obsidian);
-  border-color: var(--surface-obsidian);
-  color: #FFFFFF;
+  background: var(--status-sage-bg);
+  border-color: var(--status-sage);
+  color: var(--ink-primary);
   font-weight: 600;
 }
 
@@ -509,9 +502,9 @@
 }
 
 .chip-btn.is-selected .chip-check {
-  background: var(--surface-obsidian);
-  border-color: #FFFFFF;
-  color: #FFFFFF;
+  background: var(--status-sage-bg);
+  border-color: var(--status-sage);
+  color: var(--status-sage);
 }
 
 .chip-label {
@@ -530,6 +523,6 @@
     display: none !important;
   }
   body {
-    background: #ffffff;
+    background: #FFFFFF;
   }
 }

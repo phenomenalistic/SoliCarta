@@ -25,6 +25,7 @@
   --gap-ochre-ink: #6B3E0A;
   --gap-ochre-bg: #FBF3E2;
   --gap-ochre-border: #DECBA4;
+  --gap-ochre-frame: #C9A46A;
 
   --danger-terracotta: #9B2C1D;
   --danger-ink: #7F2114;
@@ -52,34 +53,6 @@
   --touch-min: 48px;
 
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-
-  /* Temporary backward-compat aliases for about.css & stats.css (until Sprint 11B) */
-  --sc-bg: var(--surface-paper);
-  --sc-surface: var(--surface-sheet);
-  --sc-surface-subtle: var(--surface-limestone);
-  --sc-navy: var(--surface-obsidian);
-  --sc-navy-tint: var(--surface-limestone);
-  --sc-ink: var(--ink-primary);
-  --sc-muted: var(--ink-secondary);
-  --sc-border: var(--hairline);
-  --sc-border-subtle: var(--hairline);
-  --sc-focus: var(--focus-ring);
-  --sc-green: var(--status-sage);
-  --sc-teal: var(--status-sage);
-  --sc-teal-tint: var(--status-sage-bg);
-  --sc-amber: var(--gap-ochre-ink);
-  --sc-amber-tint: var(--gap-ochre-bg);
-  --sc-amber-border: var(--gap-ochre-border);
-  --sc-red-strong: var(--danger-ink);
-  --sc-red-tint: var(--danger-bg);
-  --sc-red-border: var(--danger-border);
-  --sc-radius-sm: var(--radius-sharp);
-  --sc-radius-md: var(--radius-sharp);
-  --sc-radius-lg: var(--radius-sharp);
-  --sc-radius-pill: var(--radius-sharp);
-  --sc-shadow-sm: var(--shadow-none);
-  --sc-shadow-md: var(--shadow-none);
-  --sc-font: var(--font-sans);
 }
 
 *,

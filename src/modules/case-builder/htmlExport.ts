@@ -37,6 +37,7 @@ export function buildLawyerHtmlDossier({
   const sorted = sortIncidentsChronologically(data.incidents);
   const emptyHtml = biHtml(lang, 'case.print.emptyVal');
   const today = escapeHtml(generatedDate ?? new Date().toISOString().slice(0, 10));
+  const langPair = escapeHtml(lang === 'es' ? 'ES' : `ES · ${lang.toUpperCase()}`);
   const titleText = escapeHtml(`${tEs('brand.name')} — ${tEs('case.print.docTitle')}`);
   const subTitle =
     lang !== 'es' ? `<p class="doc-sub">${escapeHtml(t(lang, 'case.print.docTitle'))}</p>` : '';
@@ -56,11 +57,11 @@ export function buildLawyerHtmlDossier({
     `<div class="toolbar no-print"><span class="toolbar-note">${biHtml(lang, 'case.print.htmlToolbarNote')}</span>` +
     `<button type="button" class="print-btn" id="sc-print-btn">${printBtnLabel}</button></div>` +
     `<article class="sheet"><header class="doc-head"><div>` +
-    `<div class="brand">${escapeHtml(tEs('brand.name'))} · solicarta.org</div>` +
+    `<div class="brand">${escapeHtml(tEs('brand.name').toUpperCase())} · DOSSIER PREPARATORIO</div>` +
     `<h1>${escapeHtml(tEs('case.print.docTitle'))}</h1>${subTitle}</div>` +
-    `<div class="doc-meta"><div>${today}</div><div>${escapeHtml(tEs('case.print.generated'))}</div></div></header>` +
+    `<div class="doc-meta"><div>${today} · ${langPair}</div><div>${escapeHtml(tEs('case.print.generated'))}</div></div></header>` +
     sec1 + sec2 + sec3 + sec4 + sec5 + sec6 +
-    `<footer>${biHtml(lang, 'case.print.disclaimer')}</footer></article>` +
+    `<footer><div class="foot-brand">solicarta.org · CONFIDENCIAL</div><div>${biHtml(lang, 'case.print.disclaimer')}</div></footer></article>` +
     `<script>document.getElementById('sc-print-btn').addEventListener('click',function(){window.print();});</script>` +
     `</body></html>`
   );

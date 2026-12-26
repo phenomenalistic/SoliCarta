@@ -1,6 +1,7 @@
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { IconCheck, IconEyeOff } from '../../ui/Icons';
+import { LangMenu } from '../../ui/LangMenu';
 import type { GapAnalysis, WizardStep } from './gapChecker';
 import type { OarCaseData } from './schema';
 
@@ -34,11 +35,19 @@ interface HeaderProps {
   lang: Lang;
   step: WizardStep;
   saving: boolean;
+  onSelectLang: (next: Lang) => void;
   onSelectStep: (step: WizardStep) => void;
   onQuickHide: () => void;
 }
 
-export function CaseWizardHeader({ lang, step, saving, onSelectStep, onQuickHide }: HeaderProps) {
+export function CaseWizardHeader({
+  lang,
+  step,
+  saving,
+  onSelectLang,
+  onSelectStep,
+  onQuickHide
+}: HeaderProps) {
   const stepTitle = stripStepNumber(t(lang, `case.steps.${step}`));
 
   return (
@@ -46,13 +55,16 @@ export function CaseWizardHeader({ lang, step, saving, onSelectStep, onQuickHide
       <div className="wizard-sticky-inner">
         <div className="wizard-top-row">
           <span className="wizard-save-status" role="status" aria-live="polite">
-            <span className="wizard-save-dot" aria-hidden="true" />
-            <span>{saving ? t(lang, 'case.saving') : t(lang, 'case.privacyBadge')}</span>
+            <span className={`wizard-save-dot ${saving ? 'is-saving' : ''}`.trim()} aria-hidden="true" />
+            <span>{saving ? t(lang, 'case.saving') : t(lang, 'case.savedShort')}</span>
           </span>
-          <button type="button" className="btn-hide" onClick={onQuickHide}>
-            <IconEyeOff size={15} />
-            <span>{t(lang, 'case.quickHide')}</span>
-          </button>
+          <div className="wizard-top-actions">
+            <LangMenu lang={lang} onSelect={onSelectLang} />
+            <button type="button" className="btn-hide" onClick={onQuickHide}>
+              <IconEyeOff size={15} />
+              <span>{t(lang, 'case.quickHide')}</span>
+            </button>
+          </div>
         </div>
 
         <nav className="wizard-mobile-stepper" aria-label={t(lang, 'case.title')}>

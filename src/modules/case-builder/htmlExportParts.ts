@@ -44,42 +44,43 @@ export function buildEpisodeIndex(
 
 export const HTML_DOSSIER_CSS = `
 *{box-sizing:border-box}
-body{margin:0;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0b1320;background:#f4f6f9;line-height:1.45;font-size:15px}
-.toolbar{max-inline-size:860px;margin:0 auto 16px;padding:12px 16px;background:#0b2545;color:#fff;border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.toolbar-note{font-size:13px;opacity:.92}
-.print-btn{background:#fff;color:#0b2545;border:none;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer}
-.sheet{max-inline-size:860px;margin:0 auto;background:#fff;padding:24px;border-radius:14px;border:1px solid #dce3ec}
-.doc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-block-end:2px solid #0b2545;padding-block-end:10px;margin-block-end:16px}
-.brand{font-size:12px;font-weight:700;color:#0b2545;letter-spacing:.03em}
-h1{margin:4px 0 2px;font-size:20px}
-.doc-sub{margin:0;font-size:14px;color:#334155}
-.doc-meta{text-align:end;font-size:12px;color:#475569}
+body{margin:0;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#171614;background:#F5F3EE;line-height:1.48;font-size:15px}
+.toolbar{max-inline-size:860px;margin:0 auto 16px;padding:12px 16px;background:#171614;color:#F5F3EE;border-radius:2px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.toolbar-note{font-size:13px;color:#F5F3EE}
+.print-btn{background:#FFFFFF;color:#171614;border:1px solid #FFFFFF;border-radius:2px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.sheet{max-inline-size:860px;margin:0 auto;background:#FFFFFF;padding:24px;border-radius:2px;border:1px solid #D6D2C8}
+.doc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#F5F3EE;padding:14px 16px;border-block-end:2px solid #171614;margin-block-end:18px}
+.brand{font-size:11px;font-weight:700;color:#171614;letter-spacing:.08em;text-transform:uppercase}
+h1{margin:4px 0 2px;font-size:20px;color:#171614}
+.doc-sub{margin:0;font-size:14px;color:#5C5851}
+.doc-meta{text-align:end;font-size:12px;color:#5C5851;font-variant-numeric:tabular-nums;white-space:nowrap}
 section{margin-block-end:18px}
-h2{font-size:16px;color:#0b2545;margin:0 0 8px;padding-block-end:4px;border-block-end:1px solid #cbd5e1}
-h3{font-size:14px;color:#0b2545;margin:12px 0 8px}
-.safeguards-box{border:1.5px solid #0b2545;border-inline-start:4px solid #0b2545;background:#f8fafc;border-radius:8px;padding:10px 12px;margin-block-end:12px}
-.safeguards-title{font-weight:700;color:#0b2545;margin-block-end:4px}
+h2{font-size:15.5px;color:#171614;margin:0 0 8px;padding-block-end:5px;border-block-end:1px solid #D6D2C8}
+h3{font-size:13.5px;color:#171614;margin:12px 0 8px}
+.safeguards-box{border:1px solid #171614;background:#EFECE6;border-radius:2px;padding:12px 14px;margin-block-end:14px;break-inside:avoid}
+.safeguards-title{font-weight:700;color:#171614;margin-block-end:4px}
 .safeguards-box p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 16px;margin-block-end:8px}
-.grid span{color:#475569;font-size:13px}
+.grid span{color:#5C5851;font-size:13px}
 .blk{margin-block:8px}
 .blk p,.inc p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.src-line{font-size:13px;color:#334155}
+.src-line{font-size:13px;color:#5C5851}
 ul{margin:4px 0;padding-inline-start:20px}
-.inc{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-block-end:10px;break-inside:avoid}
-.inc-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-block-end:1px solid #e2e8f0;padding-block-end:4px;margin-block-end:6px}
+.inc{border:1px solid #D6D2C8;border-radius:2px;padding:10px 12px;margin-block-end:10px;break-inside:avoid}
+.inc-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-block-end:1px solid #D6D2C8;padding-block-end:4px;margin-block-end:6px}
 table{inline-size:100%;border-collapse:collapse;margin-block:6px}
-th,td{border:1px solid #cbd5e1;padding:6px 8px;font-size:13.5px;text-align:start;vertical-align:top}
-th{background:#f1f5f9;color:#0b2545}
+th,td{border:1px solid #D6D2C8;padding:6px 8px;font-size:13.5px;text-align:start;vertical-align:top}
+th{background:#F5F3EE;color:#171614;font-weight:700}
 .ev-st{font-weight:700;white-space:nowrap}
 .photo-grid{display:flex;flex-direction:column;gap:14px}
-.photo-card{margin:0;border:1px solid #cbd5e1;border-radius:8px;padding:10px;break-inside:avoid}
-.photo-card img{display:block;max-inline-size:100%;max-block-size:520px;object-fit:contain;margin:0 auto 8px;border-radius:4px;background:#f8fafc}
-.photo-card figcaption{font-size:13px;color:#1e293b}
-.photo-meta{color:#475569;font-size:12px;margin-block-start:3px}
-.pdf-btn{display:inline-block;background:#0b2545;color:#fff;text-decoration:none;padding:5px 10px;border-radius:6px;font-size:12.5px;font-weight:700;white-space:nowrap}
-footer{margin-block-start:18px;padding-block-start:8px;border-block-start:1px solid #cbd5e1;font-size:12px;color:#475569}
-@media print{@page{margin:14mm}body{background:#fff;padding:0}.no-print{display:none!important}.sheet{max-inline-size:none;border:none;padding:0;border-radius:0}.photo-card img{max-block-size:115mm}.pdf-btn{background:none;color:#0b2545;padding:0;text-decoration:underline}}
+.photo-card{margin:0;border:1px solid #D6D2C8;border-radius:2px;padding:10px;break-inside:avoid}
+.photo-card img{display:block;max-inline-size:100%;max-block-size:520px;object-fit:contain;margin:0 auto 8px;background:#F5F3EE}
+.photo-card figcaption{font-size:13px;color:#171614}
+.photo-meta{color:#5C5851;font-size:12px;margin-block-start:3px;font-variant-numeric:tabular-nums}
+.pdf-btn{display:inline-block;background:#171614;color:#FFFFFF;text-decoration:none;padding:6px 12px;border-radius:2px;font-size:12.5px;font-weight:700;white-space:nowrap}
+footer{margin-block-start:18px;padding-block-start:8px;border-block-start:1px solid #D6D2C8;font-size:12px;color:#5C5851}
+.foot-brand{font-weight:700;color:#171614;margin-block-end:3px;letter-spacing:.04em}
+@media print{@page{size:A4 portrait;margin:15mm}body{background:#FFFFFF;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.no-print{display:none!important}.sheet{max-inline-size:none;border:none;padding:0;border-radius:0}.photo-card img{max-block-size:110mm;object-fit:contain}.pdf-btn{background:none;color:#171614;padding:0;text-decoration:underline}}
 `.trim();
 
 function formatEpisodeTag(
