@@ -1,28 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Lang } from '../../engine/schema';
+import { trackEvent } from '../../telemetry/beacon';
 import { clearAllEncryptedAttachments } from './attachmentStorage';
 import {
-  CorruptedVaultError,
-  WrongPinError,
-  decryptEnvelopeWithPin,
-  encryptCaseWithKey,
-  encryptCaseWithPin,
-  isWebCryptoAvailable,
-  type UnlockedVaultResult
+  CorruptedVaultError, WrongPinError, decryptEnvelopeWithPin, encryptCaseWithKey,
+  encryptCaseWithPin, isWebCryptoAvailable, type UnlockedVaultResult
 } from './crypto';
 import {
-  clearLegacyEpisodes,
-  createEmptyCase,
-  readLegacyEpisodes,
-  type EncryptedEnvelope,
-  type OarCaseData
+  clearLegacyEpisodes, createEmptyCase, readLegacyEpisodes,
+  type EncryptedEnvelope, type OarCaseData
 } from './schema';
 import { PreviewUrlPool, VaultRamSession } from './session';
 import {
-  deleteVaultEnvelope,
-  loadVaultEnvelope,
-  requestPersistentStorage,
-  saveVaultEnvelope,
-  type PersistStatus
+  deleteVaultEnvelope, loadVaultEnvelope, requestPersistentStorage,
+  saveVaultEnvelope, type PersistStatus
 } from './storage';
 import { createCaseAttachmentActions } from './useCaseAttachments';
 import { hydrateImagePreviews, persistRestoredAttachments } from './vaultActions';
@@ -30,7 +21,7 @@ import { hydrateImagePreviews, persistRestoredAttachments } from './vaultActions
 export type VaultLifecycle = 'loading' | 'setup' | 'locked' | 'unlocked';
 export type RestoreResult = 'ok' | 'wrong_pin' | 'corrupted';
 
-export function useVaultController(onQuickHide: () => void) {
+export function useVaultController(onQuickHide: () => void, lang: Lang) {
   const sessionRef = useRef(new VaultRamSession());
   const poolRef = useRef(new PreviewUrlPool());
   const epochRef = useRef(0);
@@ -108,6 +99,7 @@ export function useVaultController(onQuickHide: () => void) {
       setPersistStatus(await requestPersistentStorage());
       if (epochRef.current !== epoch) { created.salt.fill(0); return; }
       activateSession(created, created.envelope);
+      trackEvent({ event: 'case_start', module: 'case', outcome: 'new', lang });
     } catch {
       setErrorKey('case.vault.errCorrupted');
     } finally {
@@ -150,6 +142,7 @@ export function useVaultController(onQuickHide: () => void) {
       if (epochRef.current !== epoch) { unlocked.salt.fill(0); poolRef.current.revokeAll(); return 'ok'; }
       activateSession(unlocked, localEnv);
       setPreviewUrls(poolRef.current.snapshot());
+      trackEvent({ event: 'case_start', module: 'case', outcome: 'restore', lang });
       return 'ok';
     } catch (err) {
       return err instanceof WrongPinError ? 'wrong_pin' : 'corrupted';

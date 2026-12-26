@@ -173,7 +173,7 @@ export function CasePrintSheet({ lang, data, analysis, previewUrls }: Props) {
         previewUrls={previewUrls}
       />
 
-      <footer className="print-footer">{bi(lang, 'card.disclaimer')}</footer>
+      <footer className="print-footer">{bi(lang, 'case.print.disclaimer')}</footer>
     </article>
   );
 }

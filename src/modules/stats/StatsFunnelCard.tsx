@@ -11,10 +11,10 @@ interface Props {
 export function StatsFunnelCard({ lang, funnel, feedback }: Props) {
   const steps = [
     { key: 'opens', label: t(lang, 'stats.funnel.opens'), count: funnel.app_open, prev: funnel.app_open },
-    { key: 'starts', label: t(lang, 'stats.funnel.starts'), count: funnel.scenario_start, prev: funnel.app_open },
-    { key: 'cards', label: t(lang, 'stats.funnel.cards'), count: funnel.card_shown, prev: funnel.scenario_start },
-    { key: 'replies', label: t(lang, 'stats.funnel.replies'), count: funnel.officer_reply, prev: funnel.card_shown },
-    { key: 'feedback', label: t(lang, 'stats.funnel.feedback'), count: funnel.feedback, prev: funnel.card_shown }
+    { key: 'starts', label: t(lang, 'stats.funnel.starts'), count: funnel.case_start, prev: funnel.app_open },
+    { key: 'steps', label: t(lang, 'stats.funnel.steps'), count: funnel.step_view, prev: funnel.case_start },
+    { key: 'exports', label: t(lang, 'stats.funnel.exports'), count: funnel.case_export, prev: funnel.case_start },
+    { key: 'feedback', label: t(lang, 'stats.funnel.feedback'), count: funnel.feedback, prev: funnel.case_export }
   ];
   const maxVal = Math.max(1, ...steps.map((s) => s.count));
 

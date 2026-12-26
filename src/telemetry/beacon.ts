@@ -1,12 +1,21 @@
 import type { Lang } from '../engine/schema';
 
+export type TelemetryEventName =
+  | 'app_open'
+  | 'case_start'
+  | 'step_view'
+  | 'case_export'
+  | 'feedback';
+
+export type TelemetryStepId = 'step_1' | 'step_2' | 'step_3' | 'step_4';
+export type TelemetryOutcome = 'new' | 'restore' | 'pdf' | 'html' | 'backup' | 'yes' | 'partial' | 'no';
+
 export interface TelemetryEvent {
   ts: string;
-  event: 'app_open' | 'scenario_start' | 'card_shown' | 'officer_reply' | 'feedback' | 'case_export';
-  module: 'emergency' | 'case';
-  scenario_id?: string;
-  step_id?: string;
-  outcome?: string;
+  event: TelemetryEventName;
+  module: 'case';
+  step_id?: TelemetryStepId;
+  outcome?: TelemetryOutcome;
   lang: Lang;
   app_version: string;
 }

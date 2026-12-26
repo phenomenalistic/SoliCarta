@@ -1,57 +1,77 @@
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { IconGlobe } from '../../ui/Icons';
-import { getScenarioTitleKey, safePct, type PublicStats } from './types';
+import { getExportFormatKey, getStepTitleKey, safePct, type PublicStats } from './types';
 
 interface Props {
   lang: Lang;
-  byScenario: PublicStats['by_scenario'];
+  byStep: PublicStats['by_step'];
+  byExport: PublicStats['by_export'];
   byLang: PublicStats['by_lang'];
   daily: PublicStats['daily'];
 }
 
-const KNOWN_LANGS = new Set(['en', 'es', 'ru', 'uk', 'ar', 'fr']);
+const KNOWN_LANGS = new Set(['ar', 'en', 'es', 'fr', 'ru', 'uk']);
 
-export function StatsBreakdowns({ lang, byScenario, byLang, daily }: Props) {
-  const maxScenario = Math.max(1, ...byScenario.map((s) => Math.max(s.cards, s.starts)));
+export function StatsBreakdowns({ lang, byStep, byExport, byLang, daily }: Props) {
+  const maxStep = Math.max(1, ...byStep.map((s) => s.views));
+  const totalExports = byExport.reduce((sum, item) => sum + item.count, 0);
   const totalLangEvents = byLang.reduce((sum, item) => sum + item.total, 0);
   const recentDaily = daily.slice(-14);
-  const maxDaily = Math.max(1, ...recentDaily.map((d) => Math.max(d.opens, d.cards)));
+  const maxDaily = Math.max(1, ...recentDaily.map((d) => Math.max(d.opens, d.exports)));
 
   return (
     <>
       <section className="stats-card">
-        <h2 className="stats-card-title">{t(lang, 'stats.scenarios.title')}</h2>
-        {byScenario.length === 0 ? (
-          <p className="stats-empty-inline">{t(lang, 'stats.scenarios.empty')}</p>
+        <h2 className="stats-card-title">{t(lang, 'stats.steps.title')}</h2>
+        {byStep.length === 0 ? (
+          <p className="stats-empty-inline">{t(lang, 'stats.steps.empty')}</p>
         ) : (
           <div className="stats-list">
-            {byScenario.map((item) => {
-              const titleKey = getScenarioTitleKey(item.scenario);
-              const title = titleKey ? t(lang, titleKey) : item.scenario;
-              const primary = Math.max(item.cards, item.starts);
-              const widthPct = Math.max(primary > 0 ? 4 : 0, Math.round((primary / maxScenario) * 100));
-              const helpedPct = item.feedback_total > 0 ? safePct(item.helped, item.feedback_total) : null;
+            {byStep.map((item) => {
+              const titleKey = getStepTitleKey(item.step_id);
+              const label = titleKey ? t(lang, titleKey) : item.step_id;
+              const widthPct = Math.max(item.views > 0 ? 4 : 0, Math.round((item.views / maxStep) * 100));
               return (
-                <div key={item.scenario} className="stats-bar-row">
+                <div key={item.step_id} className="stats-bar-row">
                   <div className="stats-bar-head">
-                    <span className="stats-bar-label">{title}</span>
-                    {helpedPct !== null && (
-                      <span className="stats-helped-pill">
-                        {helpedPct}% {t(lang, 'stats.scenarios.helped')}
-                      </span>
-                    )}
+                    <span className="stats-bar-label">{label}</span>
+                    <span className="stats-bar-nums">
+                      <strong>{item.views.toLocaleString(lang)}</strong>
+                      <span className="stats-muted-meta">{t(lang, 'stats.steps.views')}</span>
+                    </span>
                   </div>
                   <div className="stats-track" aria-hidden="true">
                     <div className="stats-fill stats-fill-teal" style={{ inlineSize: `${widthPct}%` }} />
                   </div>
-                  <div className="stats-sub-metrics">
-                    <span>
-                      {item.starts.toLocaleString(lang)} {t(lang, 'stats.scenarios.starts')}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="stats-card">
+        <h2 className="stats-card-title">{t(lang, 'stats.exports.title')}</h2>
+        {byExport.length === 0 ? (
+          <p className="stats-empty-inline">{t(lang, 'stats.exports.empty')}</p>
+        ) : (
+          <div className="stats-list">
+            {byExport.map((item) => {
+              const fmtKey = getExportFormatKey(item.format);
+              const label = fmtKey ? t(lang, fmtKey) : item.format;
+              const share = safePct(item.count, totalExports);
+              return (
+                <div key={item.format} className="stats-bar-row">
+                  <div className="stats-bar-head">
+                    <span className="stats-bar-label">{label}</span>
+                    <span className="stats-bar-nums">
+                      <strong>{item.count.toLocaleString(lang)}</strong>
+                      <span className="stats-conv-pill">{share}%</span>
                     </span>
-                    <span>
-                      {item.cards.toLocaleString(lang)} {t(lang, 'stats.scenarios.cards')}
-                    </span>
+                  </div>
+                  <div className="stats-track" aria-hidden="true">
+                    <div className="stats-fill stats-fill-navy" style={{ inlineSize: `${Math.max(4, share)}%` }} />
                   </div>
                 </div>
               );
@@ -81,20 +101,14 @@ export function StatsBreakdowns({ lang, byScenario, byLang, daily }: Props) {
                       <span className="stats-lang-code">{item.lang.toUpperCase()}</span>
                       <span>{name}</span>
                     </span>
-                    <span className="stats-bar-nums">
-                      <strong>{share}%</strong>
-                    </span>
+                    <span className="stats-bar-nums"><strong>{share}%</strong></span>
                   </div>
                   <div className="stats-track" aria-hidden="true">
                     <div className="stats-fill stats-fill-navy" style={{ inlineSize: `${Math.max(4, share)}%` }} />
                   </div>
                   <div className="stats-sub-metrics">
-                    <span>
-                      {item.opens.toLocaleString(lang)} {t(lang, 'stats.langs.opens')}
-                    </span>
-                    <span>
-                      {item.cards.toLocaleString(lang)} {t(lang, 'stats.langs.cards')}
-                    </span>
+                    <span>{item.opens.toLocaleString(lang)} {t(lang, 'stats.langs.opens')}</span>
+                    <span>{item.exports.toLocaleString(lang)} {t(lang, 'stats.langs.exports')}</span>
                   </div>
                 </div>
               );
@@ -108,31 +122,19 @@ export function StatsBreakdowns({ lang, byScenario, byLang, daily }: Props) {
           <div className="stats-card-head-row">
             <h2 className="stats-card-title">{t(lang, 'stats.daily.title')}</h2>
             <div className="stats-daily-legend">
-              <span>
-                <i className="stats-dot stats-dot-opens" />
-                {t(lang, 'stats.daily.legendOpens')}
-              </span>
-              <span>
-                <i className="stats-dot stats-dot-cards" />
-                {t(lang, 'stats.daily.legendCards')}
-              </span>
+              <span><i className="stats-dot stats-dot-opens" />{t(lang, 'stats.daily.legendOpens')}</span>
+              <span><i className="stats-dot stats-dot-exports" />{t(lang, 'stats.daily.legendExports')}</span>
             </div>
           </div>
-
           <div className="stats-daily-chart" role="list">
             {recentDaily.map((d) => {
               const openH = Math.max(d.opens > 0 ? 6 : 0, Math.round((d.opens / maxDaily) * 100));
-              const cardH = Math.max(d.cards > 0 ? 6 : 0, Math.round((d.cards / maxDaily) * 100));
+              const expH = Math.max(d.exports > 0 ? 6 : 0, Math.round((d.exports / maxDaily) * 100));
               return (
-                <div
-                  key={d.day}
-                  className="stats-daily-col"
-                  role="listitem"
-                  title={`${d.day}: ${d.opens} / ${d.cards}`}
-                >
+                <div key={d.day} className="stats-daily-col" role="listitem" title={`${d.day}: ${d.opens} / ${d.exports}`}>
                   <div className="stats-daily-bars" aria-hidden="true">
                     <span className="stats-col-bar stats-col-opens" style={{ blockSize: `${openH}%` }} />
-                    <span className="stats-col-bar stats-col-cards" style={{ blockSize: `${cardH}%` }} />
+                    <span className="stats-col-bar stats-col-exports" style={{ blockSize: `${expH}%` }} />
                   </div>
                   <span className="stats-daily-label">{d.day.slice(5)}</span>
                 </div>

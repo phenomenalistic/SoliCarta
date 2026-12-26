@@ -3,7 +3,6 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { detectInitialLang, getLangDir, isRtlLang, SUPPORTED_LANGS } from '../src/engine/lang';
-import { findSpanishVoice } from '../src/pwa/tts';
 import { detectInAppBrowser } from '../src/pwa/webview';
 
 describe('PWA Armor Utilities', () => {
@@ -27,19 +26,6 @@ describe('PWA Armor Utilities', () => {
     expect(
       detectInAppBrowser('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1')
     ).toEqual({ isWebView: false, appName: null, platform: 'ios' });
-  });
-
-  it('selects Spanish TTS voice strictly when an es-* voice exists', () => {
-    expect(findSpanishVoice([{ lang: 'en-US' }, { lang: 'ru-RU' }])).toBeNull();
-
-    const voices = [
-      { lang: 'en-US', localService: true, name: 'EN' },
-      { lang: 'es-MX', localService: true, name: 'MX' },
-      { lang: 'es-ES', localService: false, name: 'ES-Net' },
-      { lang: 'es-ES', localService: true, name: 'ES-Local' }
-    ];
-    expect(findSpanishVoice(voices)?.name).toBe('ES-Local');
-    expect(findSpanishVoice([{ lang: 'es-AR', localService: false, name: 'AR' }])?.name).toBe('AR');
   });
 });
 

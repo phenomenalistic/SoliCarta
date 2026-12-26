@@ -31,10 +31,11 @@ function emptyPublicPayload(status: 'ok' | 'no_db_bound', win: StatsWindow, nowI
     window: win,
     cache_ttl_sec: STATS_CACHE_TTL_SEC,
     generated_at: nowIso,
-    funnel: { app_open: 0, scenario_start: 0, card_shown: 0, officer_reply: 0, feedback: 0, case_export: 0 },
+    funnel: { app_open: 0, case_start: 0, step_view: 0, case_export: 0, feedback: 0 },
     feedback: { yes: 0, partial: 0, no: 0, total: 0, helped_pct: null, strict_yes_pct: null },
     by_lang: [],
-    by_scenario: [],
+    by_step: [],
+    by_export: [],
     daily: []
   };
 }
@@ -72,32 +73,36 @@ export async function handlePublicStats(
   let batchResults: D1Result[];
   try {
     batchResults = await env.DB.batch([
-      env.DB.prepare('SELECT event, COUNT(*) AS count FROM telemetry_events WHERE ts >= ? GROUP BY event').bind(sinceIso),
       env.DB.prepare(
-        "SELECT outcome, COUNT(*) AS count FROM telemetry_events WHERE event = 'feedback' AND ts >= ? GROUP BY outcome"
+        "SELECT event, COUNT(*) AS count FROM telemetry_events WHERE module = 'case' AND ts >= ? GROUP BY event"
+      ).bind(sinceIso),
+      env.DB.prepare(
+        "SELECT outcome, COUNT(*) AS count FROM telemetry_events WHERE module = 'case' AND event = 'feedback' AND ts >= ? GROUP BY outcome"
       ).bind(sinceIso),
       env.DB.prepare(
         `SELECT lang,
           SUM(CASE WHEN event = 'app_open' THEN 1 ELSE 0 END) AS opens,
-          SUM(CASE WHEN event = 'card_shown' THEN 1 ELSE 0 END) AS cards,
+          SUM(CASE WHEN event = 'case_export' THEN 1 ELSE 0 END) AS exports,
           COUNT(*) AS total
-        FROM telemetry_events WHERE ts >= ? GROUP BY lang ORDER BY total DESC LIMIT 12`
+        FROM telemetry_events WHERE module = 'case' AND ts >= ? GROUP BY lang ORDER BY total DESC LIMIT 12`
       ).bind(sinceIso),
       env.DB.prepare(
-        `SELECT
-          CASE WHEN instr(scenario_id, ':') > 0 THEN substr(scenario_id, 1, instr(scenario_id, ':') - 1) ELSE scenario_id END AS scenario,
-          SUM(CASE WHEN event = 'scenario_start' THEN 1 ELSE 0 END) AS starts,
-          SUM(CASE WHEN event = 'card_shown' THEN 1 ELSE 0 END) AS cards,
-          SUM(CASE WHEN event = 'feedback' AND outcome IN ('yes', 'partial') THEN 1 ELSE 0 END) AS helped,
-          SUM(CASE WHEN event = 'feedback' THEN 1 ELSE 0 END) AS feedback_total
-        FROM telemetry_events WHERE scenario_id != '' AND ts >= ?
-        GROUP BY scenario ORDER BY cards DESC, starts DESC LIMIT 15`
+        `SELECT step_id, COUNT(*) AS views
+        FROM telemetry_events
+        WHERE module = 'case' AND event = 'step_view' AND step_id IN ('step_1','step_2','step_3','step_4') AND ts >= ?
+        GROUP BY step_id ORDER BY step_id ASC`
+      ).bind(sinceIso),
+      env.DB.prepare(
+        `SELECT outcome AS format, COUNT(*) AS count
+        FROM telemetry_events
+        WHERE module = 'case' AND event = 'case_export' AND outcome IN ('pdf','html','backup') AND ts >= ?
+        GROUP BY outcome ORDER BY count DESC`
       ).bind(sinceIso),
       env.DB.prepare(
         `SELECT substr(ts, 1, 10) AS day,
           SUM(CASE WHEN event = 'app_open' THEN 1 ELSE 0 END) AS opens,
-          SUM(CASE WHEN event = 'card_shown' THEN 1 ELSE 0 END) AS cards
-        FROM telemetry_events WHERE ts >= ? GROUP BY day ORDER BY day ASC LIMIT 31`
+          SUM(CASE WHEN event = 'case_export' THEN 1 ELSE 0 END) AS exports
+        FROM telemetry_events WHERE module = 'case' AND ts >= ? GROUP BY day ORDER BY day ASC LIMIT 31`
       ).bind(dailySinceIso)
     ]);
   } catch (err) {
@@ -113,7 +118,7 @@ export async function handlePublicStats(
     });
   }
 
-  const [funnelRes, feedbackRes, langRes, scenarioRes, dailyRes] = batchResults;
+  const [funnelRes, feedbackRes, langRes, stepRes, exportRes, dailyRes] = batchResults;
   const payload = emptyPublicPayload('ok', win, nowIso);
   for (const row of funnelRes.results as Array<{ event: string; count: number }>) {
     if (row.event in payload.funnel) {
@@ -136,22 +141,24 @@ export async function handlePublicStats(
   payload.by_lang = (langRes.results as Array<Record<string, unknown>>).map((r) => ({
     lang: String(r.lang ?? 'en'),
     opens: Number(r.opens) || 0,
-    cards: Number(r.cards) || 0,
+    exports: Number(r.exports) || 0,
     total: Number(r.total) || 0
   }));
 
-  payload.by_scenario = (scenarioRes.results as Array<Record<string, unknown>>).map((r) => ({
-    scenario: String(r.scenario ?? ''),
-    starts: Number(r.starts) || 0,
-    cards: Number(r.cards) || 0,
-    helped: Number(r.helped) || 0,
-    feedback_total: Number(r.feedback_total) || 0
+  payload.by_step = (stepRes.results as Array<Record<string, unknown>>).map((r) => ({
+    step_id: String(r.step_id ?? ''),
+    views: Number(r.views) || 0
+  }));
+
+  payload.by_export = (exportRes.results as Array<Record<string, unknown>>).map((r) => ({
+    format: String(r.format ?? ''),
+    count: Number(r.count) || 0
   }));
 
   payload.daily = (dailyRes.results as Array<Record<string, unknown>>).map((r) => ({
     day: String(r.day ?? ''),
     opens: Number(r.opens) || 0,
-    cards: Number(r.cards) || 0
+    exports: Number(r.exports) || 0
   }));
 
   const response = new Response(JSON.stringify(payload), {

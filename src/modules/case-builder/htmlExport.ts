@@ -137,7 +137,7 @@ export function buildLawyerHtmlDossier({
     `<h1>${escapeHtml(tEs('case.print.docTitle'))}</h1>${subTitle}</div>` +
     `<div class="doc-meta"><div>${today}</div><div>${escapeHtml(tEs('case.print.generated'))}</div></div></header>` +
     sec1 + sec2 + sec3 + sec4 + sec5 + sec6 +
-    `<footer>${biHtml(lang, 'card.disclaimer')}</footer></article>` +
+    `<footer>${biHtml(lang, 'case.print.disclaimer')}</footer></article>` +
     `<script>document.getElementById('sc-print-btn').addEventListener('click',function(){window.print();});</script>` +
     `</body></html>`
   );

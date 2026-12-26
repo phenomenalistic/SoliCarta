@@ -1,21 +1,5 @@
-import medicalTriageRaw from '../../content/scenarios/medical_triage.json';
-import medicalInjuryRaw from '../../content/scenarios/medical_injury.json';
-import policeThreatsRaw from '../../content/scenarios/police_threats.json';
-import policeHateRaw from '../../content/scenarios/police_hate.json';
-import shelterConflictRaw from '../../content/scenarios/shelter_conflict.json';
-import docsAccessRaw from '../../content/scenarios/docs_access.json';
-import bridgeRaw from '../../content/bridge.json';
-import repliesRaw from '../../content/officer_replies.json';
 import esDict from '../../content/i18n/es.json';
-import {
-  BridgeConfigSchema,
-  OfficerReplySchema,
-  ScenarioSchema,
-  type BridgeConfig,
-  type Lang,
-  type OfficerReply,
-  type Scenario
-} from './schema';
+import type { Lang } from './schema';
 
 export type Dictionary = Record<string, string>;
 
@@ -34,21 +18,6 @@ const dictLoaders: Record<Exclude<Lang, 'es'>, () => Promise<{ default: Dictiona
 };
 
 const pendingLoads: Partial<Record<Lang, Promise<Dictionary>>> = {};
-
-export const SCENARIOS: Scenario[] = [
-  medicalTriageRaw,
-  medicalInjuryRaw,
-  policeThreatsRaw,
-  policeHateRaw,
-  shelterConflictRaw,
-  docsAccessRaw
-].map((s) => ScenarioSchema.parse(s));
-
-export const BRIDGE_CONFIG: BridgeConfig = BridgeConfigSchema.parse(bridgeRaw);
-
-export const OFFICER_REPLIES: OfficerReply[] = repliesRaw.map((r) =>
-  OfficerReplySchema.parse(r)
-);
 
 export function isDictLoaded(lang: Lang): boolean {
   return Boolean(loadedDicts[lang]);

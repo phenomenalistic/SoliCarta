@@ -9,11 +9,10 @@ import {
 } from './engine/lang';
 import type { Lang } from './engine/schema';
 import { CaseBuilder } from './modules/case-builder/CaseBuilder';
-import { EmergencyFlow } from './modules/emergency/EmergencyFlow';
 import { usePwaStatus } from './pwa/offline';
 import { trackEvent } from './telemetry/beacon';
-import { IconAlert, IconBrand, IconFolder } from './ui/Icons';
-import { UpdateBanner } from './ui/StatusBanners';
+import { IconBarChart, IconBrand, IconInfo } from './ui/Icons';
+import { OfflineBadge, UpdateBanner } from './ui/StatusBanners';
 import { WebViewBanner } from './ui/WebViewBanner';
 
 const StatsDashboard = lazy(() => import('./modules/stats/StatsDashboard'));
@@ -28,8 +27,6 @@ export function App({ initialLang }: { initialLang?: Lang }) {
   const [lang, setLang] = useState<Lang>(() => initialLang ?? resolveBrowserLang());
   const [dictTick, setDictTick] = useState(0);
   const [route, setRoute] = useState<'app' | 'stats'>(() => readRoute());
-  const [tab, setTab] = useState<'emergency' | 'case'>('emergency');
-  const [glassMode, setGlassMode] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const trackedOpenRef = useRef(false);
   const langReqRef = useRef(0);
@@ -66,7 +63,7 @@ export function App({ initialLang }: { initialLang?: Lang }) {
   useEffect(() => {
     if (route === 'app' && !trackedOpenRef.current) {
       trackedOpenRef.current = true;
-      trackEvent({ event: 'app_open', module: 'emergency', lang });
+      trackEvent({ event: 'app_open', module: 'case', lang });
     }
   }, [route, lang]);
 
@@ -85,74 +82,73 @@ export function App({ initialLang }: { initialLang?: Lang }) {
     setRoute(next);
   }, []);
 
-  const hideChrome = route === 'app' && glassMode && tab === 'emergency';
+  const handleQuickHide = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
 
   return (
-    <div className={`app-shell ${hideChrome ? 'is-glass-mode' : ''}`.trim()}>
-      {!hideChrome && (
-        <header className="app-header no-print">
-          <div className="brand-bar">
-            {route === 'stats' ? (
-              <button type="button" className="brand-mark brand-mark-btn" onClick={() => navigate('app')}>
-                <IconBrand size={22} /><span>{t(lang, 'brand.name')}</span>
-              </button>
-            ) : (
-              <span className="brand-mark"><IconBrand size={22} /><span>{t(lang, 'brand.name')}</span></span>
-            )}
-            <div className="lang-switch" dir="ltr" role="group" aria-label={t(lang, 'nav.langLabel')}>
-              {SUPPORTED_LANGS.map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  className={lang === code ? 'active' : ''}
-                  aria-pressed={lang === code}
-                  aria-label={`${LANG_NATIVE_NAMES[code]} (${code.toUpperCase()})`}
-                  title={LANG_NATIVE_NAMES[code]}
-                  onClick={() => handleSelectLang(code)}
-                >
-                  {code.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {route === 'app' && (
-            <nav className="nav-tabs" aria-label="Main">
-              <button type="button" className={tab === 'emergency' ? 'active' : ''} onClick={() => setTab('emergency')}>
-                <IconAlert size={17} /><span>{t(lang, 'nav.emergency')}</span>
-              </button>
-              <button type="button" className={tab === 'case' ? 'active' : ''} onClick={() => setTab('case')}>
-                <IconFolder size={17} /><span>{t(lang, 'nav.case')}</span>
-              </button>
-            </nav>
+    <div className="app-shell">
+      <header className="app-header no-print">
+        <div className="brand-bar">
+          {route === 'stats' ? (
+            <button type="button" className="brand-mark brand-mark-btn" onClick={() => navigate('app')}>
+              <IconBrand size={22} /><span>{t(lang, 'brand.name')}</span>
+            </button>
+          ) : (
+            <span className="brand-mark"><IconBrand size={22} /><span>{t(lang, 'brand.name')}</span></span>
           )}
-        </header>
-      )}
+          <div className="lang-switch" dir="ltr" role="group" aria-label={t(lang, 'nav.langLabel')}>
+            {SUPPORTED_LANGS.map((code) => (
+              <button
+                key={code}
+                type="button"
+                className={lang === code ? 'active' : ''}
+                aria-pressed={lang === code}
+                aria-label={`${LANG_NATIVE_NAMES[code]} (${code.toUpperCase()})`}
+                title={LANG_NATIVE_NAMES[code]}
+                onClick={() => handleSelectLang(code)}
+              >
+                {code.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </div>
+      </header>
 
-      {!hideChrome && route === 'app' && (
+      {route === 'app' && (
         <div className="banners-stack no-print">
           <WebViewBanner lang={lang} />
           <UpdateBanner lang={lang} visible={updateAvailable} onApply={applyUpdate} />
         </div>
       )}
 
-      <main className={`app-main ${hideChrome ? 'is-glass-main' : ''}`.trim()}>
+      <main className="app-main">
         {route === 'stats' ? (
           <Suspense fallback={<p className="stats-lazy-loading">{t(lang, 'stats.loading')}</p>}>
             <StatsDashboard lang={lang} onBackToApp={() => navigate('app')} />
           </Suspense>
-        ) : tab === 'emergency' ? (
-          <EmergencyFlow
-            lang={lang}
-            offlineState={offlineState}
-            onGlassModeChange={setGlassMode}
-            onOpenStats={() => navigate('stats')}
-            onOpenAbout={() => setAboutOpen(true)}
-          />
         ) : (
-          <CaseBuilder lang={lang} onQuickHide={() => setTab('emergency')} />
+          <CaseBuilder lang={lang} onQuickHide={handleQuickHide} />
         )}
       </main>
+
+      {route === 'app' && (
+        <footer className="app-footer no-print">
+          <OfflineBadge lang={lang} state={offlineState} />
+          <div className="app-footer-links">
+            <button type="button" className="app-footer-btn" onClick={() => setAboutOpen(true)}>
+              <IconInfo size={15} />
+              <span>{t(lang, 'nav.about')}</span>
+            </button>
+            <button type="button" className="app-footer-btn" onClick={() => navigate('stats')}>
+              <IconBarChart size={15} />
+              <span>{t(lang, 'nav.openStats')}</span>
+            </button>
+          </div>
+        </footer>
+      )}
 
       {aboutOpen && (
         <Suspense fallback={null}>

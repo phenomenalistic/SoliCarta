@@ -28,8 +28,8 @@ export async function handleDetailedStats(request: Request, env: Env): Promise<R
       window: win,
       generated_at: nowIso,
       totals: { total_rows: 0, first_ts: null, last_ts: null },
-      subcards: [],
-      officer_replies: [],
+      exports_by_format: [],
+      steps: [],
       versions: []
     };
     return new Response(JSON.stringify(empty), { headers: NO_STORE_HEADERS });
@@ -40,21 +40,21 @@ export async function handleDetailedStats(request: Request, env: Env): Promise<R
   try {
     batchResults = await env.DB.batch([
       env.DB.prepare(
-        'SELECT COUNT(*) AS total_rows, MIN(ts) AS first_ts, MAX(ts) AS last_ts FROM telemetry_events WHERE ts >= ?'
+        "SELECT COUNT(*) AS total_rows, MIN(ts) AS first_ts, MAX(ts) AS last_ts FROM telemetry_events WHERE module = 'case' AND ts >= ?"
       ).bind(sinceIso),
       env.DB.prepare(
-        `SELECT scenario_id, event, COUNT(*) AS count
-        FROM telemetry_events WHERE scenario_id != '' AND ts >= ?
-        GROUP BY scenario_id, event ORDER BY count DESC LIMIT 80`
+        `SELECT outcome AS format, COUNT(*) AS count
+        FROM telemetry_events WHERE module = 'case' AND event = 'case_export' AND outcome != '' AND ts >= ?
+        GROUP BY outcome ORDER BY count DESC LIMIT 10`
       ).bind(sinceIso),
       env.DB.prepare(
-        `SELECT outcome, COUNT(*) AS count
-        FROM telemetry_events WHERE event = 'officer_reply' AND outcome != '' AND ts >= ?
-        GROUP BY outcome ORDER BY count DESC LIMIT 20`
+        `SELECT step_id, COUNT(*) AS count
+        FROM telemetry_events WHERE module = 'case' AND event = 'step_view' AND step_id != '' AND ts >= ?
+        GROUP BY step_id ORDER BY step_id ASC LIMIT 10`
       ).bind(sinceIso),
       env.DB.prepare(
         `SELECT app_version, COUNT(*) AS count
-        FROM telemetry_events WHERE ts >= ? GROUP BY app_version ORDER BY count DESC LIMIT 10`
+        FROM telemetry_events WHERE module = 'case' AND ts >= ? GROUP BY app_version ORDER BY count DESC LIMIT 10`
       ).bind(sinceIso)
     ]);
   } catch {
@@ -64,7 +64,7 @@ export async function handleDetailedStats(request: Request, env: Env): Promise<R
     });
   }
 
-  const [totalsRes, subcardsRes, repliesRes, versionsRes] = batchResults;
+  const [totalsRes, exportsRes, stepsRes, versionsRes] = batchResults;
   const tRow = (totalsRes.results[0] ?? {}) as Record<string, unknown>;
   const payload: DetailedStatsPayload = {
     status: 'ok',
@@ -75,13 +75,12 @@ export async function handleDetailedStats(request: Request, env: Env): Promise<R
       first_ts: tRow.first_ts ? String(tRow.first_ts) : null,
       last_ts: tRow.last_ts ? String(tRow.last_ts) : null
     },
-    subcards: (subcardsRes.results as Array<Record<string, unknown>>).map((r) => ({
-      scenario_id: String(r.scenario_id ?? ''),
-      event: String(r.event ?? ''),
+    exports_by_format: (exportsRes.results as Array<Record<string, unknown>>).map((r) => ({
+      format: String(r.format ?? ''),
       count: Number(r.count) || 0
     })),
-    officer_replies: (repliesRes.results as Array<Record<string, unknown>>).map((r) => ({
-      outcome: String(r.outcome ?? ''),
+    steps: (stepsRes.results as Array<Record<string, unknown>>).map((r) => ({
+      step_id: String(r.step_id ?? ''),
       count: Number(r.count) || 0
     })),
     versions: (versionsRes.results as Array<Record<string, unknown>>).map((r) => ({

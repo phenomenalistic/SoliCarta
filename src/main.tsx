@@ -5,7 +5,6 @@ import { loadDictionary } from './engine/content';
 import { getLangDir, resolveBrowserLang } from './engine/lang';
 import './styles/tokens.css';
 import './styles/app.css';
-import './styles/glass.css';
 import './styles/case.css';
 
 const initialLang = resolveBrowserLang();

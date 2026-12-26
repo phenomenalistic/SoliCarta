@@ -41,10 +41,10 @@ export default function StatsDashboard({ lang, onBackToApp }: Props) {
 
   const totalActivity = data
     ? data.funnel.app_open +
-      data.funnel.scenario_start +
-      data.funnel.card_shown +
-      data.funnel.feedback +
-      data.funnel.case_export
+      data.funnel.case_start +
+      data.funnel.step_view +
+      data.funnel.case_export +
+      data.funnel.feedback
     : 0;
 
   const helpedPct = data?.feedback.helped_pct ?? null;
@@ -128,8 +128,12 @@ export default function StatsDashboard({ lang, onBackToApp }: Props) {
               <strong className="stats-kpi-val">{data.funnel.app_open.toLocaleString(lang)}</strong>
             </div>
             <div className="stats-kpi-card">
-              <span className="stats-kpi-label">{t(lang, 'stats.kpi.cards')}</span>
-              <strong className="stats-kpi-val">{data.funnel.card_shown.toLocaleString(lang)}</strong>
+              <span className="stats-kpi-label">{t(lang, 'stats.kpi.starts')}</span>
+              <strong className="stats-kpi-val">{data.funnel.case_start.toLocaleString(lang)}</strong>
+            </div>
+            <div className="stats-kpi-card">
+              <span className="stats-kpi-label">{t(lang, 'stats.kpi.exports')}</span>
+              <strong className="stats-kpi-val">{data.funnel.case_export.toLocaleString(lang)}</strong>
             </div>
             <div className={`stats-kpi-card ${helpedTone}`.trim()}>
               <span className="stats-kpi-label">{t(lang, 'stats.kpi.helped')}</span>
@@ -137,10 +141,6 @@ export default function StatsDashboard({ lang, onBackToApp }: Props) {
               <span className="stats-kpi-sub">
                 {helpedPct !== null ? t(lang, 'stats.kpi.helpedSub') : t(lang, 'stats.kpi.noFeedback')}
               </span>
-            </div>
-            <div className="stats-kpi-card">
-              <span className="stats-kpi-label">{t(lang, 'stats.kpi.exports')}</span>
-              <strong className="stats-kpi-val">{data.funnel.case_export.toLocaleString(lang)}</strong>
             </div>
           </div>
 
@@ -154,7 +154,8 @@ export default function StatsDashboard({ lang, onBackToApp }: Props) {
           <StatsFunnelCard lang={lang} funnel={data.funnel} feedback={data.feedback} />
           <StatsBreakdowns
             lang={lang}
-            byScenario={data.by_scenario}
+            byStep={data.by_step}
+            byExport={data.by_export}
             byLang={data.by_lang}
             daily={data.daily}
           />

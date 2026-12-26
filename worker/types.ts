@@ -39,9 +39,9 @@ export type StatsWindow = '7d' | '30d' | 'all';
 
 export interface SanitizedEvent {
   ts: string;
-  event: 'app_open' | 'scenario_start' | 'card_shown' | 'officer_reply' | 'feedback' | 'case_export';
-  module: 'emergency' | 'case';
-  scenario_id: string;
+  event: 'app_open' | 'case_start' | 'step_view' | 'case_export' | 'feedback';
+  module: 'case';
+  scenario_id: '';
   step_id: string;
   outcome: string;
   lang: string;
@@ -55,11 +55,10 @@ export interface PublicStatsPayload {
   generated_at: string;
   funnel: {
     app_open: number;
-    scenario_start: number;
-    card_shown: number;
-    officer_reply: number;
-    feedback: number;
+    case_start: number;
+    step_view: number;
     case_export: number;
+    feedback: number;
   };
   feedback: {
     yes: number;
@@ -69,15 +68,10 @@ export interface PublicStatsPayload {
     helped_pct: number | null;
     strict_yes_pct: number | null;
   };
-  by_lang: Array<{ lang: string; opens: number; cards: number; total: number }>;
-  by_scenario: Array<{
-    scenario: string;
-    starts: number;
-    cards: number;
-    helped: number;
-    feedback_total: number;
-  }>;
-  daily: Array<{ day: string; opens: number; cards: number }>;
+  by_lang: Array<{ lang: string; opens: number; exports: number; total: number }>;
+  by_step: Array<{ step_id: string; views: number }>;
+  by_export: Array<{ format: string; count: number }>;
+  daily: Array<{ day: string; opens: number; exports: number }>;
 }
 
 export interface DetailedStatsPayload {
@@ -85,7 +79,7 @@ export interface DetailedStatsPayload {
   window: StatsWindow;
   generated_at: string;
   totals: { total_rows: number; first_ts: string | null; last_ts: string | null };
-  subcards: Array<{ scenario_id: string; event: string; count: number }>;
-  officer_replies: Array<{ outcome: string; count: number }>;
+  exports_by_format: Array<{ format: string; count: number }>;
+  steps: Array<{ step_id: string; count: number }>;
   versions: Array<{ app_version: string; count: number }>;
 }

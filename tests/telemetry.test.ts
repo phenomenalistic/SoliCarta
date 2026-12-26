@@ -1,10 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { BRIDGE_CONFIG, SCENARIOS } from '../src/engine/content';
 import { sliceSafeBatch, type TelemetryEvent } from '../src/telemetry/beacon';
 import worker from '../worker/index';
-import type { D1Database, D1PreparedStatement, EdgeCache, Env } from '../worker/types';
+import type {
+  D1Database,
+  D1PreparedStatement,
+  DetailedStatsPayload,
+  EdgeCache,
+  Env,
+  PublicStatsPayload
+} from '../worker/types';
 
 interface RecordedQuery {
   sql: string;
@@ -91,7 +97,7 @@ function installMockEdgeCache(): { store: Map<string, Response>; restore: () => 
   };
 }
 
-describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
+describe('Hardened Case-Builder Telemetry Worker & Beacon', () => {
   let restoreCache: (() => void) | null = null;
 
   afterEach(() => {
@@ -101,7 +107,7 @@ describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
     }
   });
 
-  it('enforces 200-line limit on every worker/*.ts file as well', () => {
+  it('enforces 200-line limit on every worker/*.ts file', () => {
     const dir = path.resolve('worker');
     for (const name of fs.readdirSync(dir)) {
       if (!name.endsWith('.ts')) continue;
@@ -115,21 +121,21 @@ describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
     const evilReq = new Request('https://solicarta.org/api/event', {
       method: 'POST',
       headers: { Origin: 'https://spam.example', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ events: [{ event: 'app_open', module: 'emergency', lang: 'en' }] })
+      body: JSON.stringify({ events: [{ event: 'app_open', module: 'case', lang: 'en' }] })
     });
     expect((await worker.fetch(evilReq, env)).status).toBe(403);
 
     const noOriginReq = new Request('https://solicarta.org/api/event', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ events: [{ event: 'app_open', module: 'emergency', lang: 'en' }] })
+      body: JSON.stringify({ events: [{ event: 'app_open', module: 'case', lang: 'en' }] })
     });
     expect((await worker.fetch(noOriginReq, env)).status).toBe(403);
   });
 
   it('rejects payloads exceeding 8 KB with 413', async () => {
     const env = createMockEnv();
-    const hugeBody = JSON.stringify({ events: [{ event: 'app_open', pad: 'x'.repeat(9000) }] });
+    const hugeBody = JSON.stringify({ events: [{ event: 'app_open', module: 'case', pad: 'x'.repeat(9000) }] });
     const req = new Request('https://solicarta.org/api/event', {
       method: 'POST',
       headers: { Origin: 'https://solicarta.org', 'Content-Type': 'application/json' },
@@ -139,7 +145,7 @@ describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
     expect(res.status).toBe(413);
   });
 
-  it('uses env.DB.batch() and strictly enforces field whitelist & Zero-PII', async () => {
+  it('uses env.DB.batch(), whitelists case funnel events, scrubs scenario_id/PII, and drops invalid or legacy events', async () => {
     const { db, batchCalls, runCalls } = createMockDb();
     const env = createMockEnv({ DB: db });
     const nowIso = new Date().toISOString();
@@ -149,27 +155,22 @@ describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
       headers: { Origin: 'https://solicarta.org', 'Content-Type': 'application/json' },
       body: JSON.stringify({
         events: [
-          {
-            ts: nowIso,
-            event: 'card_shown',
-            module: 'emergency',
-            scenario_id: 'medical_triage:card_poisoning',
-            lang: 'ru',
-            app_version: '0.1.0',
-            pii_name: 'Secret Name',
-            passport: 'AB123456'
-          },
-          {
-            ts: '2099-01-01T00:00:00.000Z',
-            event: 'feedback',
-            module: 'emergency',
-            scenario_id: 'John Doe PII',
-            outcome: 'yes',
-            lang: 'es',
-            app_version: 'evil<script>'
-          },
-          { event: 'feedback', module: 'emergency', outcome: 'hacked_text', lang: 'en' },
-          { event: 'unknown_event', module: 'emergency', lang: 'en' }
+          { ts: nowIso, event: 'app_open', module: 'case', scenario_id: 'John Doe PII', lang: 'ru', app_version: '0.1.0', passport: 'AB123' },
+          { ts: nowIso, event: 'case_start', module: 'case', outcome: 'new', lang: 'es', app_version: '0.1.0' },
+          { ts: nowIso, event: 'case_start', module: 'case', outcome: 'restore', lang: 'uk', app_version: '0.1.0' },
+          { ts: nowIso, event: 'step_view', module: 'case', step_id: 'step_3', outcome: 'leak', lang: 'ar', app_version: '0.1.0' },
+          { ts: nowIso, event: 'case_export', module: 'case', outcome: 'html', lang: 'fr', app_version: '0.1.0' },
+          { ts: '2099-01-01T00:00:00.000Z', event: 'feedback', module: 'case', outcome: 'yes', lang: 'en', app_version: 'evil<script>' },
+          // Dropped events: legacy names, wrong module, invalid step_id, invalid outcomes
+          { event: 'scenario_start', module: 'case', lang: 'en' },
+          { event: 'card_shown', module: 'case', lang: 'en' },
+          { event: 'officer_reply', module: 'case', outcome: 'show_id', lang: 'en' },
+          { event: 'app_open', module: 'other', lang: 'en' },
+          { event: 'step_view', module: 'case', step_id: 'step_9', lang: 'en' },
+          { event: 'step_view', module: 'case', lang: 'en' },
+          { event: 'case_start', module: 'case', outcome: 'hacked', lang: 'en' },
+          { event: 'case_export', module: 'case', outcome: 'docx', lang: 'en' },
+          { event: 'feedback', module: 'case', outcome: 'maybe', lang: 'en' }
         ]
       })
     });
@@ -177,60 +178,59 @@ describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
     const res = await worker.fetch(req, env);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { ok: boolean; accepted: number; dropped: number; stored: boolean };
-    expect(body).toEqual({ ok: true, accepted: 2, dropped: 2, stored: true });
+    expect(body).toEqual({ ok: true, accepted: 6, dropped: 9, stored: true });
 
-    // Must use a single env.DB.batch() call, zero per-row .run() calls
     expect(runCalls.length).toBe(0);
     expect(batchCalls.length).toBe(1);
-    expect(batchCalls[0].length).toBe(2);
+    expect(batchCalls[0].length).toBe(6);
 
-    // Event 1 preserves valid whitelisted values
-    expect(batchCalls[0][0].params.slice(1)).toEqual([
-      'card_shown',
-      'emergency',
-      'medical_triage:card_poisoning',
-      '',
-      '',
-      'ru',
-      '0.1.0'
-    ]);
-    // Event 2 scrubs PII scenario_id, invalid version, and future timestamp
-    expect(batchCalls[0][1].params.slice(1)).toEqual([
-      'feedback',
-      'emergency',
-      '',
-      '',
-      'yes',
-      'es',
-      '0.1.0'
-    ]);
-    expect(Date.parse(String(batchCalls[0][1].params[0]))).toBeLessThan(Date.now() + 10_000);
+    expect(batchCalls[0][0].params.slice(1)).toEqual(['app_open', 'case', '', '', '', 'ru', '0.1.0']);
+    expect(batchCalls[0][1].params.slice(1)).toEqual(['case_start', 'case', '', '', 'new', 'es', '0.1.0']);
+    expect(batchCalls[0][2].params.slice(1)).toEqual(['case_start', 'case', '', '', 'restore', 'uk', '0.1.0']);
+    expect(batchCalls[0][3].params.slice(1)).toEqual(['step_view', 'case', '', 'step_3', '', 'ar', '0.1.0']);
+    expect(batchCalls[0][4].params.slice(1)).toEqual(['case_export', 'case', '', '', 'html', 'fr', '0.1.0']);
+    expect(batchCalls[0][5].params.slice(1)).toEqual(['feedback', 'case', '', '', 'yes', 'en', '0.1.0']);
+    expect(Date.parse(String(batchCalls[0][5].params[0]))).toBeLessThan(Date.now() + 10_000);
   });
 
-  it('aggregates /api/stats via DB.batch() and serves Cloudflare Cache API HIT for 5 min', async () => {
+  it('aggregates /api/stats for the case funnel via DB.batch() and serves 5-min Edge Cache HIT', async () => {
     const cacheMock = installMockEdgeCache();
     restoreCache = cacheMock.restore;
 
     const { db, batchCalls } = createMockDb([
       {
         results: [
-          { event: 'app_open', count: 100 },
-          { event: 'scenario_start', count: 60 },
-          { event: 'card_shown', count: 45 },
-          { event: 'feedback', count: 20 },
-          { event: 'case_export', count: 8 }
+          { event: 'app_open', count: 120 },
+          { event: 'case_start', count: 50 },
+          { event: 'step_view', count: 140 },
+          { event: 'case_export', count: 25 },
+          { event: 'feedback', count: 10 }
         ]
       },
       {
         results: [
-          { outcome: 'yes', count: 14 },
-          { outcome: 'partial', count: 4 },
-          { outcome: 'no', count: 2 }
+          { outcome: 'yes', count: 7 },
+          { outcome: 'partial', count: 2 },
+          { outcome: 'no', count: 1 }
         ]
       },
-      { results: [{ lang: 'ru', opens: 70, cards: 30, total: 140 }] },
-      { results: [{ scenario: 'medical_triage', starts: 30, cards: 25, helped: 10, feedback_total: 12 }] },
-      { results: [{ day: '2026-12-25', opens: 12, cards: 6 }] }
+      { results: [{ lang: 'ru', opens: 60, exports: 14, total: 150 }] },
+      {
+        results: [
+          { step_id: 'step_1', views: 50 },
+          { step_id: 'step_2', views: 40 },
+          { step_id: 'step_3', views: 30 },
+          { step_id: 'step_4', views: 20 }
+        ]
+      },
+      {
+        results: [
+          { format: 'pdf', count: 12 },
+          { format: 'html', count: 8 },
+          { format: 'backup', count: 5 }
+        ]
+      },
+      { results: [{ day: '2026-12-26', opens: 18, exports: 4 }] }
     ]);
     const env = createMockEnv({ DB: db });
 
@@ -238,30 +238,39 @@ describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
     expect(res1.status).toBe(200);
     expect(res1.headers.get('X-Stats-Cache')).toBe('MISS');
     expect(res1.headers.get('Cache-Control')).toContain('max-age=300');
-    const json1 = (await res1.json()) as {
-      status: string;
-      funnel: { app_open: number; card_shown: number };
-      feedback: { helped_pct: number; strict_yes_pct: number };
-    };
+    const json1 = (await res1.json()) as PublicStatsPayload;
     expect(json1.status).toBe('ok');
-    expect(json1.funnel.app_open).toBe(100);
+    expect(json1.funnel).toEqual({
+      app_open: 120,
+      case_start: 50,
+      step_view: 140,
+      case_export: 25,
+      feedback: 10
+    });
     expect(json1.feedback.helped_pct).toBe(90);
     expect(json1.feedback.strict_yes_pct).toBe(70);
+    expect(json1.by_step).toHaveLength(4);
+    expect(json1.by_export).toEqual([
+      { format: 'pdf', count: 12 },
+      { format: 'html', count: 8 },
+      { format: 'backup', count: 5 }
+    ]);
+    expect(json1.by_lang).toEqual([{ lang: 'ru', opens: 60, exports: 14, total: 150 }]);
+    expect(json1.daily).toEqual([{ day: '2026-12-26', opens: 18, exports: 4 }]);
     expect(batchCalls.length).toBe(1);
 
-    // Repeat with different random query param -> still hits canonical cache key, 0 extra DB calls!
     const res2 = await worker.fetch(new Request('https://solicarta.org/api/stats?window=30d&bust=999'), env);
     expect(res2.status).toBe(200);
     expect(res2.headers.get('X-Stats-Cache')).toBe('HIT');
     expect(batchCalls.length).toBe(1);
   });
 
-  it('protects /api/stats/detail with STATS_SECRET (503 unconfigured, 401 wrong, 200 valid)', async () => {
+  it('protects /api/stats/detail with STATS_SECRET (503, 401, 200) and returns case detail payload', async () => {
     const { db } = createMockDb([
-      { results: [{ total_rows: 42, first_ts: '2026-12-01T00:00:00Z', last_ts: '2026-12-25T12:00:00Z' }] },
-      { results: [{ scenario_id: 'police_hate:card_hate', event: 'card_shown', count: 7 }] },
-      { results: [{ outcome: 'call_interpreter', count: 5 }] },
-      { results: [{ app_version: '0.1.0', count: 42 }] }
+      { results: [{ total_rows: 84, first_ts: '2026-12-01T00:00:00Z', last_ts: '2026-12-26T12:00:00Z' }] },
+      { results: [{ format: 'html', count: 14 }, { format: 'pdf', count: 10 }] },
+      { results: [{ step_id: 'step_1', count: 30 }, { step_id: 'step_4', count: 18 }] },
+      { results: [{ app_version: '0.1.0', count: 84 }] }
     ]);
 
     const unconfRes = await worker.fetch(
@@ -289,9 +298,18 @@ describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
     );
     expect(okRes.status).toBe(200);
     expect(okRes.headers.get('Cache-Control')).toContain('no-store');
-    const detail = (await okRes.json()) as { status: string; totals: { total_rows: number } };
+    const detail = (await okRes.json()) as DetailedStatsPayload;
     expect(detail.status).toBe('ok');
-    expect(detail.totals.total_rows).toBe(42);
+    expect(detail.totals.total_rows).toBe(84);
+    expect(detail.exports_by_format).toEqual([
+      { format: 'html', count: 14 },
+      { format: 'pdf', count: 10 }
+    ]);
+    expect(detail.steps).toEqual([
+      { step_id: 'step_1', count: 30 },
+      { step_id: 'step_4', count: 18 }
+    ]);
+    expect(detail.versions).toEqual([{ app_version: '0.1.0', count: 84 }]);
   });
 
   it('returns 404 JSON for unknown /api/* routes and serves SPA for /stats', async () => {
@@ -306,10 +324,10 @@ describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
 
   it('chunks client telemetry queue safely below the 8 KB Worker limit', () => {
     const bigQueue: TelemetryEvent[] = Array.from({ length: 50 }, () => ({
-      ts: '2026-12-25T12:00:00.000Z',
-      event: 'card_shown',
-      module: 'emergency',
-      scenario_id: 'medical_triage:card_poisoning',
+      ts: '2026-12-26T12:00:00.000Z',
+      event: 'step_view',
+      module: 'case',
+      step_id: 'step_2',
       lang: 'ru',
       app_version: '0.1.0'
     }));
@@ -319,7 +337,7 @@ describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
     expect(new TextEncoder().encode(body).byteLength).toBeLessThan(8192);
   });
 
-  it('whitelists uk, ar, fr alongside en, es, ru and normalizes unknown langs to en', async () => {
+  it('whitelists ar, en, es, fr, ru, uk and normalizes unknown langs to en', async () => {
     const { db, batchCalls } = createMockDb();
     const env = createMockEnv({ DB: db });
     const req = new Request('https://solicarta.org/api/event', {
@@ -327,10 +345,10 @@ describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
       headers: { Origin: 'https://solicarta.org', 'Content-Type': 'application/json' },
       body: JSON.stringify({
         events: [
-          { event: 'app_open', module: 'emergency', lang: 'uk' },
-          { event: 'app_open', module: 'emergency', lang: 'ar' },
-          { event: 'app_open', module: 'emergency', lang: 'fr' },
-          { event: 'app_open', module: 'emergency', lang: 'de' }
+          { event: 'app_open', module: 'case', lang: 'uk' },
+          { event: 'app_open', module: 'case', lang: 'ar' },
+          { event: 'app_open', module: 'case', lang: 'fr' },
+          { event: 'app_open', module: 'case', lang: 'de' }
         ]
       })
     });
@@ -339,67 +357,5 @@ describe('Sprint 4 Hardened Telemetry Worker & Beacon', () => {
     expect(batchCalls.length).toBe(1);
     const langs = batchCalls[0].map((q) => q.params[6]);
     expect(langs).toEqual(['uk', 'ar', 'fr', 'en']);
-  });
-  it('whitelists every single card branch across all 6 scenarios and bridge combos without dropping', async () => {
-    const { db, batchCalls } = createMockDb();
-    const env = createMockEnv({ DB: db });
-
-    const allTags: string[] = [];
-    for (const sc of SCENARIOS) {
-      for (const cardId of Object.keys(sc.cards)) {
-        allTags.push(`${sc.id}:${cardId}`);
-      }
-    }
-    for (const rec of BRIDGE_CONFIG.recipients) {
-      for (const urg of BRIDGE_CONFIG.urgencies) {
-        allTags.push(`bridge:${rec.id}:${urg.id}`);
-      }
-    }
-    expect(allTags.length).toBe(29 + 12);
-
-    // Send in chunks of 25 (below MAX_BATCH_EVENTS = 30)
-    const savedTags: string[] = [];
-    for (let i = 0; i < allTags.length; i += 25) {
-      const chunk = allTags.slice(i, i + 25);
-      const req = new Request('https://solicarta.org/api/event', {
-        method: 'POST',
-        headers: { Origin: 'https://solicarta.org', 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          events: chunk.map((tag) => ({
-            event: 'card_shown',
-            module: 'emergency',
-            scenario_id: tag,
-            lang: 'es',
-            app_version: '0.1.0'
-          }))
-        })
-      });
-      const res = await worker.fetch(req, env);
-      expect(res.status).toBe(200);
-      const body = (await res.json()) as { accepted: number; dropped: number };
-      expect(body.accepted).toBe(chunk.length);
-      expect(body.dropped).toBe(0);
-    }
-
-    for (const call of batchCalls) {
-      for (const q of call) savedTags.push(String(q.params[3]));
-    }
-    expect(savedTags).toEqual(allTags);
-
-    // Reject unknown/invented sub-card tags (scrubbed to empty string)
-    const fakeReq = new Request('https://solicarta.org/api/event', {
-      method: 'POST',
-      headers: { Origin: 'https://solicarta.org', 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        events: [
-          { event: 'card_shown', module: 'emergency', scenario_id: 'medical_triage:card_invented', lang: 'es' },
-          { event: 'card_shown', module: 'emergency', scenario_id: 'bridge:unknown:high', lang: 'es' }
-        ]
-      })
-    });
-    const fakeRes = await worker.fetch(fakeReq, env);
-    expect(fakeRes.status).toBe(200);
-    const lastBatch = batchCalls[batchCalls.length - 1];
-    expect(lastBatch.map((q) => q.params[3])).toEqual(['', '']);
   });
 });

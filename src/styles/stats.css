@@ -359,7 +359,7 @@
   background: #93c5fd;
 }
 
-.stats-dot-cards {
+.stats-dot-exports {
   background: var(--sc-navy);
 }
 
@@ -429,7 +429,7 @@
   background: #93c5fd;
 }
 
-.stats-col-cards {
+.stats-col-exports {
   background: var(--sc-navy);
 }
 

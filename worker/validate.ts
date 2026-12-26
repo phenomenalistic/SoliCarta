@@ -6,84 +6,18 @@ const MAX_FUTURE_MS = 5 * 60 * 1000;
 
 const ALLOWED_EVENTS = new Set<SanitizedEvent['event']>([
   'app_open',
-  'scenario_start',
-  'card_shown',
-  'officer_reply',
-  'feedback',
-  'case_export'
+  'case_start',
+  'step_view',
+  'case_export',
+  'feedback'
 ]);
-
-const ALLOWED_MODULES = new Set<SanitizedEvent['module']>(['emergency', 'case']);
-const ALLOWED_LANGS = new Set(['en', 'es', 'ru', 'uk', 'ar', 'fr']);
-const ALLOWED_SCENARIO_CARDS: Record<string, ReadonlySet<string>> = {
-  medical_triage: new Set([
-    'card_acute',
-    'card_allergy',
-    'card_pregnancy',
-    'card_poisoning',
-    'card_fever',
-    'card_chronic_meds',
-    'card_dental',
-    'card_mental'
-  ]),
-  medical_injury: new Set(['card_injury', 'card_accident', 'card_sexual']),
-  police_threats: new Set([
-    'card_assault',
-    'card_threats',
-    'card_domestic',
-    'card_theft',
-    'card_id_check'
-  ]),
-  police_hate: new Set(['card_hate', 'card_housing_discrim', 'card_health_discrim']),
-  shelter_conflict: new Set([
-    'card_intimidation',
-    'card_noise',
-    'card_conditions',
-    'card_staff_transfer'
-  ]),
-  docs_access: new Set([
-    'card_no_sip',
-    'card_health_center',
-    'card_asylum_doc',
-    'card_empadronamiento',
-    'card_bank',
-    'card_work_transit'
-  ])
-};
-const ALLOWED_BRIDGE_RECIPIENTS = new Set(['medical', 'police', 'shelter', 'office']);
-const ALLOWED_BRIDGE_URGENCIES = new Set(['critical', 'high', 'medium']);
+const ALLOWED_MODULES = new Set<SanitizedEvent['module']>(['case']);
+const ALLOWED_LANGS = new Set(['ar', 'en', 'es', 'fr', 'ru', 'uk']);
+const ALLOWED_STEPS = new Set(['step_1', 'step_2', 'step_3', 'step_4']);
+const ALLOWED_CASE_START = new Set(['new', 'restore']);
+const ALLOWED_CASE_EXPORT = new Set(['pdf', 'html', 'backup']);
 const ALLOWED_FEEDBACK = new Set(['yes', 'partial', 'no']);
-const ALLOWED_REPLIES = new Set([
-  'show_id',
-  'wait_triage',
-  'follow_me',
-  'call_interpreter',
-  'need_report',
-  'urgent_now'
-]);
-
-const SCENARIO_TAG_RE = /^[a-z0-9_]+(?::[a-z0-9_]+){0,2}$/;
-const STEP_ID_RE = /^[a-z0-9_:-]{1,40}$/;
 const SEMVER_RE = /^\d{1,2}\.\d{1,2}\.\d{1,2}$/;
-
-function sanitizeScenarioId(raw: unknown): string {
-  if (typeof raw !== 'string' || raw.length === 0 || raw.length > 64) return '';
-  if (!SCENARIO_TAG_RE.test(raw)) return '';
-  const parts = raw.split(':');
-  const [root, sub, sub2] = parts;
-  if (root === 'bridge') {
-    if (parts.length === 1) return raw;
-    if (parts.length === 3 && ALLOWED_BRIDGE_RECIPIENTS.has(sub) && ALLOWED_BRIDGE_URGENCIES.has(sub2)) {
-      return raw;
-    }
-    return '';
-  }
-  const cards = ALLOWED_SCENARIO_CARDS[root];
-  if (!cards) return '';
-  if (parts.length === 1) return raw;
-  if (parts.length === 2 && cards.has(sub)) return raw;
-  return '';
-}
 
 function sanitizeTimestamp(raw: unknown, nowMs: number): string {
   if (typeof raw === 'string' && raw.length <= 36) {
@@ -108,35 +42,43 @@ export function sanitizeEvents(
   for (const item of rawList) {
     if (!item || typeof item !== 'object') continue;
     const rec = item as Record<string, unknown>;
+
     const event =
       typeof rec.event === 'string' && ALLOWED_EVENTS.has(rec.event as SanitizedEvent['event'])
         ? (rec.event as SanitizedEvent['event'])
         : null;
     if (!event) continue;
 
-    const module =
-      typeof rec.module === 'string' && ALLOWED_MODULES.has(rec.module as SanitizedEvent['module'])
-        ? (rec.module as SanitizedEvent['module'])
-        : 'emergency';
+    if (typeof rec.module !== 'string' || !ALLOWED_MODULES.has(rec.module as SanitizedEvent['module'])) {
+      continue;
+    }
 
+    let step_id = '';
     let outcome = '';
-    if (event === 'feedback') {
+
+    if (event === 'case_start') {
+      if (typeof rec.outcome !== 'string' || !ALLOWED_CASE_START.has(rec.outcome)) continue;
+      outcome = rec.outcome;
+    } else if (event === 'step_view') {
+      if (typeof rec.step_id !== 'string' || !ALLOWED_STEPS.has(rec.step_id)) continue;
+      step_id = rec.step_id;
+    } else if (event === 'case_export') {
+      if (typeof rec.outcome !== 'string' || !ALLOWED_CASE_EXPORT.has(rec.outcome)) continue;
+      outcome = rec.outcome;
+    } else if (event === 'feedback') {
       if (typeof rec.outcome !== 'string' || !ALLOWED_FEEDBACK.has(rec.outcome)) continue;
       outcome = rec.outcome;
-    } else if (event === 'officer_reply') {
-      outcome = typeof rec.outcome === 'string' && ALLOWED_REPLIES.has(rec.outcome) ? rec.outcome : '';
     }
 
     const lang = typeof rec.lang === 'string' && ALLOWED_LANGS.has(rec.lang) ? rec.lang : 'en';
     const app_version =
       typeof rec.app_version === 'string' && SEMVER_RE.test(rec.app_version) ? rec.app_version : '0.1.0';
-    const step_id = typeof rec.step_id === 'string' && STEP_ID_RE.test(rec.step_id) ? rec.step_id : '';
 
     clean.push({
       ts: sanitizeTimestamp(rec.ts, nowMs),
       event,
-      module,
-      scenario_id: sanitizeScenarioId(rec.scenario_id),
+      module: 'case',
+      scenario_id: '',
       step_id,
       outcome,
       lang,

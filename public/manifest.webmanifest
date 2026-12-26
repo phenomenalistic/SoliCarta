@@ -1,7 +1,7 @@
 {
   "name": "SoliCarta",
   "short_name": "SoliCarta",
-  "description": "SoliCarta — Comunicación clara en emergencias y trámites",
+  "description": "SoliCarta — Preparación privada de tu expediente de asilo",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

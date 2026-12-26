@@ -2,21 +2,12 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { IconKey, IconLock } from '../../ui/Icons';
-import type { DetailedStats, StatsWindow } from './types';
+import { getExportFormatKey, getStepTitleKey, type DetailedStats, type StatsWindow } from './types';
 
 interface Props {
   lang: Lang;
   win: StatsWindow;
 }
-
-const REPLY_IDS = new Set([
-  'show_id',
-  'wait_triage',
-  'follow_me',
-  'call_interpreter',
-  'need_report',
-  'urgent_now'
-]);
 
 export function StatsDetailPanel({ lang, win }: Props) {
   const [open, setOpen] = useState(false);
@@ -124,34 +115,39 @@ export function StatsDetailPanel({ lang, win }: Props) {
               </div>
 
               <div className="stats-detail-group">
-                <h3>{t(lang, 'stats.detail.subcards')}</h3>
-                {detail.subcards.length === 0 ? (
+                <h3>{t(lang, 'stats.detail.exportsByFormat')}</h3>
+                {detail.exports_by_format.length === 0 ? (
                   <p className="stats-empty-inline">{t(lang, 'stats.detail.noRows')}</p>
                 ) : (
                   <ul className="stats-kv-list">
-                    {detail.subcards.slice(0, 30).map((row) => (
-                      <li key={`${row.scenario_id}-${row.event}`}>
-                        <code dir="ltr">{row.scenario_id}</code>
-                        <span className="stats-muted-meta">{row.event}</span>
-                        <strong>{row.count.toLocaleString(lang)}</strong>
-                      </li>
-                    ))}
+                    {detail.exports_by_format.map((row) => {
+                      const fmtKey = getExportFormatKey(row.format);
+                      return (
+                        <li key={row.format}>
+                          <span>{fmtKey ? t(lang, fmtKey) : row.format}</span>
+                          <strong>{row.count.toLocaleString(lang)}</strong>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>
 
               <div className="stats-detail-group">
-                <h3>{t(lang, 'stats.detail.replies')}</h3>
-                {detail.officer_replies.length === 0 ? (
+                <h3>{t(lang, 'stats.detail.steps')}</h3>
+                {detail.steps.length === 0 ? (
                   <p className="stats-empty-inline">{t(lang, 'stats.detail.noRows')}</p>
                 ) : (
                   <ul className="stats-kv-list">
-                    {detail.officer_replies.map((row) => (
-                      <li key={row.outcome}>
-                        <span>{REPLY_IDS.has(row.outcome) ? t(lang, `reply.${row.outcome}`) : row.outcome}</span>
-                        <strong>{row.count.toLocaleString(lang)}</strong>
-                      </li>
-                    ))}
+                    {detail.steps.map((row) => {
+                      const stepKey = getStepTitleKey(row.step_id);
+                      return (
+                        <li key={row.step_id}>
+                          <span>{stepKey ? t(lang, stepKey) : row.step_id}</span>
+                          <strong>{row.count.toLocaleString(lang)}</strong>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>

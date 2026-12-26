@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { loadDictionary } from '../src/engine/content';
+import { loadDictionary, tEs } from '../src/engine/content';
 import {
   bytesToBase64,
   decryptEnvelopeWithPin,
@@ -375,5 +375,8 @@ describe('Standalone Bilingual Lawyer HTML Dossier & XSS Protection', () => {
     // ep-early sorted first -> #1 (2025-05-01); ep-late sorted second -> #2 (2025-11-10)
     expect(html).toContain('#1 (2025-05-01)');
     expect(html).toContain('#2 (2025-11-10)');
+    expect(html).toContain(tEs('case.print.disclaimer'));
+    expect(html).not.toContain('case.print.disclaimer');
+    expect(html).not.toContain('card.disclaimer');
   });
 });

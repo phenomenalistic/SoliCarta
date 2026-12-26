@@ -7,11 +7,10 @@ export interface PublicStats {
   generated_at: string;
   funnel: {
     app_open: number;
-    scenario_start: number;
-    card_shown: number;
-    officer_reply: number;
-    feedback: number;
+    case_start: number;
+    step_view: number;
     case_export: number;
+    feedback: number;
   };
   feedback: {
     yes: number;
@@ -21,15 +20,10 @@ export interface PublicStats {
     helped_pct: number | null;
     strict_yes_pct: number | null;
   };
-  by_lang: Array<{ lang: string; opens: number; cards: number; total: number }>;
-  by_scenario: Array<{
-    scenario: string;
-    starts: number;
-    cards: number;
-    helped: number;
-    feedback_total: number;
-  }>;
-  daily: Array<{ day: string; opens: number; cards: number }>;
+  by_lang: Array<{ lang: string; opens: number; exports: number; total: number }>;
+  by_step: Array<{ step_id: string; views: number }>;
+  by_export: Array<{ format: string; count: number }>;
+  daily: Array<{ day: string; opens: number; exports: number }>;
 }
 
 export interface DetailedStats {
@@ -37,23 +31,30 @@ export interface DetailedStats {
   window: StatsWindow;
   generated_at: string;
   totals: { total_rows: number; first_ts: string | null; last_ts: string | null };
-  subcards: Array<{ scenario_id: string; event: string; count: number }>;
-  officer_replies: Array<{ outcome: string; count: number }>;
+  exports_by_format: Array<{ format: string; count: number }>;
+  steps: Array<{ step_id: string; count: number }>;
   versions: Array<{ app_version: string; count: number }>;
 }
 
-const SCENARIO_TITLE_KEYS: Record<string, string> = {
-  medical_triage: 'scenario.medical_triage.title',
-  medical_injury: 'scenario.medical_injury.title',
-  police_threats: 'scenario.police_threats.title',
-  police_hate: 'scenario.police_hate.title',
-  shelter_conflict: 'scenario.shelter_conflict.title',
-  docs_access: 'scenario.docs_access.title',
-  bridge: 'home.bridgeTitle'
+const STEP_TITLE_KEYS: Record<string, string> = {
+  step_1: 'case.steps.1',
+  step_2: 'case.steps.2',
+  step_3: 'case.steps.3',
+  step_4: 'case.steps.4'
 };
 
-export function getScenarioTitleKey(id: string): string | null {
-  return SCENARIO_TITLE_KEYS[id] ?? null;
+const EXPORT_FORMAT_KEYS: Record<string, string> = {
+  pdf: 'stats.exports.pdf',
+  html: 'stats.exports.html',
+  backup: 'stats.exports.backup'
+};
+
+export function getStepTitleKey(stepId: string): string | null {
+  return STEP_TITLE_KEYS[stepId] ?? null;
+}
+
+export function getExportFormatKey(format: string): string | null {
+  return EXPORT_FORMAT_KEYS[format] ?? null;
 }
 
 export function safePct(part: number, whole: number): number {
