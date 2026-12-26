@@ -8,6 +8,7 @@ import {
   STATE_PROTECTION_MODES,
   type CaseGrounds
 } from './schema';
+import { SogiescSection } from './SogiescSection';
 
 interface Props {
   lang: Lang;
@@ -20,6 +21,9 @@ function toggleItem<T extends string>(list: T[], item: T): T[] {
 }
 
 export function StepGrounds({ lang, grounds, onChange }: Props) {
+  const showSogiesc =
+    grounds.categories.includes('psg_lgtbi') || grounds.categories.includes('psg_gender');
+
   return (
     <div className="case-step-card">
       <h2 className="case-step-title">{t(lang, 'case.grounds.title')}</h2>
@@ -58,6 +62,8 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
             })}
           </div>
         </fieldset>
+
+        {showSogiesc && <SogiescSection lang={lang} grounds={grounds} onChange={onChange} />}
 
         <fieldset className="case-fieldset">
           <legend>{t(lang, 'case.grounds.persecutorLabel')}</legend>
@@ -105,6 +111,16 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
           </div>
         </fieldset>
 
+        <label>
+          {t(lang, 'case.grounds.surPlace')}
+          <textarea
+            rows={3}
+            value={grounds.surPlaceDetails}
+            onChange={(e) => onChange({ ...grounds, surPlaceDetails: e.target.value })}
+            placeholder={t(lang, 'case.grounds.surPlacePh')}
+          />
+        </label>
+
         <fieldset className="case-fieldset">
           <legend>{t(lang, 'case.grounds.protectionModeLabel')} *</legend>
           <div className="case-radio-stack">
@@ -128,7 +144,7 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
         <label>
           {t(lang, 'case.grounds.protectionDetails')} *
           <textarea
-            rows={4}
+            rows={3}
             value={grounds.stateProtectionDetails}
             onChange={(e) => onChange({ ...grounds, stateProtectionDetails: e.target.value })}
             placeholder={t(lang, 'case.grounds.protectionDetailsPh')}
@@ -142,6 +158,16 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
             value={grounds.internalFlightReason}
             onChange={(e) => onChange({ ...grounds, internalFlightReason: e.target.value })}
             placeholder={t(lang, 'case.grounds.internalFlightPh')}
+          />
+        </label>
+
+        <label>
+          {t(lang, 'case.grounds.returnFear')} *
+          <textarea
+            rows={4}
+            value={grounds.returnFearDetails}
+            onChange={(e) => onChange({ ...grounds, returnFearDetails: e.target.value })}
+            placeholder={t(lang, 'case.grounds.returnFearPh')}
           />
         </label>
       </div>

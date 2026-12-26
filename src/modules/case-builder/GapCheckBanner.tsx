@@ -8,11 +8,18 @@ interface Props {
   lang: Lang;
   analysis: GapAnalysis;
   compact?: boolean;
+  defaultOpen?: boolean;
   onJumpToStep: (step: WizardStep) => void;
 }
 
-export function GapCheckBanner({ lang, analysis, compact = false, onJumpToStep }: Props) {
-  const [open, setOpen] = useState(false);
+export function GapCheckBanner({
+  lang,
+  analysis,
+  compact = false,
+  defaultOpen = false,
+  onJumpToStep
+}: Props) {
+  const [open, setOpen] = useState(defaultOpen);
   const { gaps, criticalCount, scorePct } = analysis;
   const isClean = gaps.length === 0;
 

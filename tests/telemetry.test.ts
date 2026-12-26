@@ -159,6 +159,7 @@ describe('Hardened Case-Builder Telemetry Worker & Beacon', () => {
           { ts: nowIso, event: 'case_start', module: 'case', outcome: 'new', lang: 'es', app_version: '0.1.0' },
           { ts: nowIso, event: 'case_start', module: 'case', outcome: 'restore', lang: 'uk', app_version: '0.1.0' },
           { ts: nowIso, event: 'step_view', module: 'case', step_id: 'step_3', outcome: 'leak', lang: 'ar', app_version: '0.1.0' },
+          { ts: nowIso, event: 'step_view', module: 'case', step_id: 'step_5', lang: 'es', app_version: '0.1.0' },
           { ts: nowIso, event: 'case_export', module: 'case', outcome: 'html', lang: 'fr', app_version: '0.1.0' },
           { ts: '2099-01-01T00:00:00.000Z', event: 'feedback', module: 'case', outcome: 'yes', lang: 'en', app_version: 'evil<script>' },
           // Dropped events: legacy names, wrong module, invalid step_id, invalid outcomes
@@ -178,19 +179,20 @@ describe('Hardened Case-Builder Telemetry Worker & Beacon', () => {
     const res = await worker.fetch(req, env);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { ok: boolean; accepted: number; dropped: number; stored: boolean };
-    expect(body).toEqual({ ok: true, accepted: 6, dropped: 9, stored: true });
+    expect(body).toEqual({ ok: true, accepted: 7, dropped: 9, stored: true });
 
     expect(runCalls.length).toBe(0);
     expect(batchCalls.length).toBe(1);
-    expect(batchCalls[0].length).toBe(6);
+    expect(batchCalls[0].length).toBe(7);
 
     expect(batchCalls[0][0].params.slice(1)).toEqual(['app_open', 'case', '', '', '', 'ru', '0.1.0']);
     expect(batchCalls[0][1].params.slice(1)).toEqual(['case_start', 'case', '', '', 'new', 'es', '0.1.0']);
     expect(batchCalls[0][2].params.slice(1)).toEqual(['case_start', 'case', '', '', 'restore', 'uk', '0.1.0']);
     expect(batchCalls[0][3].params.slice(1)).toEqual(['step_view', 'case', '', 'step_3', '', 'ar', '0.1.0']);
-    expect(batchCalls[0][4].params.slice(1)).toEqual(['case_export', 'case', '', '', 'html', 'fr', '0.1.0']);
-    expect(batchCalls[0][5].params.slice(1)).toEqual(['feedback', 'case', '', '', 'yes', 'en', '0.1.0']);
-    expect(Date.parse(String(batchCalls[0][5].params[0]))).toBeLessThan(Date.now() + 10_000);
+    expect(batchCalls[0][4].params.slice(1)).toEqual(['step_view', 'case', '', 'step_5', '', 'es', '0.1.0']);
+    expect(batchCalls[0][5].params.slice(1)).toEqual(['case_export', 'case', '', '', 'html', 'fr', '0.1.0']);
+    expect(batchCalls[0][6].params.slice(1)).toEqual(['feedback', 'case', '', '', 'yes', 'en', '0.1.0']);
+    expect(Date.parse(String(batchCalls[0][6].params[0]))).toBeLessThan(Date.now() + 10_000);
   });
 
   it('aggregates /api/stats for the case funnel via DB.batch() and serves 5-min Edge Cache HIT', async () => {
@@ -220,7 +222,8 @@ describe('Hardened Case-Builder Telemetry Worker & Beacon', () => {
           { step_id: 'step_1', views: 50 },
           { step_id: 'step_2', views: 40 },
           { step_id: 'step_3', views: 30 },
-          { step_id: 'step_4', views: 20 }
+          { step_id: 'step_4', views: 20 },
+          { step_id: 'step_5', views: 15 }
         ]
       },
       {
@@ -249,7 +252,7 @@ describe('Hardened Case-Builder Telemetry Worker & Beacon', () => {
     });
     expect(json1.feedback.helped_pct).toBe(90);
     expect(json1.feedback.strict_yes_pct).toBe(70);
-    expect(json1.by_step).toHaveLength(4);
+    expect(json1.by_step).toHaveLength(5);
     expect(json1.by_export).toEqual([
       { format: 'pdf', count: 12 },
       { format: 'html', count: 8 },

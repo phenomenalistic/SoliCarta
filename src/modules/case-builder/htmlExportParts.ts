@@ -57,10 +57,14 @@ h1{margin:4px 0 2px;font-size:20px}
 section{margin-block-end:18px}
 h2{font-size:16px;color:#0b2545;margin:0 0 8px;padding-block-end:4px;border-block-end:1px solid #cbd5e1}
 h3{font-size:14px;color:#0b2545;margin:12px 0 8px}
+.safeguards-box{border:1.5px solid #0b2545;border-inline-start:4px solid #0b2545;background:#f8fafc;border-radius:8px;padding:10px 12px;margin-block-end:12px}
+.safeguards-title{font-weight:700;color:#0b2545;margin-block-end:4px}
+.safeguards-box p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 16px;margin-block-end:8px}
 .grid span{color:#475569;font-size:13px}
 .blk{margin-block:8px}
 .blk p,.inc p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.src-line{font-size:13px;color:#334155}
 ul{margin:4px 0;padding-inline-start:20px}
 .inc{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-block-end:10px;break-inside:avoid}
 .inc-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-block-end:1px solid #e2e8f0;padding-block-end:4px;margin-block-end:6px}
@@ -98,18 +102,19 @@ export function renderAnnexHtml(
 ): string {
   if (data.attachments.length === 0) return '';
   const epIndex = buildEpisodeIndex(sortedIncidents);
-  const photos = data.attachments.filter((a) => a.mime === 'image/jpeg');
-  const pdfs = data.attachments.filter((a) => a.mime === 'application/pdf');
+  const numbered = data.attachments.map((att, idx) => ({ att, num: idx + 1 }));
+  const photos = numbered.filter(({ att }) => att.mime === 'image/jpeg');
+  const pdfs = numbered.filter(({ att }) => att.mime === 'application/pdf');
   const parts: string[] = [`<section><h2>${biHtml(lang, 'case.print.sec6')}</h2>`];
 
   if (photos.length > 0) {
     parts.push(`<h3>${biHtml(lang, 'case.print.photosSub')}</h3><div class="photo-grid">`);
-    photos.forEach((att, idx) => {
+    photos.forEach(({ att, num }) => {
       const raw = attachmentBytes[att.id];
       const title = escapeHtml(att.caption.trim() || biText(lang, 'case.attachments.untitled'));
       const epTag = formatEpisodeTag(lang, att, epIndex);
       const metaBits = [
-        `${biHtml(lang, 'case.print.annexItem')} #${idx + 1}`,
+        `${biHtml(lang, 'case.print.annexItem')} #${num}`,
         escapeHtml(att.createdAt.slice(0, 10)),
         escapeHtml(formatFileSize(att.sizeBytes)),
         epTag
@@ -132,18 +137,18 @@ export function renderAnnexHtml(
         `<th>${biHtml(lang, 'case.print.dateCol')}</th>` +
         `<th>${biHtml(lang, 'case.print.sizeCol')}</th><th>PDF</th></tr></thead><tbody>`
     );
-    pdfs.forEach((att, idx) => {
+    pdfs.forEach(({ att, num }) => {
       const raw = attachmentBytes[att.id];
       const label = escapeHtml(
         att.caption.trim() || att.fileName || biText(lang, 'case.attachments.untitled')
       );
       const epTag = formatEpisodeTag(lang, att, epIndex) || '—';
-      const dlName = safeDownloadName(att.fileName || att.caption || '', `anexo-${idx + 1}.pdf`);
+      const dlName = safeDownloadName(att.fileName || att.caption || '', `anexo-${num}.pdf`);
       const actionCell = raw
         ? `<a class="pdf-btn" href="data:application/pdf;base64,${bytesToBase64(raw)}" download="${escapeHtml(dlName)}">${biHtml(lang, 'case.print.downloadPdf')}</a>`
         : biHtml(lang, 'case.print.pdfAttachedNote');
       parts.push(
-        `<tr><td>PDF #${idx + 1}</td><td>${label}</td><td>${epTag}</td>` +
+        `<tr><td>${biHtml(lang, 'case.print.annexItem')} #${num} (PDF)</td><td>${label}</td><td>${epTag}</td>` +
           `<td>${escapeHtml(att.createdAt.slice(0, 10))}</td>` +
           `<td>${escapeHtml(formatFileSize(att.sizeBytes))}</td><td>${actionCell}</td></tr>`
       );

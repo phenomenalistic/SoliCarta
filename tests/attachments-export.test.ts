@@ -276,23 +276,35 @@ describe('Standalone Bilingual Lawyer HTML Dossier & XSS Protection', () => {
     const data = createEmptyCase();
     data.profile = {
       fullNameOrAlias: `Alice ${xss1}`,
+      chosenNameOrPronouns: `Sasha (they) ${xss2}`,
       nationality: `Country ${xss2}`,
       dob: '1995-01-01',
       spainEntryDate: '2026-01-20',
       docStatus: 'hoja_blanca',
       nieOrExp: xss3,
       cityInSpain: `Madrid ${xss1}`,
+      notificationAddress: `Calle Sol 5 ${xss3}`,
+      familySummary: `Partner in Madrid ${xss1}`,
+      travelRoute: `Via Warsaw ${xss2}`,
+      schengenVisaCountry: `Poland ${xss1}`,
+      delayReason: `Cita queue ${xss2}`,
       interviewDate: '2026-04-01',
+      interviewLang: `Russian ${xss3}`,
+      interviewerGenderPref: 'female',
       vulnerabilityOrHealth: `Health ${xss2}`
     };
     data.grounds = {
-      categories: ['psg_lgtbi'],
+      categories: ['psg_lgtbi', 'race'],
       persecutorType: 'both',
       persecutorActors: ['police_security'],
       persecutionForms: ['threats_violence'],
       stateProtectionTried: 'yes_refused',
       stateProtectionDetails: `Refused protection ${xss1} ${xss3}`,
-      internalFlightReason: `No safe region ${xss2}`
+      internalFlightReason: `No safe region ${xss2}`,
+      surPlaceDetails: `New laws passed ${xss1}`,
+      returnFearDetails: `Risk of arrest upon return ${xss2} ${xss3}`,
+      sogiescTrajectory: `Lived in concealment ${xss1}`,
+      delayedDisclosureReason: `Trauma at arrival ${xss2}`
     };
     data.incidents = [
       {
@@ -303,7 +315,9 @@ describe('Standalone Bilingual Lawyer HTML Dossier & XSS Protection', () => {
         actor: `Officer ${xss1}`,
         facts: `Later threat ${xss3}`,
         policeResponse: `Denied ${xss1}`,
-        evidenceNote: `Note ${xss2}`
+        evidenceNote: `Note ${xss2}`,
+        sourceType: 'secondhand',
+        witnesses: `Witness Maria ${xss1}`
       },
       {
         id: 'ep-early',
@@ -313,9 +327,13 @@ describe('Standalone Bilingual Lawyer HTML Dossier & XSS Protection', () => {
         actor: 'Group',
         facts: 'Earlier assault incident with witnesses present at the scene.',
         policeResponse: 'No report accepted.',
-        evidenceNote: 'Clinic photo.'
+        evidenceNote: 'Clinic photo.',
+        sourceType: 'firsthand',
+        witnesses: 'Neighbor Ivan'
       }
     ];
+    data.evidence.cita_attempts = 'have';
+    data.missingEvidenceReason = `Cleared phone at border ${xss1} ${xss2}`;
     data.evidenceNotes = `Notes ${xss1} ${xss2}`;
     data.attachments = [
       {
@@ -378,5 +396,17 @@ describe('Standalone Bilingual Lawyer HTML Dossier & XSS Protection', () => {
     expect(html).toContain(tEs('case.print.disclaimer'));
     expect(html).not.toContain('case.print.disclaimer');
     expect(html).not.toContain('card.disclaimer');
+    // Sprint 10 fields included and escaped properly
+    expect(html).toContain('Garantías para la entrevista y vulnerabilidades');
+    expect(html).toContain(`Sasha (they) ${escapeHtml(xss2)}`);
+    expect(html).toContain(`Russian ${escapeHtml(xss3)}`);
+    expect(html).toContain(`Risk of arrest upon return ${escapeHtml(xss2)} ${escapeHtml(xss3)}`);
+    expect(html).toContain(`Lived in concealment ${escapeHtml(xss1)}`);
+    expect(html).toContain(`Witness Maria ${escapeHtml(xss1)}`);
+    expect(html).toContain('Conocido por terceros');
+    expect(html).toContain(`Cleared phone at border ${escapeHtml(xss1)} ${escapeHtml(xss2)}`);
+    expect(html).toContain('Justificación de documentos ausentes');
+    expect(html).toContain('Anexo / Приложение #2 (PDF)');
+
   });
 });

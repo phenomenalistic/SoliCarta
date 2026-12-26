@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconDownload, IconFileText, IconImage, IconPaperclip, IconTrash } from '../../ui/Icons';
+import { IconAlertTriangle, IconPaperclip } from '../../ui/Icons';
+import { AttachmentItemCard } from './AttachmentItemCard';
 import { sortIncidentsChronologically } from './gapChecker';
-import { formatFileSize, type AttachmentErrorCode } from './media';
+import type { AttachmentErrorCode } from './media';
 import { MAX_ATTACHMENTS, type AttachmentMeta, type Incident } from './schema';
 
 interface Props {
@@ -23,11 +24,6 @@ const ERR_KEYS: Record<AttachmentErrorCode, string> = {
   pdf_too_large: 'case.attachments.errPdfTooLarge',
   decode_failed: 'case.attachments.errDecode'
 };
-
-function shortSnippet(text: string): string {
-  const clean = text.trim().replace(/\s+/g, ' ');
-  return clean.length > 34 ? `${clean.slice(0, 33)}…` : clean;
-}
 
 export function AttachmentsSection({
   lang,
@@ -71,6 +67,14 @@ export function AttachmentsSection({
       </div>
       <p className="case-step-hint">{t(lang, 'case.attachments.hint')}</p>
 
+      <div className="attachment-stop-warning" role="note">
+        <IconAlertTriangle size={18} />
+        <div>
+          <strong>{t(lang, 'case.attachments.stopWarningTitle')}</strong>
+          <p>{t(lang, 'case.attachments.stopWarningBody')}</p>
+        </div>
+      </div>
+
       <input
         ref={inputRef}
         type="file"
@@ -98,90 +102,19 @@ export function AttachmentsSection({
         <p className="empty-msg attachment-empty">{t(lang, 'case.attachments.empty')}</p>
       ) : (
         <div className="attachment-list">
-          {attachments.map((att) => {
-            const isPdf = att.mime === 'application/pdf';
-            const previewUrl = previewUrls[att.id];
-            const validEpId = sortedIncidents.some((i) => i.id === att.episodeId)
-              ? (att.episodeId ?? '')
-              : '';
-            return (
-              <article key={att.id} className="attachment-card">
-                <div className="attachment-preview">
-                  {isPdf ? (
-                    <div className="attachment-pdf-thumb">
-                      <IconFileText size={24} />
-                      <span>PDF</span>
-                    </div>
-                  ) : previewUrl ? (
-                    <img
-                      src={previewUrl}
-                      alt={att.caption || t(lang, 'case.attachments.untitled')}
-                      className="attachment-img-thumb"
-                    />
-                  ) : (
-                    <div className="attachment-pdf-thumb">
-                      <IconImage size={24} />
-                    </div>
-                  )}
-                </div>
-
-                <div className="attachment-body">
-                  <div className="attachment-meta-row">
-                    <span>
-                      {att.createdAt.slice(0, 10)} · {formatFileSize(att.sizeBytes)}
-                      {isPdf && att.fileName ? ` · ${shortSnippet(att.fileName)}` : ''}
-                    </span>
-                    <div className="attachment-card-actions">
-                      {isPdf && (
-                        <button
-                          type="button"
-                          className="episode-action-btn"
-                          onClick={() => void onOpenPdf(att.id)}
-                        >
-                          <IconDownload size={13} />
-                          <span>{t(lang, 'case.attachments.openPdf')}</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        className="episode-action-btn is-danger"
-                        aria-label={t(lang, 'case.attachments.deleteBtn')}
-                        onClick={() => void onRemove(att.id)}
-                      >
-                        <IconTrash size={14} />
-                      </button>
-                    </div>
-                  </div>
-
-                  <label className="attachment-field">
-                    <span>{t(lang, 'case.attachments.captionLabel')}</span>
-                    <input
-                      value={att.caption}
-                      onChange={(e) => onUpdateMeta(att.id, { caption: e.target.value })}
-                      placeholder={t(lang, 'case.attachments.captionPh')}
-                    />
-                  </label>
-
-                  <label className="attachment-field">
-                    <span>{t(lang, 'case.attachments.episodeLabel')}</span>
-                    <select
-                      value={validEpId}
-                      onChange={(e) =>
-                        onUpdateMeta(att.id, { episodeId: e.target.value || undefined })
-                      }
-                    >
-                      <option value="">{t(lang, 'case.attachments.episodeNone')}</option>
-                      {sortedIncidents.map((inc, idx) => (
-                        <option key={inc.id} value={inc.id}>
-                          #{idx + 1} · {inc.date || '—'} · {shortSnippet(inc.place || inc.facts)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-              </article>
-            );
-          })}
+          {attachments.map((att, idx) => (
+            <AttachmentItemCard
+              key={att.id}
+              lang={lang}
+              att={att}
+              orderNumber={idx + 1}
+              previewUrl={previewUrls[att.id]}
+              sortedIncidents={sortedIncidents}
+              onUpdateMeta={onUpdateMeta}
+              onRemove={onRemove}
+              onOpenPdf={onOpenPdf}
+            />
+          ))}
         </div>
       )}
     </div>

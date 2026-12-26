@@ -40,7 +40,8 @@ const STEP_TITLE_KEYS: Record<string, string> = {
   step_1: 'case.steps.1',
   step_2: 'case.steps.2',
   step_3: 'case.steps.3',
-  step_4: 'case.steps.4'
+  step_4: 'case.steps.4',
+  step_5: 'stats.step.step_5'
 };
 
 const EXPORT_FORMAT_KEYS: Record<string, string> = {

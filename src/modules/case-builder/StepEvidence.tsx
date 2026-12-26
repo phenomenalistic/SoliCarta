@@ -2,45 +2,44 @@ import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { IconInfo } from '../../ui/Icons';
 import { AttachmentsSection } from './AttachmentsSection';
-import { CaseExportCard } from './CaseExportCard';
 import type { AttachmentErrorCode } from './media';
 import {
   EVIDENCE_ITEM_IDS,
   EVIDENCE_STATUSES,
   type AttachmentMeta,
-  type EncryptedEnvelope,
   type EvidenceItemId,
   type EvidenceMap,
   type EvidenceStatus,
   type Incident
 } from './schema';
-import type { PersistStatus } from './storage';
-import type { RestoreResult } from './useVaultController';
 
 interface Props {
   lang: Lang;
-  busy: boolean;
-  persistStatus: PersistStatus;
   evidence: EvidenceMap;
+  missingEvidenceReason: string;
   evidenceNotes: string;
   attachments: AttachmentMeta[];
   incidents: Incident[];
   previewUrls: Record<string, string>;
   onEvidenceChange: (next: EvidenceMap) => void;
+  onMissingReasonChange: (value: string) => void;
   onNotesChange: (notes: string) => void;
   onAddAttachments: (files: File[]) => Promise<AttachmentErrorCode | null>;
   onUpdateAttachmentMeta: (id: string, patch: { caption?: string; episodeId?: string }) => void;
   onRemoveAttachment: (id: string) => Promise<void>;
   onOpenPdfAttachment: (id: string) => Promise<void>;
-  onPrintPdf: () => void;
-  onDownloadHtmlDossier: () => Promise<void>;
-  onDownloadBackup: () => Promise<void>;
-  onRestoreBackup: (envelope: EncryptedEnvelope, pin: string) => Promise<RestoreResult>;
-  onWipeVault: () => Promise<void>;
 }
 
-export function StepEvidenceExport(props: Props) {
-  const { lang, evidence, evidenceNotes, onEvidenceChange, onNotesChange } = props;
+export function StepEvidence(props: Props) {
+  const {
+    lang,
+    evidence,
+    missingEvidenceReason,
+    evidenceNotes,
+    onEvidenceChange,
+    onMissingReasonChange,
+    onNotesChange
+  } = props;
 
   const setItemStatus = (id: EvidenceItemId, status: EvidenceStatus) => {
     onEvidenceChange({ ...evidence, [id]: status });
@@ -78,15 +77,27 @@ export function StepEvidenceExport(props: Props) {
           <span>{t(lang, 'case.evidence.deletedTip')}</span>
         </p>
 
-        <label className="evidence-notes-field">
-          {t(lang, 'case.evidence.notesLabel')}
-          <textarea
-            rows={3}
-            value={evidenceNotes}
-            onChange={(e) => onNotesChange(e.target.value)}
-            placeholder={t(lang, 'case.evidence.notesPh')}
-          />
-        </label>
+        <div className="case-form-grid">
+          <label className="evidence-notes-field">
+            {t(lang, 'case.evidence.missingReasonLabel')}
+            <textarea
+              rows={3}
+              value={missingEvidenceReason}
+              onChange={(e) => onMissingReasonChange(e.target.value)}
+              placeholder={t(lang, 'case.evidence.missingReasonPh')}
+            />
+          </label>
+
+          <label className="evidence-notes-field">
+            {t(lang, 'case.evidence.notesLabel')}
+            <textarea
+              rows={3}
+              value={evidenceNotes}
+              onChange={(e) => onNotesChange(e.target.value)}
+              placeholder={t(lang, 'case.evidence.notesPh')}
+            />
+          </label>
+        </div>
       </div>
 
       <AttachmentsSection
@@ -98,17 +109,6 @@ export function StepEvidenceExport(props: Props) {
         onUpdateMeta={props.onUpdateAttachmentMeta}
         onRemove={props.onRemoveAttachment}
         onOpenPdf={props.onOpenPdfAttachment}
-      />
-
-      <CaseExportCard
-        lang={lang}
-        busy={props.busy}
-        persistStatus={props.persistStatus}
-        onPrintPdf={props.onPrintPdf}
-        onDownloadHtmlDossier={props.onDownloadHtmlDossier}
-        onDownloadBackup={props.onDownloadBackup}
-        onRestoreBackup={props.onRestoreBackup}
-        onWipeVault={props.onWipeVault}
       />
     </div>
   );

@@ -1,6 +1,7 @@
 import { t, tEs } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { CasePrintAnnex } from './CasePrintAnnex';
+import { bi, CasePrintGroundsSection, CasePrintProfileSection } from './CasePrintSections';
 import { sortIncidentsChronologically, type GapAnalysis } from './gapChecker';
 import { EVIDENCE_ITEM_IDS, type OarCaseData } from './schema';
 
@@ -9,11 +10,6 @@ interface Props {
   data: OarCaseData;
   analysis: GapAnalysis;
   previewUrls: Record<string, string>;
-}
-
-function bi(lang: Lang, key: string): string {
-  const es = tEs(key);
-  return lang === 'es' ? es : `${es} / ${t(lang, key)}`;
 }
 
 export function CasePrintSheet({ lang, data, analysis, previewUrls }: Props) {
@@ -35,77 +31,8 @@ export function CasePrintSheet({ lang, data, analysis, previewUrls }: Props) {
         </div>
       </header>
 
-      <section className="print-section">
-        <h2>{bi(lang, 'case.print.sec1')}</h2>
-        <div className="print-grid">
-          <div><span>{bi(lang, 'case.profile.name')}:</span> <strong>{data.profile.fullNameOrAlias || emptyVal}</strong></div>
-          <div><span>{bi(lang, 'case.profile.nationality')}:</span> <strong>{data.profile.nationality || emptyVal}</strong></div>
-          <div><span>{bi(lang, 'case.profile.dob')}:</span> <strong>{data.profile.dob || emptyVal}</strong></div>
-          <div><span>{bi(lang, 'case.profile.entryDate')}:</span> <strong>{data.profile.spainEntryDate || emptyVal}</strong></div>
-          <div><span>{bi(lang, 'case.profile.docStatus')}:</span> <strong>{bi(lang, `case.doc.${data.profile.docStatus}`)}</strong></div>
-          <div><span>{bi(lang, 'case.profile.nie')}:</span> <strong>{data.profile.nieOrExp || emptyVal}</strong></div>
-          <div><span>{bi(lang, 'case.profile.city')}:</span> <strong>{data.profile.cityInSpain || emptyVal}</strong></div>
-          <div><span>{bi(lang, 'case.profile.interviewDate')}:</span> <strong>{data.profile.interviewDate || emptyVal}</strong></div>
-        </div>
-        {data.profile.vulnerabilityOrHealth && (
-          <div className="print-block">
-            <strong>{bi(lang, 'case.profile.health')}:</strong>
-            <p>{data.profile.vulnerabilityOrHealth}</p>
-          </div>
-        )}
-      </section>
-
-      <section className="print-section">
-        <h2>{bi(lang, 'case.print.sec2')}</h2>
-        <div className="print-block">
-          <strong>{bi(lang, 'case.grounds.categoriesLabel')}:</strong>
-          {data.grounds.categories.length === 0 ? (
-            <p>{emptyVal}</p>
-          ) : (
-            <ul className="print-list">
-              {data.grounds.categories.map((gid) => (
-                <li key={gid}>{bi(lang, `case.ground.${gid}`)}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-        {data.grounds.persecutorActors.length > 0 && (
-          <div className="print-block">
-            <strong>{bi(lang, 'case.grounds.persecutorLabel')}:</strong>
-            <ul className="print-list">
-              {data.grounds.persecutorActors.map((aid) => (
-                <li key={aid}>{bi(lang, `case.actor.${aid}`)}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {data.grounds.persecutionForms.length > 0 && (
-          <div className="print-block">
-            <strong>{bi(lang, 'case.grounds.formsLabel')}:</strong>
-            <ul className="print-list">
-              {data.grounds.persecutionForms.map((fid) => (
-                <li key={fid}>{bi(lang, `case.form.${fid}`)}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <div className="print-block">
-          <strong>{bi(lang, 'case.grounds.protectionModeLabel')}:</strong>{' '}
-          <span>
-            {data.grounds.stateProtectionTried
-              ? bi(lang, `case.protection.${data.grounds.stateProtectionTried}`)
-              : emptyVal}
-          </span>
-        </div>
-        <div className="print-block">
-          <strong>{bi(lang, 'case.grounds.protectionDetails')}:</strong>
-          <p>{data.grounds.stateProtectionDetails || emptyVal}</p>
-        </div>
-        <div className="print-block">
-          <strong>{bi(lang, 'case.grounds.internalFlight')}:</strong>
-          <p>{data.grounds.internalFlightReason || emptyVal}</p>
-        </div>
-      </section>
+      <CasePrintProfileSection lang={lang} profile={data.profile} emptyVal={emptyVal} />
+      <CasePrintGroundsSection lang={lang} grounds={data.grounds} emptyVal={emptyVal} />
 
       <section className="print-section">
         <h2>{bi(lang, 'case.print.sec3')}</h2>
@@ -121,8 +48,19 @@ export function CasePrintSheet({ lang, data, analysis, previewUrls }: Props) {
                   {inc.place ? ` · ${inc.place}` : ''}
                 </span>
               </div>
+              <p className="print-source-line">
+                <em>
+                  {bi(
+                    lang,
+                    inc.sourceType === 'secondhand'
+                      ? 'case.incidents.sourceSecondhandPrint'
+                      : 'case.incidents.sourceFirsthandPrint'
+                  )}
+                </em>
+              </p>
               {inc.actor && <p><strong>{bi(lang, 'case.incidents.actor')}:</strong> {inc.actor}</p>}
               <p><strong>{bi(lang, 'case.incidents.facts')}:</strong> {inc.facts}</p>
+              {inc.witnesses && <p><strong>{bi(lang, 'case.incidents.witnesses')}:</strong> {inc.witnesses}</p>}
               {inc.policeResponse && <p><strong>{bi(lang, 'case.incidents.police')}:</strong> {inc.policeResponse}</p>}
               {inc.evidenceNote && <p><strong>{bi(lang, 'case.incidents.evidence')}:</strong> {inc.evidenceNote}</p>}
             </div>
@@ -142,7 +80,13 @@ export function CasePrintSheet({ lang, data, analysis, previewUrls }: Props) {
             ))}
           </tbody>
         </table>
-        {data.evidenceNotes && (
+        {data.missingEvidenceReason.trim() && (
+          <div className="print-block">
+            <strong>{bi(lang, 'case.print.missingEvidenceTitle')}:</strong>
+            <p>{data.missingEvidenceReason}</p>
+          </div>
+        )}
+        {data.evidenceNotes.trim() && (
           <div className="print-block">
             <strong>{bi(lang, 'case.evidence.notesLabel')}:</strong>
             <p>{data.evidenceNotes}</p>

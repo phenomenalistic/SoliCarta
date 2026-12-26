@@ -1,5 +1,6 @@
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
+import { ProfileRouteSafeguards } from './ProfileRouteSafeguards';
 import { DOC_STATUS_IDS, type CaseProfile, type DocStatus } from './schema';
 
 interface Props {
@@ -19,6 +20,8 @@ export function StepProfile({ lang, profile, onChange }: Props) {
       <p className="case-step-hint">{t(lang, 'case.profile.hint')}</p>
 
       <div className="case-form-grid">
+        <h3 className="case-subhead is-first">{t(lang, 'case.profile.secIdentity')}</h3>
+
         <label>
           {t(lang, 'case.profile.name')}
           <input
@@ -29,29 +32,29 @@ export function StepProfile({ lang, profile, onChange }: Props) {
         </label>
 
         <label>
-          {t(lang, 'case.profile.nationality')} *
+          {t(lang, 'case.profile.chosenName')}
           <input
-            value={profile.nationality}
-            onChange={(e) => patch('nationality', e.target.value)}
-            placeholder={t(lang, 'case.profile.nationalityPh')}
+            value={profile.chosenNameOrPronouns}
+            onChange={(e) => patch('chosenNameOrPronouns', e.target.value)}
+            placeholder={t(lang, 'case.profile.chosenNamePh')}
           />
         </label>
 
         <div className="case-form-row">
+          <label>
+            {t(lang, 'case.profile.nationality')} *
+            <input
+              value={profile.nationality}
+              onChange={(e) => patch('nationality', e.target.value)}
+              placeholder={t(lang, 'case.profile.nationalityPh')}
+            />
+          </label>
           <label>
             {t(lang, 'case.profile.dob')}
             <input
               type="date"
               value={profile.dob}
               onChange={(e) => patch('dob', e.target.value)}
-            />
-          </label>
-          <label>
-            {t(lang, 'case.profile.entryDate')}
-            <input
-              type="date"
-              value={profile.spainEntryDate}
-              onChange={(e) => patch('spainEntryDate', e.target.value)}
             />
           </label>
         </div>
@@ -86,32 +89,34 @@ export function StepProfile({ lang, profile, onChange }: Props) {
             />
           </label>
           <label>
-            {t(lang, 'case.profile.interviewDate')}
+            {t(lang, 'case.profile.city')}
             <input
-              type="date"
-              value={profile.interviewDate}
-              onChange={(e) => patch('interviewDate', e.target.value)}
+              value={profile.cityInSpain}
+              onChange={(e) => patch('cityInSpain', e.target.value)}
             />
           </label>
         </div>
 
         <label>
-          {t(lang, 'case.profile.city')}
+          {t(lang, 'case.profile.notifAddress')}
           <input
-            value={profile.cityInSpain}
-            onChange={(e) => patch('cityInSpain', e.target.value)}
+            value={profile.notificationAddress}
+            onChange={(e) => patch('notificationAddress', e.target.value)}
+            placeholder={t(lang, 'case.profile.notifAddressPh')}
           />
         </label>
 
         <label>
-          {t(lang, 'case.profile.health')}
+          {t(lang, 'case.profile.family')}
           <textarea
             rows={2}
-            value={profile.vulnerabilityOrHealth}
-            onChange={(e) => patch('vulnerabilityOrHealth', e.target.value)}
-            placeholder={t(lang, 'case.profile.healthPh')}
+            value={profile.familySummary}
+            onChange={(e) => patch('familySummary', e.target.value)}
+            placeholder={t(lang, 'case.profile.familyPh')}
           />
         </label>
+
+        <ProfileRouteSafeguards lang={lang} profile={profile} onPatch={patch} />
       </div>
     </div>
   );

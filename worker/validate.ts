@@ -13,7 +13,7 @@ const ALLOWED_EVENTS = new Set<SanitizedEvent['event']>([
 ]);
 const ALLOWED_MODULES = new Set<SanitizedEvent['module']>(['case']);
 const ALLOWED_LANGS = new Set(['ar', 'en', 'es', 'fr', 'ru', 'uk']);
-const ALLOWED_STEPS = new Set(['step_1', 'step_2', 'step_3', 'step_4']);
+const ALLOWED_STEPS = new Set(['step_1', 'step_2', 'step_3', 'step_4', 'step_5']);
 const ALLOWED_CASE_START = new Set(['new', 'restore']);
 const ALLOWED_CASE_EXPORT = new Set(['pdf', 'html', 'backup']);
 const ALLOWED_FEEDBACK = new Set(['yes', 'partial', 'no']);

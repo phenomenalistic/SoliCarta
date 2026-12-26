@@ -89,7 +89,7 @@ export async function handlePublicStats(
       env.DB.prepare(
         `SELECT step_id, COUNT(*) AS views
         FROM telemetry_events
-        WHERE module = 'case' AND event = 'step_view' AND step_id IN ('step_1','step_2','step_3','step_4') AND ts >= ?
+        WHERE module = 'case' AND event = 'step_view' AND step_id IN ('step_1','step_2','step_3','step_4','step_5') AND ts >= ?
         GROUP BY step_id ORDER BY step_id ASC`
       ).bind(sinceIso),
       env.DB.prepare(

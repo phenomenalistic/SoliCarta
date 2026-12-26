@@ -138,7 +138,7 @@
 
 .wizard-steps {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
   margin-block: 10px 12px;
 }
@@ -1085,5 +1085,203 @@
     padding-inline: 7px;
     font-size: 9pt;
     text-align: start;
+  }
+}
+
+/* Sprint 10: 5-step EU Pact 2026 & SOGIESC Case Engine */
+@media (max-width: 520px) {
+  .wizard-steps {
+    gap: 4px;
+  }
+
+  .wizard-step-btn {
+    font-size: 0.7rem;
+    padding-block: 7px;
+    padding-inline: 3px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.case-subhead {
+  margin-block: 14px 2px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--sc-border-subtle);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--sc-navy);
+}
+
+.case-subhead.is-first {
+  margin-block-start: 2px;
+  padding-block-start: 0;
+  border-block-start: none;
+}
+
+.sogiesc-section {
+  background: var(--sc-teal-tint);
+  border: 1px solid var(--sc-border);
+  border-inline-start: 3px solid var(--sc-teal);
+  border-radius: var(--sc-radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sogiesc-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--sc-teal);
+  font-size: 0.9rem;
+}
+
+.sogiesc-note {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--sc-ink);
+  line-height: 1.45;
+}
+
+.case-calm-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--sc-surface-subtle);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-sm);
+  padding-block: 8px;
+  padding-inline: 11px;
+  font-size: 0.82rem;
+  color: var(--sc-muted);
+  margin-block: 0 12px;
+}
+
+.episode-meta-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.episode-source-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding-block: 2px;
+  padding-inline: 8px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-surface-subtle);
+  color: var(--sc-muted);
+}
+
+.episode-source-badge.is-secondhand {
+  background: var(--sc-amber-tint);
+  color: var(--sc-amber);
+}
+
+.attachment-stop-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: var(--sc-red-tint);
+  border: 1.5px solid var(--sc-red-border);
+  border-inline-start: 4px solid var(--sc-red-strong);
+  color: var(--sc-red-strong);
+  border-radius: var(--sc-radius-sm);
+  padding-block: 10px;
+  padding-inline: 12px;
+  font-size: 0.84rem;
+  margin-block: 0 12px;
+}
+
+.attachment-stop-warning strong {
+  display: block;
+  margin-block-end: 3px;
+}
+
+.attachment-stop-warning p {
+  margin: 0;
+  line-height: 1.42;
+}
+
+.attachment-meta-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.attachment-num-badge {
+  background: var(--sc-navy-tint);
+  color: var(--sc-navy);
+  font-size: 0.74rem;
+  padding-block: 1px;
+  padding-inline: 6px;
+  border-radius: var(--sc-radius-pill);
+}
+
+.feedback-card {
+  text-align: start;
+}
+
+.feedback-title {
+  margin-block: 0 4px;
+  font-size: 0.96rem;
+  color: var(--sc-ink);
+}
+
+.feedback-hint {
+  margin-block-end: 10px;
+}
+
+.feedback-btn-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.feedback-btn {
+  min-block-size: 40px;
+  font-size: 0.86rem;
+}
+
+.feedback-thanks {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-block: 6px 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--sc-green);
+}
+
+@media print {
+  .print-safeguards {
+    border: 1.5px solid #0b2545;
+    border-inline-start: 4px solid #0b2545;
+    background: #f8fafc;
+    border-radius: 6px;
+    padding-block: 7px;
+    padding-inline: 10px;
+    margin-block-end: 10px;
+    break-inside: avoid;
+  }
+
+  .print-safeguards-title {
+    font-weight: 700;
+    color: #0b2545;
+    margin-block-end: 3px;
+  }
+
+  .print-safeguards p {
+    margin-block: 2px 0;
+    font-size: 9.5pt;
+    white-space: pre-wrap;
+  }
+
+  .print-source-line {
+    font-size: 9pt;
+    color: #334155;
   }
 }

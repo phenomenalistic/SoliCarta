@@ -7,7 +7,7 @@ export type TelemetryEventName =
   | 'case_export'
   | 'feedback';
 
-export type TelemetryStepId = 'step_1' | 'step_2' | 'step_3' | 'step_4';
+export type TelemetryStepId = 'step_1' | 'step_2' | 'step_3' | 'step_4' | 'step_5';
 export type TelemetryOutcome = 'new' | 'restore' | 'pdf' | 'html' | 'backup' | 'yes' | 'partial' | 'no';
 
 export interface TelemetryEvent {

@@ -1,44 +1,17 @@
 import { z } from 'zod';
+import {
+  ATTACHMENT_MIME_TYPES,
+  DOC_STATUS_IDS,
+  EVIDENCE_STATUSES,
+  GROUND_IDS,
+  INCIDENT_SOURCE_TYPES,
+  INTERVIEWER_GENDER_PREFS,
+  PERSECUTION_FORM_IDS,
+  PERSECUTOR_ACTOR_IDS,
+  STATE_PROTECTION_MODES
+} from './schemaConstants';
 
-export const DOC_STATUS_IDS = ['none', 'cita', 'hoja_blanca', 'tarjeta_roja', 'other'] as const;
-export type DocStatus = (typeof DOC_STATUS_IDS)[number];
-
-export const GROUND_IDS = [
-  'psg_lgtbi', 'political', 'nationality', 'religion', 'psg_gender', 'other_sub'
-] as const;
-export type GroundId = (typeof GROUND_IDS)[number];
-
-export const PERSECUTOR_ACTOR_IDS = [
-  'state_laws', 'police_security', 'family', 'groups_society'
-] as const;
-export type PersecutorActorId = (typeof PERSECUTOR_ACTOR_IDS)[number];
-
-export const PERSECUTION_FORM_IDS = [
-  'concealment', 'criminalization', 'phone_raids', 'conversion_family', 'threats_violence', 'deleted_proof'
-] as const;
-export type PersecutionFormId = (typeof PERSECUTION_FORM_IDS)[number];
-
-export const STATE_PROTECTION_MODES = [
-  'yes_refused', 'no_fear_police', 'police_are_persecutor'
-] as const;
-export type StateProtectionMode = (typeof STATE_PROTECTION_MODES)[number] | '';
-
-export const EVIDENCE_ITEM_IDS = [
-  'identity_docs', 'asylum_papers', 'entry_proof', 'police_reports', 'medical_reports',
-  'digital_proof', 'partner_or_membership', 'guarantors_ngo', 'witnesses', 'ngo_or_media'
-] as const;
-export type EvidenceItemId = (typeof EVIDENCE_ITEM_IDS)[number];
-
-export const EVIDENCE_STATUSES = ['have', 'can_get', 'missing'] as const;
-export type EvidenceStatus = (typeof EVIDENCE_STATUSES)[number];
-
-export const ATTACHMENT_MIME_TYPES = ['image/jpeg', 'application/pdf'] as const;
-export type AttachmentMime = (typeof ATTACHMENT_MIME_TYPES)[number];
-
-export const MAX_ATTACHMENTS = 20;
-export const MAX_PDF_BYTES = 2 * 1024 * 1024;
-export const MAX_IMAGE_DIMENSION = 1280;
-export const JPEG_QUALITY = 0.75;
+export * from './schemaConstants';
 
 export const AttachmentMetaSchema = z.object({
   id: z.string().min(1),
@@ -59,19 +32,29 @@ export const IncidentSchema = z.object({
   actor: z.string().default(''),
   facts: z.string().default(''),
   policeResponse: z.string().default(''),
-  evidenceNote: z.string().default('')
+  evidenceNote: z.string().default(''),
+  sourceType: z.enum(INCIDENT_SOURCE_TYPES).default('firsthand'),
+  witnesses: z.string().default('')
 });
 export type Incident = z.infer<typeof IncidentSchema>;
 
 export const CaseProfileSchema = z.object({
   fullNameOrAlias: z.string().default(''),
+  chosenNameOrPronouns: z.string().default(''),
   nationality: z.string().default(''),
   dob: z.string().default(''),
   spainEntryDate: z.string().default(''),
   docStatus: z.enum(DOC_STATUS_IDS).default('none'),
   nieOrExp: z.string().default(''),
   cityInSpain: z.string().default(''),
+  notificationAddress: z.string().default(''),
+  familySummary: z.string().default(''),
+  travelRoute: z.string().default(''),
+  schengenVisaCountry: z.string().default(''),
+  delayReason: z.string().default(''),
   interviewDate: z.string().default(''),
+  interviewLang: z.string().default(''),
+  interviewerGenderPref: z.enum(INTERVIEWER_GENDER_PREFS).default('any'),
   vulnerabilityOrHealth: z.string().default('')
 });
 export type CaseProfile = z.infer<typeof CaseProfileSchema>;
@@ -83,13 +66,18 @@ export const CaseGroundsSchema = z.object({
   persecutionForms: z.array(z.enum(PERSECUTION_FORM_IDS)).default([]),
   stateProtectionTried: z.enum(['', ...STATE_PROTECTION_MODES]).default(''),
   stateProtectionDetails: z.string().default(''),
-  internalFlightReason: z.string().default('')
+  internalFlightReason: z.string().default(''),
+  surPlaceDetails: z.string().default(''),
+  returnFearDetails: z.string().default(''),
+  sogiescTrajectory: z.string().default(''),
+  delayedDisclosureReason: z.string().default('')
 });
 export type CaseGrounds = z.infer<typeof CaseGroundsSchema>;
 
 const EvidenceMapSchema = z.object({
   identity_docs: z.enum(EVIDENCE_STATUSES).default('missing'),
   asylum_papers: z.enum(EVIDENCE_STATUSES).default('missing'),
+  cita_attempts: z.enum(EVIDENCE_STATUSES).default('missing'),
   entry_proof: z.enum(EVIDENCE_STATUSES).default('missing'),
   police_reports: z.enum(EVIDENCE_STATUSES).default('missing'),
   medical_reports: z.enum(EVIDENCE_STATUSES).default('missing'),
@@ -107,6 +95,7 @@ export const OarCaseDataSchema = z.object({
   grounds: CaseGroundsSchema.default({}),
   incidents: z.array(IncidentSchema).default([]),
   evidence: EvidenceMapSchema.default({}),
+  missingEvidenceReason: z.string().default(''),
   evidenceNotes: z.string().default(''),
   attachments: z.array(AttachmentMetaSchema).default([])
 });

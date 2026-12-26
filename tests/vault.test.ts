@@ -14,21 +14,35 @@ import {
   analyzeCaseGaps,
   sortIncidentsChronologically
 } from '../src/modules/case-builder/gapChecker';
-import { createEmptyCase, type OarCaseData } from '../src/modules/case-builder/schema';
+import {
+  createEmptyCase,
+  OarCaseDataSchema,
+  type OarCaseData
+} from '../src/modules/case-builder/schema';
 import { VaultRamSession } from '../src/modules/case-builder/session';
 import { parseBackupFile, serializeBackupFile } from '../src/modules/case-builder/storage';
+
+const FIXED_NOW_MS = Date.UTC(2026, 1, 1);
 
 function sampleCompleteCase(): OarCaseData {
   const data = createEmptyCase();
   data.profile = {
     fullNameOrAlias: 'A.S.',
+    chosenNameOrPronouns: 'Alex (they/them)',
     nationality: 'Russia',
     dob: '1993-04-12',
     spainEntryDate: '2025-11-10',
     docStatus: 'hoja_blanca',
     nieOrExp: 'Y9876543Z',
     cityInSpain: 'Madrid',
+    notificationAddress: 'Calle Mayor 12, 28013 Madrid (empadronamiento)',
+    familySummary: 'Partner in Spain; parents remain in home country.',
+    travelRoute: 'Left 2025-11-08 via Istanbul to Madrid.',
+    schengenVisaCountry: '',
+    delayReason: '',
     interviewDate: '2026-02-15',
+    interviewLang: 'Russian',
+    interviewerGenderPref: 'female',
     vulnerabilityOrHealth: 'Anxiety and trauma after family conversion pressure'
   };
   data.grounds = {
@@ -38,7 +52,11 @@ function sampleCompleteCase(): OarCaseData {
     persecutionForms: ['concealment', 'conversion_family'],
     stateProtectionTried: 'yes_refused',
     stateProtectionDetails: 'Local police refused to register the assault report and threatened prosecution under national laws.',
-    internalFlightReason: 'National legislation and centralized police registries apply across all regions of the country.'
+    internalFlightReason: 'National legislation and centralized police registries apply across all regions of the country.',
+    surPlaceDetails: 'Public participation in community support events in Madrid.',
+    returnFearDetails: 'High personal risk of detention and prosecution under anti-LGBTQ laws and family violence.',
+    sogiescTrajectory: 'Forced concealment since youth under threat of family pressure and legal penalties.',
+    delayedDisclosureReason: ''
   };
   data.incidents = [
     {
@@ -49,7 +67,9 @@ function sampleCompleteCase(): OarCaseData {
       actor: 'Unidentified group near apartment',
       facts: 'Targeted physical attack with explicit LGTBI slurs resulting in bruises and broken glasses.',
       policeResponse: 'Went to district station; duty officer refused to issue a written receipt.',
-      evidenceNote: 'Emergency room clinic note and photos.'
+      evidenceNote: 'Emergency room clinic note and photos.',
+      sourceType: 'firsthand',
+      witnesses: 'Neighbor K.M. who called the ambulance.'
     },
     {
       id: 'i2',
@@ -59,12 +79,16 @@ function sampleCompleteCase(): OarCaseData {
       actor: 'Local police inspector',
       facts: 'Repeated phone threats and summons warning of criminal charges if activism continued.',
       policeResponse: 'Persecutor was state police; filing complaint was unsafe.',
-      evidenceNote: 'Call log screenshots and witness statement.'
+      evidenceNote: 'Call log screenshots and witness statement.',
+      sourceType: 'firsthand',
+      witnesses: ''
     }
   ];
   data.evidence.identity_docs = 'have';
   data.evidence.asylum_papers = 'have';
   data.evidence.digital_proof = 'have';
+  data.missingEvidenceReason =
+    'Left urgently and cleared sensitive chats before crossing border control out of fear of inspection.';
   return data;
 }
 
@@ -143,20 +167,21 @@ describe('Crypto Vault (Web Crypto AES-256-GCM + PBKDF2)', () => {
   });
 });
 
-describe('OAR Auto Gap Checker & Chronology', () => {
-  it('flags critical gaps on an empty dossier', () => {
-    const report = analyzeCaseGaps(createEmptyCase());
+describe('OAR Auto Gap Checker & Chronology (EU Pact 2026 Rules)', () => {
+  it('flags all 5 critical gaps on an empty dossier', () => {
+    const report = analyzeCaseGaps(createEmptyCase(), FIXED_NOW_MS);
     const codes = report.gaps.map((g) => g.code);
     expect(codes).toContain('missing_origin');
     expect(codes).toContain('missing_grounds');
     expect(codes).toContain('missing_state_protection');
+    expect(codes).toContain('missing_return_fear');
     expect(codes).toContain('no_incidents');
-    expect(report.criticalCount).toBe(4);
+    expect(report.criticalCount).toBe(5);
     expect(report.scorePct).toBeLessThan(50);
   });
 
   it('returns 100% readiness and 0 gaps on a complete OAR case', () => {
-    const report = analyzeCaseGaps(sampleCompleteCase());
+    const report = analyzeCaseGaps(sampleCompleteCase(), FIXED_NOW_MS);
     expect(report.gaps).toEqual([]);
     expect(report.criticalCount).toBe(0);
     expect(report.scorePct).toBe(100);
@@ -171,7 +196,7 @@ describe('OAR Auto Gap Checker & Chronology', () => {
       { ...data.incidents[0], id: 'undated', date: '' }
     ];
 
-    const report = analyzeCaseGaps(data);
+    const report = analyzeCaseGaps(data, FIXED_NOW_MS);
     const codes = report.gaps.map((g) => g.code);
     expect(codes).toContain('incident_missing_date');
     expect(codes).toContain('incidents_unsorted');
@@ -180,9 +205,131 @@ describe('OAR Auto Gap Checker & Chronology', () => {
     const sorted = sortIncidentsChronologically(data.incidents);
     expect(sorted.map((i) => i.id)).toEqual(['early', 'late', 'undated']);
   });
+
+  it('evaluates the 5 Sprint 10 legal gap rules deterministically', () => {
+    const nowMs = Date.UTC(2026, 2, 15); // 2026-03-15
+
+    // 1. missing_return_fear (critical, step 2)
+    const noFear = sampleCompleteCase();
+    noFear.grounds.returnFearDetails = 'too short';
+    const fearGap = analyzeCaseGaps(noFear, nowMs).gaps.find((g) => g.code === 'missing_return_fear');
+    expect(fearGap?.severity).toBe('critical');
+    expect(fearGap?.step).toBe(2);
+
+    // 2. late_filing_unexplained (warning, step 1)
+    const late = sampleCompleteCase();
+    late.profile.spainEntryDate = '2026-01-10'; // 64 days before 2026-03-15
+    late.profile.docStatus = 'none';
+    late.profile.delayReason = '';
+    expect(analyzeCaseGaps(late, nowMs).gaps.map((g) => g.code)).toContain('late_filing_unexplained');
+
+    late.profile.delayReason = 'Could not get cita previa slots for two months.';
+    expect(analyzeCaseGaps(late, nowMs).gaps.map((g) => g.code)).not.toContain('late_filing_unexplained');
+
+    late.profile.delayReason = '';
+    late.profile.spainEntryDate = '2026-03-01'; // 14 days <= 30
+    expect(analyzeCaseGaps(late, nowMs).gaps.map((g) => g.code)).not.toContain('late_filing_unexplained');
+
+    // 3. dublin_visa_notice (warning, step 1)
+    const dublin = sampleCompleteCase();
+    dublin.profile.schengenVisaCountry = 'France';
+    expect(analyzeCaseGaps(dublin, nowMs).gaps.map((g) => g.code)).toContain('dublin_visa_notice');
+
+    for (const spainVariant of ['Spain', 'España', 'espana', 'Испания', 'Іспанія', 'Espagne', 'إسبانيا']) {
+      dublin.profile.schengenVisaCountry = spainVariant;
+      expect(analyzeCaseGaps(dublin, nowMs).gaps.map((g) => g.code)).not.toContain('dublin_visa_notice');
+    }
+
+    // 4. missing_notification_address (warning, step 1)
+    const noAddr = sampleCompleteCase();
+    noAddr.profile.notificationAddress = '';
+    noAddr.profile.cityInSpain = '';
+    expect(analyzeCaseGaps(noAddr, nowMs).gaps.map((g) => g.code)).toContain('missing_notification_address');
+
+    noAddr.profile.cityInSpain = 'Barcelona';
+    expect(analyzeCaseGaps(noAddr, nowMs).gaps.map((g) => g.code)).not.toContain('missing_notification_address');
+
+    // 5. missing_evidence_unexplained (warning, step 4)
+    const noMissReason = sampleCompleteCase();
+    noMissReason.missingEvidenceReason = '';
+    expect(analyzeCaseGaps(noMissReason, nowMs).gaps.map((g) => g.code)).toContain('missing_evidence_unexplained');
+
+    noMissReason.missingEvidenceReason = 'Border guards checked phones so messages were deleted before departure.';
+    expect(analyzeCaseGaps(noMissReason, nowMs).gaps.map((g) => g.code)).not.toContain('missing_evidence_unexplained');
+  });
 });
 
-describe('Backwards Compatibility with earlier .solicarta v1 backups', () => {
+describe('Backwards Compatibility with earlier .solicarta v1 backups & schemas', () => {
+  it('parses legacy v1 case objects directly through OarCaseDataSchema with safe defaults for Sprint 10 fields', () => {
+    const legacyRaw = {
+      version: 1,
+      profile: {
+        fullNameOrAlias: 'L.P.',
+        nationality: 'Venezuela',
+        dob: '1990-02-02',
+        spainEntryDate: '2025-10-01',
+        docStatus: 'cita',
+        nieOrExp: '',
+        cityInSpain: 'Sevilla',
+        interviewDate: '',
+        vulnerabilityOrHealth: ''
+      },
+      grounds: {
+        categories: ['political'],
+        persecutorType: 'state',
+        persecutorActors: ['police_security'],
+        persecutionForms: ['threats_violence'],
+        stateProtectionTried: 'police_are_persecutor',
+        stateProtectionDetails: 'Security forces are responsible for the threats.',
+        internalFlightReason: 'Countrywide surveillance.'
+      },
+      incidents: [
+        {
+          id: 'inc-old-1',
+          date: '2025-07-01',
+          datePrecision: 'exact',
+          place: 'Caracas',
+          actor: 'Officials',
+          facts: 'Detained after peaceful protest and threatened with charges.',
+          policeResponse: 'Police were the perpetrators.',
+          evidenceNote: 'Release notice.'
+        }
+      ],
+      evidence: {
+        identity_docs: 'have',
+        asylum_papers: 'missing',
+        entry_proof: 'have',
+        police_reports: 'missing',
+        medical_reports: 'missing',
+        digital_proof: 'missing',
+        partner_or_membership: 'missing',
+        guarantors_ngo: 'missing',
+        witnesses: 'missing',
+        ngo_or_media: 'missing'
+      },
+      evidenceNotes: ''
+    };
+
+    const parsed = OarCaseDataSchema.parse(legacyRaw);
+    expect(parsed.version).toBe(1);
+    expect(parsed.profile.chosenNameOrPronouns).toBe('');
+    expect(parsed.profile.notificationAddress).toBe('');
+    expect(parsed.profile.familySummary).toBe('');
+    expect(parsed.profile.travelRoute).toBe('');
+    expect(parsed.profile.schengenVisaCountry).toBe('');
+    expect(parsed.profile.delayReason).toBe('');
+    expect(parsed.profile.interviewLang).toBe('');
+    expect(parsed.profile.interviewerGenderPref).toBe('any');
+    expect(parsed.grounds.surPlaceDetails).toBe('');
+    expect(parsed.grounds.returnFearDetails).toBe('');
+    expect(parsed.grounds.sogiescTrajectory).toBe('');
+    expect(parsed.grounds.delayedDisclosureReason).toBe('');
+    expect(parsed.incidents[0].sourceType).toBe('firsthand');
+    expect(parsed.incidents[0].witnesses).toBe('');
+    expect(parsed.evidence.cita_attempts).toBe('missing');
+    expect(parsed.missingEvidenceReason).toBe('');
+  });
+
   it('decrypts and upgrades raw v1 payloads missing newly added fields', async () => {
     const oldPayload = {
       version: 1,
@@ -236,11 +383,15 @@ describe('Backwards Compatibility with earlier .solicarta v1 backups', () => {
     };
     const unlocked = await decryptEnvelopeWithPin(envelope, '1234');
     expect(unlocked.data.profile.vulnerabilityOrHealth).toBe('');
+    expect(unlocked.data.profile.interviewerGenderPref).toBe('any');
     expect(unlocked.data.grounds.persecutorActors).toEqual([]);
     expect(unlocked.data.grounds.persecutionForms).toEqual([]);
+    expect(unlocked.data.grounds.returnFearDetails).toBe('');
     expect(unlocked.data.evidence.partner_or_membership).toBe('missing');
     expect(unlocked.data.evidence.guarantors_ngo).toBe('missing');
+    expect(unlocked.data.evidence.cita_attempts).toBe('missing');
     expect(unlocked.data.evidence.identity_docs).toBe('have');
+    expect(unlocked.data.missingEvidenceReason).toBe('');
   });
 });
 
