@@ -10,7 +10,8 @@
     "preview": "node ./node_modules/vite/bin/vite.js preview --host",
     "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
     "test": "node ./node_modules/vitest/vitest.mjs run",
-    "check": "npm run typecheck && npm run test && npm run build"
+    "check": "npm run typecheck && npm run test && npm run build",
+    "icons": "node tools/generate-icons.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

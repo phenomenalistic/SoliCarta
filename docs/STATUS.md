@@ -44,7 +44,7 @@
 - [x] **Спринт 13 (v3.1 — Ребрендинг SoliCarta → Foliario и новые иконки):** *(ЗАВЕРШЁН)*
   - **Новые иконки Foliario (чистый Node.js + `zlib`, 0 новых npm-пакетов):**
     - `public/favicon.svg` заменён 1-в-1 на эталонный SVG (`512×512`, `#FFFFFF` / `#ECE8DF` / `#171614` / `#1F5E48`, сери́фная литера «F» + шалфейная закладка).
-    - `tools/generate-icons.mjs` переписан на точный растеризатор SVG-кривых Безье с суперсэмплингом: сгенерированы `icon-192.png` (1.69 КБ), `icon-512.png` (7.58 КБ) и `icon-maskable-512.png` (5.64 КБ, сплошной `#FFFFFF` фон, все пиксели в безопасной зоне `maxDist/512 = 0.3524 < 0.38`).
+    - `tools/generate-icons.mjs` переписан на чистом Node.js (`zlib` + pure-JS PNG & baseline JPEG SOF0 декодер, **0 новых npm-пакетов**) с автоопределением фона по углам, авто-обрезкой bounding-box, area-average ресайзом и CLI-аргументом (`npm run icons`). Из `tools/icon-1.jpg` (1024×1024, фон `#F2F2EC`, не попадает в `dist/` и `sw.js`) сгенерированы `icon-192.png`, `icon-512.png` (~8% поле) и `icon-maskable-512.png` (полностью непрозрачный фон, все пиксели строго внутри безопасного круга `< 0.38`).
     - `src/ui/Icons.tsx` (`IconBrand`) и `AboutModal.tsx` / `about.css` обновлены на полноцветный знак Foliario.
   - **Ребрендинг UI, экспорта, манифеста, CORS и документации:**
     - Обновлены `public/manifest.webmanifest`, `index.html`, `package.json` (`description`), `.github/workflows/ci.yml`, `LICENSE`, `src/styles/tokens.css`, `src/config/contact.ts` (`getAuthorMailto` по умолчанию `'Foliario'`, при сохранении `email`/`repoUrl`).

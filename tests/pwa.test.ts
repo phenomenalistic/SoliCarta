@@ -98,25 +98,28 @@ describe('Maskable Icon Safe Zone (Android Adaptive Icons)', () => {
     let maxDist = 0;
     let sagePixels = 0;
     let obsidianPixels = 0;
+    let transparentPixels = 0;
 
     for (let y = 0; y < size; y++) {
       const row = y * (size * 4 + 1);
       for (let x = 0; x < size; x++) {
         const i = row + 1 + x * 4;
-        const r = raw[i], g = raw[i + 1], b = raw[i + 2];
+        const r = raw[i], g = raw[i + 1], b = raw[i + 2], a = raw[i + 3];
+        if (a < 255) transparentPixels += 1;
         if (r !== bgR || g !== bgG || b !== bgB) {
           const dist = Math.hypot(x - size / 2, y - size / 2);
           if (dist > maxDist) maxDist = dist;
-          if (g > 75 && g < 115 && r < 55 && b > 55 && b < 90) sagePixels += 1;
-          if (r < 45 && g < 45 && b < 45) obsidianPixels += 1;
+          if (g > r + 15 && g > b + 5) sagePixels += 1;
+          if (r < 65 && g < 65 && b < 65) obsidianPixels += 1;
         }
       }
     }
 
-    expect(bgR).toBe(255);
-    expect(bgG).toBe(255);
-    expect(bgB).toBe(255);
-    expect(sagePixels).toBeGreaterThan(3000);
+    expect(transparentPixels).toBe(0);
+    expect(bgR).toBeGreaterThan(220);
+    expect(bgG).toBeGreaterThan(220);
+    expect(bgB).toBeGreaterThan(215);
+    expect(sagePixels).toBeGreaterThan(1000);
     expect(obsidianPixels).toBeGreaterThan(20000);
     expect(maxDist / size).toBeLessThan(0.38);
   });
