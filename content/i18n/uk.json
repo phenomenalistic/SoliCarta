@@ -386,5 +386,21 @@
   "case.gap.missingEvidence.hint": "Коротко поясніть у кроці 4, чому частину паперів не вдалося вивезти чи зберегти — це важливо для презумпції довіри (beneficio de la duda).",
   "case.print.safeguardsTitle": "Гарантії для інтерв’ю та вразливості",
   "case.print.sogiescSub": "Особиста історія (SOGIESC)",
-  "case.print.missingEvidenceTitle": "Пояснення відсутніх документів"
+  "case.print.missingEvidenceTitle": "Пояснення відсутніх документів",
+  "case.welcome.titleLine1": "Підготуйте свій кейс",
+  "case.welcome.titleLine2": "спокійно та приватно",
+  "case.welcome.subtitle": "Покрокова підготовка історії та документів до інтерв’ю на притулок в Іспанії та ЄС — прямо на вашому телефоні.",
+  "case.welcome.trust1": "Записи та файли захищені паролем лише на вашому телефоні",
+  "case.welcome.trust2": "Працює без інтернету та без серверів",
+  "case.welcome.trust3": "Безкоштовно, без реклами та з відкритим кодом",
+  "case.welcome.startBtn": "Створити новий кейс",
+  "case.welcome.haveBackupLink": "У мене вже є резервна копія",
+  "case.welcome.backBtn": "Назад",
+  "case.vault.showPin": "Показати пароль",
+  "case.vault.hidePin": "Сховати пароль",
+  "case.gap.issuesCount": "прогалин: {count}",
+  "case.passport.header": "EXPEDIENTE OAR · ІСПАНІЯ / ЄС",
+  "case.passport.episodes": "Епізодів хронології",
+  "case.passport.files": "Прикріплених файлів",
+  "case.passport.readiness": "Готовність досьє"
 }

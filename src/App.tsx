@@ -1,17 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { isDictLoaded, loadDictionary, t } from './engine/content';
-import {
-  getLangDir,
-  LANG_NATIVE_NAMES,
-  LANG_STORAGE_KEY,
-  resolveBrowserLang,
-  SUPPORTED_LANGS
-} from './engine/lang';
+import { getLangDir, LANG_STORAGE_KEY, resolveBrowserLang } from './engine/lang';
 import type { Lang } from './engine/schema';
 import { CaseBuilder } from './modules/case-builder/CaseBuilder';
 import { usePwaStatus } from './pwa/offline';
 import { trackEvent } from './telemetry/beacon';
-import { IconBarChart, IconBrand, IconInfo } from './ui/Icons';
+import { LangMenu } from './ui/LangMenu';
 import { OfflineBadge, UpdateBanner } from './ui/StatusBanners';
 import { WebViewBanner } from './ui/WebViewBanner';
 
@@ -28,6 +22,7 @@ export function App({ initialLang }: { initialLang?: Lang }) {
   const [dictTick, setDictTick] = useState(0);
   const [route, setRoute] = useState<'app' | 'stats'>(() => readRoute());
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [vaultUnlocked, setVaultUnlocked] = useState(false);
   const trackedOpenRef = useRef(false);
   const langReqRef = useRef(0);
   const { offlineState, updateAvailable, applyUpdate } = usePwaStatus();
@@ -88,32 +83,24 @@ export function App({ initialLang }: { initialLang?: Lang }) {
     }
   }, []);
 
+  const isWide = route === 'app' && vaultUnlocked;
+
   return (
-    <div className="app-shell">
-      <header className="app-header no-print">
+    <div className={isWide ? 'app-shell is-wide' : 'app-shell'}>
+      <header className={isWide ? 'app-header is-compact no-print' : 'app-header no-print'}>
         <div className="brand-bar">
           {route === 'stats' ? (
-            <button type="button" className="brand-mark brand-mark-btn" onClick={() => navigate('app')}>
-              <IconBrand size={22} /><span>{t(lang, 'brand.name')}</span>
+            <button type="button" className="brand-wordmark brand-mark-btn" onClick={() => navigate('app')}>
+              <span>{t(lang, 'brand.name')}</span>
+              <span className="brand-rule" aria-hidden="true" />
             </button>
           ) : (
-            <span className="brand-mark"><IconBrand size={22} /><span>{t(lang, 'brand.name')}</span></span>
+            <span className="brand-wordmark">
+              <span>{t(lang, 'brand.name')}</span>
+              <span className="brand-rule" aria-hidden="true" />
+            </span>
           )}
-          <div className="lang-switch" dir="ltr" role="group" aria-label={t(lang, 'nav.langLabel')}>
-            {SUPPORTED_LANGS.map((code) => (
-              <button
-                key={code}
-                type="button"
-                className={lang === code ? 'active' : ''}
-                aria-pressed={lang === code}
-                aria-label={`${LANG_NATIVE_NAMES[code]} (${code.toUpperCase()})`}
-                title={LANG_NATIVE_NAMES[code]}
-                onClick={() => handleSelectLang(code)}
-              >
-                {code.toUpperCase()}
-              </button>
-            ))}
-          </div>
+          <LangMenu lang={lang} onSelect={handleSelectLang} />
         </div>
       </header>
 
@@ -124,27 +111,31 @@ export function App({ initialLang }: { initialLang?: Lang }) {
         </div>
       )}
 
-      <main className="app-main">
+      <main className={isWide ? 'app-main is-wizard' : 'app-main'}>
         {route === 'stats' ? (
           <Suspense fallback={<p className="stats-lazy-loading">{t(lang, 'stats.loading')}</p>}>
             <StatsDashboard lang={lang} onBackToApp={() => navigate('app')} />
           </Suspense>
         ) : (
-          <CaseBuilder lang={lang} onQuickHide={handleQuickHide} />
+          <CaseBuilder
+            lang={lang}
+            onQuickHide={handleQuickHide}
+            onUnlockedChange={setVaultUnlocked}
+          />
         )}
       </main>
 
       {route === 'app' && (
         <footer className="app-footer no-print">
-          <OfflineBadge lang={lang} state={offlineState} />
-          <div className="app-footer-links">
-            <button type="button" className="app-footer-btn" onClick={() => setAboutOpen(true)}>
-              <IconInfo size={15} />
-              <span>{t(lang, 'nav.about')}</span>
+          <div className="app-footer-inner">
+            <OfflineBadge lang={lang} state={offlineState} />
+            <span className="footer-sep" aria-hidden="true">·</span>
+            <button type="button" className="app-footer-link" onClick={() => setAboutOpen(true)}>
+              {t(lang, 'nav.about')}
             </button>
-            <button type="button" className="app-footer-btn" onClick={() => navigate('stats')}>
-              <IconBarChart size={15} />
-              <span>{t(lang, 'nav.openStats')}</span>
+            <span className="footer-sep" aria-hidden="true">·</span>
+            <button type="button" className="app-footer-link" onClick={() => navigate('stats')}>
+              {t(lang, 'nav.openStats')}
             </button>
           </div>
         </footer>

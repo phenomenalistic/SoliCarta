@@ -37,57 +37,60 @@ export function AttachmentItemCard({
 
   return (
     <article className="attachment-card">
-      <div className="attachment-preview">
-        {isPdf ? (
-          <div className="attachment-pdf-thumb">
-            <IconFileText size={24} />
-            <span>PDF</span>
-          </div>
-        ) : previewUrl ? (
-          <img
-            src={previewUrl}
-            alt={att.caption || t(lang, 'case.attachments.untitled')}
-            className="attachment-img-thumb"
-          />
-        ) : (
-          <div className="attachment-pdf-thumb">
-            <IconImage size={24} />
-          </div>
-        )}
-      </div>
-
-      <div className="attachment-body">
-        <div className="attachment-meta-row">
-          <span className="attachment-meta-info">
-            <strong className="attachment-num-badge">#{orderNumber}</strong>
-            <span>
-              {att.createdAt.slice(0, 10)} · {formatFileSize(att.sizeBytes)}
-              {isPdf && att.fileName ? ` · ${shortSnippet(att.fileName)}` : ''}
-            </span>
-          </span>
-          <div className="attachment-card-actions">
-            {isPdf && (
-              <button
-                type="button"
-                className="episode-action-btn"
-                onClick={() => void onOpenPdf(att.id)}
-              >
-                <IconDownload size={13} />
-                <span>{t(lang, 'case.attachments.openPdf')}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              className="episode-action-btn is-danger"
-              aria-label={t(lang, 'case.attachments.deleteBtn')}
-              onClick={() => void onRemove(att.id)}
-            >
-              <IconTrash size={14} />
-            </button>
-          </div>
+      <div className="attachment-top-row">
+        <div className="attachment-preview">
+          {isPdf ? (
+            <div className="attachment-pdf-thumb">
+              <IconFileText size={20} />
+              <span>PDF</span>
+            </div>
+          ) : previewUrl ? (
+            <img
+              src={previewUrl}
+              alt={att.caption || t(lang, 'case.attachments.untitled')}
+              className="attachment-img-thumb"
+            />
+          ) : (
+            <div className="attachment-pdf-thumb">
+              <IconImage size={20} />
+            </div>
+          )}
         </div>
 
-        <label className="attachment-field">
+        <div className="attachment-meta-block">
+          <strong className="attachment-num-badge tabular-nums">{`#${orderNumber}`}</strong>
+          <span className="attachment-meta-line tabular-nums">
+            {att.createdAt.slice(0, 10)} · {formatFileSize(att.sizeBytes)}
+            {isPdf && att.fileName ? ` · ${shortSnippet(att.fileName)}` : ''}
+          </span>
+        </div>
+
+        <div className="attachment-card-actions">
+          {isPdf && (
+            <button
+              type="button"
+              className="square-icon-btn"
+              aria-label={t(lang, 'case.attachments.openPdf')}
+              title={t(lang, 'case.attachments.openPdf')}
+              onClick={() => void onOpenPdf(att.id)}
+            >
+              <IconDownload size={16} />
+            </button>
+          )}
+          <button
+            type="button"
+            className="square-icon-btn is-danger"
+            aria-label={t(lang, 'case.attachments.deleteBtn')}
+            title={t(lang, 'case.attachments.deleteBtn')}
+            onClick={() => void onRemove(att.id)}
+          >
+            <IconTrash size={16} />
+          </button>
+        </div>
+      </div>
+
+      <div className="attachment-fields">
+        <label className="case-field">
           <span>{t(lang, 'case.attachments.captionLabel')}</span>
           <input
             value={att.caption}
@@ -96,7 +99,7 @@ export function AttachmentItemCard({
           />
         </label>
 
-        <label className="attachment-field">
+        <label className="case-field">
           <span>{t(lang, 'case.attachments.episodeLabel')}</span>
           <select
             value={validEpId}

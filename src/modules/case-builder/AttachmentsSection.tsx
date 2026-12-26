@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconAlertTriangle, IconPaperclip } from '../../ui/Icons';
+import { IconPaperclip, IconShieldAlert } from '../../ui/Icons';
 import { AttachmentItemCard } from './AttachmentItemCard';
 import { sortIncidentsChronologically } from './gapChecker';
 import type { AttachmentErrorCode } from './media';
@@ -60,15 +60,15 @@ export function AttachmentsSection({
   };
 
   return (
-    <div className="case-step-card">
+    <div className="case-step-section attachments-section">
       <div className="attachments-head">
         <h2 className="case-step-title">{t(lang, 'case.attachments.title')}</h2>
-        <span className="attachments-counter">{counterText}</span>
+        <span className="attachments-counter tabular-nums">{counterText}</span>
       </div>
       <p className="case-step-hint">{t(lang, 'case.attachments.hint')}</p>
 
       <div className="attachment-stop-warning" role="note">
-        <IconAlertTriangle size={18} />
+        <IconShieldAlert size={20} className="stop-warning-icon" />
         <div>
           <strong>{t(lang, 'case.attachments.stopWarningTitle')}</strong>
           <p>{t(lang, 'case.attachments.stopWarningBody')}</p>
@@ -86,11 +86,11 @@ export function AttachmentsSection({
 
       <button
         type="button"
-        className="btn-secondary btn-full attachment-add-btn"
+        className="attachment-add-btn"
         disabled={processing || atLimit}
         onClick={() => inputRef.current?.click()}
       >
-        <IconPaperclip size={16} />
+        <IconPaperclip size={17} />
         <span>
           {processing ? t(lang, 'case.attachments.processing') : t(lang, 'case.attachments.addBtn')}
         </span>

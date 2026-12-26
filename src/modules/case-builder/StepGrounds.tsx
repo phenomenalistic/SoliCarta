@@ -1,6 +1,6 @@
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconCheck, IconInfo } from '../../ui/Icons';
+import { IconCheck, IconChevronDown, IconInfo } from '../../ui/Icons';
 import {
   GROUND_IDS,
   PERSECUTION_FORM_IDS,
@@ -25,14 +25,17 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
     grounds.categories.includes('psg_lgtbi') || grounds.categories.includes('psg_gender');
 
   return (
-    <div className="case-step-card">
+    <div className="case-step-section">
       <h2 className="case-step-title">{t(lang, 'case.grounds.title')}</h2>
       <p className="case-step-hint">{t(lang, 'case.grounds.hint')}</p>
 
       <details className="case-rights-tip">
         <summary>
-          <IconInfo size={16} />
-          <span>{t(lang, 'case.rights.toggle')}</span>
+          <span className="rights-summary-left">
+            <IconInfo size={16} />
+            <span>{t(lang, 'case.rights.toggle')}</span>
+          </span>
+          <IconChevronDown size={15} className="details-caret" />
         </summary>
         <ul>
           <li>{t(lang, 'case.rights.p1')}</li>
@@ -55,7 +58,7 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
                   aria-pressed={selected}
                   onClick={() => onChange({ ...grounds, categories: toggleItem(grounds.categories, id) })}
                 >
-                  <span className="chip-check">{selected && <IconCheck size={14} />}</span>
+                  <span className="chip-check">{selected && <IconCheck size={13} />}</span>
                   <span className="chip-label">{t(lang, `case.ground.${id}`)}</span>
                 </button>
               );
@@ -80,7 +83,7 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
                     onChange({ ...grounds, persecutorActors: toggleItem(grounds.persecutorActors, id) })
                   }
                 >
-                  <span className="chip-check">{selected && <IconCheck size={14} />}</span>
+                  <span className="chip-check">{selected && <IconCheck size={13} />}</span>
                   <span className="chip-label">{t(lang, `case.actor.${id}`)}</span>
                 </button>
               );
@@ -103,7 +106,7 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
                     onChange({ ...grounds, persecutionForms: toggleItem(grounds.persecutionForms, id) })
                   }
                 >
-                  <span className="chip-check">{selected && <IconCheck size={14} />}</span>
+                  <span className="chip-check">{selected && <IconCheck size={13} />}</span>
                   <span className="chip-label">{t(lang, `case.form.${id}`)}</span>
                 </button>
               );
@@ -111,8 +114,8 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
           </div>
         </fieldset>
 
-        <label>
-          {t(lang, 'case.grounds.surPlace')}
+        <label className="case-field">
+          <span>{t(lang, 'case.grounds.surPlace')}</span>
           <textarea
             rows={3}
             value={grounds.surPlaceDetails}
@@ -123,14 +126,14 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
 
         <fieldset className="case-fieldset">
           <legend>{t(lang, 'case.grounds.protectionModeLabel')} *</legend>
-          <div className="case-radio-stack">
+          <div className="seg-stack">
             {STATE_PROTECTION_MODES.map((mode) => {
               const active = grounds.stateProtectionTried === mode;
               return (
                 <button
                   key={mode}
                   type="button"
-                  className={`case-select-pill ${active ? 'is-selected' : ''}`.trim()}
+                  className={`seg-stack-btn ${active ? 'is-selected' : ''}`.trim()}
                   aria-pressed={active}
                   onClick={() => onChange({ ...grounds, stateProtectionTried: mode })}
                 >
@@ -141,8 +144,8 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
           </div>
         </fieldset>
 
-        <label>
-          {t(lang, 'case.grounds.protectionDetails')} *
+        <label className="case-field">
+          <span>{t(lang, 'case.grounds.protectionDetails')} *</span>
           <textarea
             rows={3}
             value={grounds.stateProtectionDetails}
@@ -151,8 +154,8 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
           />
         </label>
 
-        <label>
-          {t(lang, 'case.grounds.internalFlight')}
+        <label className="case-field">
+          <span>{t(lang, 'case.grounds.internalFlight')}</span>
           <textarea
             rows={3}
             value={grounds.internalFlightReason}
@@ -161,8 +164,8 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
           />
         </label>
 
-        <label>
-          {t(lang, 'case.grounds.returnFear')} *
+        <label className="case-field">
+          <span>{t(lang, 'case.grounds.returnFear')} *</span>
           <textarea
             rows={4}
             value={grounds.returnFearDetails}

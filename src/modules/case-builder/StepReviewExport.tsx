@@ -13,6 +13,8 @@ interface Props {
   busy: boolean;
   persistStatus: PersistStatus;
   analysis: GapAnalysis;
+  incidentsCount: number;
+  attachmentsCount: number;
   onJumpToStep: (step: WizardStep) => void;
   onPrintPdf: () => void;
   onDownloadHtmlDossier: () => Promise<void>;
@@ -26,6 +28,8 @@ export function StepReviewExport({
   busy,
   persistStatus,
   analysis,
+  incidentsCount,
+  attachmentsCount,
   onJumpToStep,
   onPrintPdf,
   onDownloadHtmlDossier,
@@ -35,7 +39,7 @@ export function StepReviewExport({
 }: Props) {
   return (
     <div className="case-step-stack">
-      <div className="case-step-card">
+      <div className="case-step-section">
         <h2 className="case-step-title">{t(lang, 'case.review.title')}</h2>
         <p className="case-step-hint">{t(lang, 'case.review.hint')}</p>
         <GapCheckBanner
@@ -45,6 +49,24 @@ export function StepReviewExport({
           onJumpToStep={onJumpToStep}
         />
       </div>
+
+      <section className="case-passport" aria-label={t(lang, 'case.passport.header')}>
+        <div className="passport-microhead">{t(lang, 'case.passport.header')}</div>
+        <dl className="passport-rows">
+          <div className="passport-row">
+            <dt>{t(lang, 'case.passport.episodes')}</dt>
+            <dd className="tabular-nums">{incidentsCount}</dd>
+          </div>
+          <div className="passport-row">
+            <dt>{t(lang, 'case.passport.files')}</dt>
+            <dd className="tabular-nums">{attachmentsCount}</dd>
+          </div>
+          <div className="passport-row">
+            <dt>{t(lang, 'case.passport.readiness')}</dt>
+            <dd className="tabular-nums">{analysis.scorePct}%</dd>
+          </div>
+        </dl>
+      </section>
 
       <CaseExportCard
         lang={lang}

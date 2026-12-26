@@ -386,5 +386,21 @@
   "case.gap.missingEvidence.hint": "Explique brevemente en el paso 4 por qué faltan pruebas (huida rápida, borrado por seguridad…) para poder invocar el beneficio de la duda.",
   "case.print.safeguardsTitle": "Garantías para la entrevista y vulnerabilidades",
   "case.print.sogiescSub": "Trayectoria personal (SOGIESC)",
-  "case.print.missingEvidenceTitle": "Justificación de documentos ausentes"
+  "case.print.missingEvidenceTitle": "Justificación de documentos ausentes",
+  "case.welcome.titleLine1": "Prepara tu expediente",
+  "case.welcome.titleLine2": "con calma y privacidad",
+  "case.welcome.subtitle": "Preparación paso a paso de tu relato y documentos para la entrevista de asilo en España y la UE — directamente en tu móvil.",
+  "case.welcome.trust1": "Tus notas y archivos se guardan bajo contraseña solo en tu móvil",
+  "case.welcome.trust2": "Funciona sin conexión a internet y sin servidores",
+  "case.welcome.trust3": "Gratuito, sin anuncios y de código abierto",
+  "case.welcome.startBtn": "Crear un expediente nuevo",
+  "case.welcome.haveBackupLink": "Ya tengo una copia de seguridad",
+  "case.welcome.backBtn": "Volver",
+  "case.vault.showPin": "Mostrar contraseña",
+  "case.vault.hidePin": "Ocultar contraseña",
+  "case.gap.issuesCount": "{count} por revisar",
+  "case.passport.header": "EXPEDIENTE OAR · ESPAÑA / UE",
+  "case.passport.episodes": "Episodios en la cronología",
+  "case.passport.files": "Archivos adjuntos",
+  "case.passport.readiness": "Nivel de preparación"
 }

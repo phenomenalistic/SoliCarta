@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconKey, IconUpload } from '../../ui/Icons';
+import { IconEye, IconEyeOff, IconKey, IconUpload } from '../../ui/Icons';
 import type { EncryptedEnvelope } from './schema';
 import { parseBackupFile } from './storage';
 import type { RestoreResult } from './useVaultController';
@@ -24,6 +24,7 @@ export function BackupRestoreControl({
   const fileRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<EncryptedEnvelope | null>(null);
   const [backupPin, setBackupPin] = useState('');
+  const [showPin, setShowPin] = useState(false);
   const [errKey, setErrKey] = useState<string | null>(null);
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -77,18 +78,28 @@ export function BackupRestoreControl({
 
       {pending && (
         <form className="inline-restore-form" onSubmit={(e) => void handleSubmit(e)}>
-          <label>
-            {t(lang, 'case.vault.restorePrompt')}
-            <input
-              type="password"
-              value={backupPin}
-              onChange={(e) => setBackupPin(e.target.value)}
-              placeholder={t(lang, 'case.vault.pinPlaceholder')}
-              autoComplete="current-password"
-              required
-              disabled={busy}
-            />
-          </label>
+          <div className="field-block">
+            <label>{t(lang, 'case.vault.restorePrompt')}</label>
+            <div className="password-field-wrap">
+              <input
+                type={showPin ? 'text' : 'password'}
+                value={backupPin}
+                onChange={(e) => setBackupPin(e.target.value)}
+                placeholder={t(lang, 'case.vault.pinPlaceholder')}
+                autoComplete="current-password"
+                required
+                disabled={busy}
+              />
+              <button
+                type="button"
+                className="password-toggle-btn"
+                aria-label={t(lang, showPin ? 'case.vault.hidePin' : 'case.vault.showPin')}
+                onClick={() => setShowPin((v) => !v)}
+              >
+                {showPin ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+              </button>
+            </div>
+          </div>
           <div className="vault-btn-row">
             <button type="submit" className="btn-primary" disabled={busy}>
               <IconKey size={15} />

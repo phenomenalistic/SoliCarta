@@ -386,5 +386,21 @@
   "case.gap.missingEvidence.hint": "Briefly explain in step 4 why some papers could not be brought or kept — this supports the benefit of the doubt (beneficio de la duda).",
   "case.print.safeguardsTitle": "Interview safeguards and vulnerabilities",
   "case.print.sogiescSub": "Personal background (SOGIESC)",
-  "case.print.missingEvidenceTitle": "Explanation of missing documents"
+  "case.print.missingEvidenceTitle": "Explanation of missing documents",
+  "case.welcome.titleLine1": "Prepare your case",
+  "case.welcome.titleLine2": "calmly and privately",
+  "case.welcome.subtitle": "Step-by-step preparation of your timeline and documents for your asylum interview in Spain and the EU — right on your phone.",
+  "case.welcome.trust1": "Your notes and files stay locked with your password on this phone only",
+  "case.welcome.trust2": "Works without internet and without any servers",
+  "case.welcome.trust3": "Free, no ads, and open source",
+  "case.welcome.startBtn": "Create a new case",
+  "case.welcome.haveBackupLink": "I already have a backup file",
+  "case.welcome.backBtn": "Back",
+  "case.vault.showPin": "Show password",
+  "case.vault.hidePin": "Hide password",
+  "case.gap.issuesCount": "{count} to review",
+  "case.passport.header": "EXPEDIENTE OAR · SPAIN / EU",
+  "case.passport.episodes": "Timeline episodes",
+  "case.passport.files": "Attached files",
+  "case.passport.readiness": "Case readiness"
 }

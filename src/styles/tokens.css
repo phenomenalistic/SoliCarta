@@ -1,34 +1,85 @@
 :root {
-  --sc-navy: #0b2545;
-  --sc-navy-tint: #eef3f9;
-  --sc-red-strong: #991b1b;
-  --sc-red-tint: #fef2f2;
-  --sc-red-border: #f3c6c6;
-  --sc-amber: #92400e;
-  --sc-amber-tint: #fffbeb;
-  --sc-amber-border: #f3d78c;
-  --sc-teal: #0f5156;
-  --sc-teal-tint: #f0f9f9;
-  --sc-green: #065f46;
+  /* SOLICARTA FOLIO SYSTEM v3.0 — Surfaces (Z = 0dp) */
+  --surface-paper: #F5F3EE;
+  --surface-limestone: #ECE8DF;
+  --surface-sheet: #FFFFFF;
+  --surface-obsidian: #171614;
 
-  --sc-bg: #f4f6f9;
-  --sc-surface: #ffffff;
-  --sc-surface-subtle: #eef2f6;
-  --sc-ink: #0b1320;
-  --sc-muted: #475569;
-  --sc-border: #dce3ec;
-  --sc-border-subtle: #e9eef4;
-  --sc-focus: #1d4ed8;
+  /* Typography & Contrast (WCAG 2.2) */
+  --ink-primary: #171614;
+  --ink-secondary: #5C5851;
+  --ink-placeholder: #767168;
+  --ink-on-obsidian: #F5F3EE;
+  --ink-on-obsidian-muted: #B8B3AA;
 
-  --sc-radius-sm: 10px;
-  --sc-radius-md: 14px;
-  --sc-radius-lg: 18px;
-  --sc-radius-pill: 999px;
+  /* Hairlines & Controls */
+  --hairline: #D6D2C8;
+  --border-control: #8F8A80;
+  --focus-ring: #171614;
 
-  --sc-shadow-sm: 0 1px 2px rgba(11, 37, 69, 0.05);
-  --sc-shadow-md: 0 4px 16px rgba(11, 37, 69, 0.07);
+  /* Semantic Roles (strictly separated) */
+  --status-sage: #1F5E48;
+  --status-sage-bg: #EAF2EE;
 
-  --sc-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+  --gap-ochre-accent: #8A5310;
+  --gap-ochre-ink: #6B3E0A;
+  --gap-ochre-bg: #FBF3E2;
+  --gap-ochre-border: #DECBA4;
+
+  --danger-terracotta: #9B2C1D;
+  --danger-ink: #7F2114;
+  --danger-bg: #F6E8E5;
+  --danger-border: #E5C8C3;
+
+  /* Geometry & Elevation */
+  --radius-none: 0px;
+  --radius-sharp: 2px;
+  --shadow-none: none;
+  --shadow-popover: 0 8px 24px rgba(23, 22, 20, 0.12);
+
+  /* Spacing & Layout */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --gutter-mobile: 20px;
+  --content-max: 680px;
+  --sidebar-width: 260px;
+  --touch-min: 48px;
+
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Temporary backward-compat aliases for about.css & stats.css (until Sprint 11B) */
+  --sc-bg: var(--surface-paper);
+  --sc-surface: var(--surface-sheet);
+  --sc-surface-subtle: var(--surface-limestone);
+  --sc-navy: var(--surface-obsidian);
+  --sc-navy-tint: var(--surface-limestone);
+  --sc-ink: var(--ink-primary);
+  --sc-muted: var(--ink-secondary);
+  --sc-border: var(--hairline);
+  --sc-border-subtle: var(--hairline);
+  --sc-focus: var(--focus-ring);
+  --sc-green: var(--status-sage);
+  --sc-teal: var(--status-sage);
+  --sc-teal-tint: var(--status-sage-bg);
+  --sc-amber: var(--gap-ochre-ink);
+  --sc-amber-tint: var(--gap-ochre-bg);
+  --sc-amber-border: var(--gap-ochre-border);
+  --sc-red-strong: var(--danger-ink);
+  --sc-red-tint: var(--danger-bg);
+  --sc-red-border: var(--danger-border);
+  --sc-radius-sm: var(--radius-sharp);
+  --sc-radius-md: var(--radius-sharp);
+  --sc-radius-lg: var(--radius-sharp);
+  --sc-radius-pill: var(--radius-sharp);
+  --sc-shadow-sm: var(--shadow-none);
+  --sc-shadow-md: var(--shadow-none);
+  --sc-font: var(--font-sans);
 }
 
 *,
@@ -43,11 +94,11 @@ html {
 
 body {
   margin: 0;
-  font-family: var(--sc-font);
+  font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.48;
-  background: var(--sc-bg);
-  color: var(--sc-ink);
+  line-height: 1.5;
+  background: var(--surface-paper);
+  color: var(--ink-primary);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -59,9 +110,14 @@ select {
   color: inherit;
 }
 
+::placeholder {
+  color: var(--ink-placeholder);
+  opacity: 1;
+}
+
 :focus-visible {
-  outline: 3px solid var(--sc-focus);
-  outline-offset: 2px;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
 }
 
 .sc-icon {
@@ -70,6 +126,23 @@ select {
   vertical-align: middle;
 }
 
+:lang(ar) {
+  line-height: 1.7;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
 [dir='rtl'] .rtl-flip {
   transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

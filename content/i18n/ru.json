@@ -386,5 +386,21 @@
   "case.gap.missingEvidence.hint": "Кратко объясните в шаге 4, почему часть бумаг не удалось вывезти или сохранить — это важно для презумпции доверия (beneficio de la duda).",
   "case.print.safeguardsTitle": "Гарантии для интервью и уязвимости",
   "case.print.sogiescSub": "Личная история (SOGIESC)",
-  "case.print.missingEvidenceTitle": "Пояснение отсутствующих документов"
+  "case.print.missingEvidenceTitle": "Пояснение отсутствующих документов",
+  "case.welcome.titleLine1": "Подготовьте свой кейс",
+  "case.welcome.titleLine2": "спокойно и приватно",
+  "case.welcome.subtitle": "Пошаговая подготовка истории и документов для интервью на убежище в Испании и ЕС — прямо на вашем телефоне.",
+  "case.welcome.trust1": "Записи и файлы закрыты паролем только на вашем телефоне",
+  "case.welcome.trust2": "Работает без интернета и без серверов",
+  "case.welcome.trust3": "Бесплатно, без рекламы и с открытым кодом",
+  "case.welcome.startBtn": "Создать новый кейс",
+  "case.welcome.haveBackupLink": "У меня уже есть резервная копия",
+  "case.welcome.backBtn": "Назад",
+  "case.vault.showPin": "Показать пароль",
+  "case.vault.hidePin": "Скрыть пароль",
+  "case.gap.issuesCount": "пробелов: {count}",
+  "case.passport.header": "EXPEDIENTE OAR · ИСПАНИЯ / ЕС",
+  "case.passport.episodes": "Эпизодов хронологии",
+  "case.passport.files": "Прикреплённых файлов",
+  "case.passport.readiness": "Готовность досье"
 }

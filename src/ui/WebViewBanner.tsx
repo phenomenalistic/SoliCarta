@@ -24,31 +24,33 @@ export function WebViewBanner({ lang }: Props) {
 
   return (
     <aside className="banner banner-webview no-print" role="region" aria-label={t(lang, 'pwa.webview.title')}>
-      <div className="banner-head">
-        <span className="banner-icon">
-          <IconExternalLink size={18} />
-        </span>
-        <div className="banner-copy">
-          <strong>
-            {t(lang, 'pwa.webview.title')}
-            {info.appName ? ` (${info.appName})` : ''}
-          </strong>
-          <p>{t(lang, 'pwa.webview.body')}</p>
+      <div className="banner-inner">
+        <div className="banner-head">
+          <span className="banner-icon">
+            <IconExternalLink size={17} />
+          </span>
+          <div className="banner-copy">
+            <strong>
+              {t(lang, 'pwa.webview.title')}
+              {info.appName ? ` (${info.appName})` : ''}
+            </strong>
+            <p>{t(lang, 'pwa.webview.body')}</p>
+          </div>
+          <button
+            type="button"
+            className="icon-close-btn"
+            onClick={() => setDismissed(true)}
+            aria-label={t(lang, 'pwa.webview.dismiss')}
+          >
+            <IconClose size={17} />
+          </button>
         </div>
-        <button
-          type="button"
-          className="icon-close-btn"
-          onClick={() => setDismissed(true)}
-          aria-label={t(lang, 'pwa.webview.dismiss')}
-        >
-          <IconClose size={18} />
-        </button>
-      </div>
-      <div className="banner-actions">
-        <button type="button" className="btn-banner-primary" onClick={() => void handleCopy()}>
-          {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
-          <span>{copied ? t(lang, 'pwa.webview.copied') : t(lang, 'pwa.webview.copy')}</span>
-        </button>
+        <div className="banner-actions">
+          <button type="button" className="btn-banner-primary" onClick={() => void handleCopy()}>
+            {copied ? <IconCheck size={15} /> : <IconCopy size={15} />}
+            <span>{copied ? t(lang, 'pwa.webview.copied') : t(lang, 'pwa.webview.copy')}</span>
+          </button>
+        </div>
       </div>
     </aside>
   );

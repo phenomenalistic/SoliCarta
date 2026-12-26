@@ -386,5 +386,21 @@
   "case.gap.missingEvidence.hint": "Expliquez brièvement à l’étape 4 pourquoi certains documents manquent afin d’appuyer le bénéfice du doute (beneficio de la duda).",
   "case.print.safeguardsTitle": "Garanties pour l’entretien et vulnérabilités",
   "case.print.sogiescSub": "Parcours personnel (SOGIESC)",
-  "case.print.missingEvidenceTitle": "Explication des documents manquants"
+  "case.print.missingEvidenceTitle": "Explication des documents manquants",
+  "case.welcome.titleLine1": "Préparez votre dossier",
+  "case.welcome.titleLine2": "avec calme et confidentialité",
+  "case.welcome.subtitle": "Préparation étape par étape de votre récit et de vos pièces pour l’entretien d’asile en Espagne et dans l’UE — directement sur votre téléphone.",
+  "case.welcome.trust1": "Vos notes et fichiers restent verrouillés par mot de passe sur ce téléphone uniquement",
+  "case.welcome.trust2": "Fonctionne sans internet et sans aucun serveur",
+  "case.welcome.trust3": "Gratuit, sans publicité et open source",
+  "case.welcome.startBtn": "Créer un nouveau dossier",
+  "case.welcome.haveBackupLink": "J’ai déjà une sauvegarde",
+  "case.welcome.backBtn": "Retour",
+  "case.vault.showPin": "Afficher le mot de passe",
+  "case.vault.hidePin": "Masquer le mot de passe",
+  "case.gap.issuesCount": "{count} points à vérifier",
+  "case.passport.header": "EXPEDIENTE OAR · ESPAGNE / UE",
+  "case.passport.episodes": "Épisodes de la chronologie",
+  "case.passport.files": "Fichiers joints",
+  "case.passport.readiness": "Préparation du dossier"
 }

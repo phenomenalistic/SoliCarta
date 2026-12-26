@@ -34,7 +34,7 @@ export function CaseFeedbackCard({ lang }: Props) {
   };
 
   return (
-    <div className="case-step-card feedback-card">
+    <div className="feedback-band">
       <h3 className="feedback-title">{t(lang, 'case.feedback.title')}</h3>
       {sent ? (
         <p className="feedback-thanks" role="status">
@@ -43,7 +43,7 @@ export function CaseFeedbackCard({ lang }: Props) {
         </p>
       ) : (
         <>
-          <p className="case-step-hint feedback-hint">{t(lang, 'case.feedback.hint')}</p>
+          <p className="feedback-hint">{t(lang, 'case.feedback.hint')}</p>
           <div className="feedback-btn-row" role="group" aria-label={t(lang, 'case.feedback.title')}>
             <button type="button" className="btn-secondary feedback-btn" onClick={() => handleVote('yes')}>
               {t(lang, 'case.feedback.yes')}

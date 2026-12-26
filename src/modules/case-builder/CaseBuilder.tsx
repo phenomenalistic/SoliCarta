@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { trackEvent, type TelemetryStepId } from '../../telemetry/beacon';
+import { IconArrowLeft, IconArrowRight } from '../../ui/Icons';
 import { CasePrintSheet } from './CasePrintSheet';
-import { CaseWizardHeader } from './CaseWizardHeader';
+import { CaseWizardHeader, CaseWizardSidebar } from './CaseWizardHeader';
 import { GapCheckBanner } from './GapCheckBanner';
 import { analyzeCaseGaps, type WizardStep } from './gapChecker';
 import { createEmptyCase, type Incident } from './schema';
@@ -18,23 +19,23 @@ import { VaultLockView } from './VaultLockView';
 interface Props {
   lang: Lang;
   onQuickHide: () => void;
+  onUnlockedChange?: (unlocked: boolean) => void;
 }
 
-export function CaseBuilder({ lang, onQuickHide }: Props) {
+export function CaseBuilder({ lang, onQuickHide, onUnlockedChange }: Props) {
   const [step, setStep] = useState<WizardStep>(1);
   const viewedStepsRef = useRef(new Set<WizardStep>());
   const vault = useVaultController(onQuickHide, lang);
-  const analysis = useMemo(
-    () => analyzeCaseGaps(vault.caseData ?? createEmptyCase()),
-    [vault.caseData]
-  );
+  const analysis = useMemo(() => analyzeCaseGaps(vault.caseData ?? createEmptyCase()), [vault.caseData]);
+  const isUnlocked = vault.vaultState === 'unlocked' && Boolean(vault.caseData);
+
+  useEffect(() => { onUnlockedChange?.(isUnlocked); }, [isUnlocked, onUnlockedChange]);
 
   useEffect(() => {
-    if (vault.vaultState !== 'unlocked' || !vault.caseData) return;
-    if (viewedStepsRef.current.has(step)) return;
+    if (!isUnlocked || viewedStepsRef.current.has(step)) return;
     viewedStepsRef.current.add(step);
     trackEvent({ event: 'step_view', module: 'case', step_id: `step_${step}` as TelemetryStepId, lang });
-  }, [vault.vaultState, vault.caseData, step, lang]);
+  }, [isUnlocked, step, lang]);
 
   const goStep = (next: WizardStep) => {
     setStep(next);
@@ -58,7 +59,7 @@ export function CaseBuilder({ lang, onQuickHide }: Props) {
 
   if (vault.vaultState === 'loading') {
     return (
-      <section className="case-locked">
+      <section className="vault-view">
         <p className="subtitle">{t(lang, 'case.vault.unlocking')}</p>
       </section>
     );
@@ -98,67 +99,75 @@ export function CaseBuilder({ lang, onQuickHide }: Props) {
           lang={lang}
           step={step}
           saving={vault.saving}
-          data={data}
-          analysis={analysis}
           onSelectStep={goStep}
           onQuickHide={() => { setStep(1); vault.quickHide(); }}
         />
 
-        {step < 5 && <GapCheckBanner lang={lang} analysis={analysis} compact onJumpToStep={goStep} />}
+        <div className="wizard-layout">
+          <CaseWizardSidebar lang={lang} step={step} data={data} analysis={analysis} onSelectStep={goStep} />
 
-        {step === 1 && (
-          <StepProfile lang={lang} profile={data.profile} onChange={(profile) => vault.updateData({ ...data, profile })} />
-        )}
-        {step === 2 && (
-          <StepGrounds lang={lang} grounds={data.grounds} onChange={(grounds) => vault.updateData({ ...data, grounds })} />
-        )}
-        {step === 3 && (
-          <StepIncidents lang={lang} incidents={data.incidents} onChange={handleIncidentsChange} />
-        )}
-        {step === 4 && (
-          <StepEvidence
-            lang={lang}
-            evidence={data.evidence}
-            missingEvidenceReason={data.missingEvidenceReason}
-            evidenceNotes={data.evidenceNotes}
-            attachments={data.attachments}
-            incidents={data.incidents}
-            previewUrls={vault.previewUrls}
-            onEvidenceChange={(evidence) => vault.updateData({ ...data, evidence })}
-            onMissingReasonChange={(missingEvidenceReason) => vault.updateData({ ...data, missingEvidenceReason })}
-            onNotesChange={(evidenceNotes) => vault.updateData({ ...data, evidenceNotes })}
-            onAddAttachments={vault.addAttachments}
-            onUpdateAttachmentMeta={vault.updateAttachmentMeta}
-            onRemoveAttachment={vault.removeAttachment}
-            onOpenPdfAttachment={vault.openPdfAttachment}
-          />
-        )}
-        {step === 5 && (
-          <StepReviewExport
-            lang={lang}
-            busy={vault.busy}
-            persistStatus={vault.persistStatus}
-            analysis={analysis}
-            onJumpToStep={goStep}
-            onPrintPdf={handlePrintPdf}
-            onDownloadHtmlDossier={handleDownloadHtml}
-            onDownloadBackup={handleDownloadBackup}
-            onRestoreBackup={vault.restoreBackup}
-            onWipeVault={vault.wipeVault}
-          />
-        )}
+          <div className="wizard-doc-col">
+            {step < 5 && <GapCheckBanner lang={lang} analysis={analysis} compact onJumpToStep={goStep} />}
 
-        <div className="wizard-footer-nav">
-          {step > 1 ? (
-            <button type="button" className="btn-secondary" onClick={() => goStep((step - 1) as WizardStep)}>
-              {t(lang, 'case.nav.prev')}
-            </button>
-          ) : <span />}
-          {step < 5 && (
-            <button type="button" className="btn-primary" onClick={() => goStep((step + 1) as WizardStep)}>
-              {t(lang, 'case.nav.next')}
-            </button>
-          )}
+            {step === 1 && (
+              <StepProfile lang={lang} profile={data.profile} onChange={(profile) => vault.updateData({ ...data, profile })} />
+            )}
+            {step === 2 && (
+              <StepGrounds lang={lang} grounds={data.grounds} onChange={(grounds) => vault.updateData({ ...data, grounds })} />
+            )}
+            {step === 3 && (
+              <StepIncidents lang={lang} incidents={data.incidents} onChange={handleIncidentsChange} />
+            )}
+            {step === 4 && (
+              <StepEvidence
+                lang={lang}
+                evidence={data.evidence}
+                missingEvidenceReason={data.missingEvidenceReason}
+                evidenceNotes={data.evidenceNotes}
+                attachments={data.attachments}
+                incidents={data.incidents}
+                previewUrls={vault.previewUrls}
+                onEvidenceChange={(evidence) => vault.updateData({ ...data, evidence })}
+                onMissingReasonChange={(missingEvidenceReason) => vault.updateData({ ...data, missingEvidenceReason })}
+                onNotesChange={(evidenceNotes) => vault.updateData({ ...data, evidenceNotes })}
+                onAddAttachments={vault.addAttachments}
+                onUpdateAttachmentMeta={vault.updateAttachmentMeta}
+                onRemoveAttachment={vault.removeAttachment}
+                onOpenPdfAttachment={vault.openPdfAttachment}
+              />
+            )}
+            {step === 5 && (
+              <StepReviewExport
+                lang={lang}
+                busy={vault.busy}
+                persistStatus={vault.persistStatus}
+                analysis={analysis}
+                incidentsCount={data.incidents.length}
+                attachmentsCount={data.attachments.length}
+                onJumpToStep={goStep}
+                onPrintPdf={handlePrintPdf}
+                onDownloadHtmlDossier={handleDownloadHtml}
+                onDownloadBackup={handleDownloadBackup}
+                onRestoreBackup={vault.restoreBackup}
+                onWipeVault={vault.wipeVault}
+              />
+            )}
+
+            <nav className="wizard-footer-nav" aria-label={t(lang, 'case.title')}>
+              {step > 1 ? (
+                <button type="button" className="btn-secondary wizard-prev-btn" onClick={() => goStep((step - 1) as WizardStep)}>
+                  <IconArrowLeft size={16} />
+                  <span>{t(lang, 'case.nav.prev')}</span>
+                </button>
+              ) : <span />}
+              {step < 5 && (
+                <button type="button" className="btn-primary wizard-next-btn" onClick={() => goStep((step + 1) as WizardStep)}>
+                  <span>{t(lang, 'case.nav.next')}</span>
+                  <IconArrowRight size={16} />
+                </button>
+              )}
+            </nav>
+          </div>
         </div>
       </div>
 

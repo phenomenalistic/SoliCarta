@@ -19,25 +19,27 @@ export function IncidentForm({ lang, draft, editing, onPatch, onSubmit, onCancel
   return (
     <form className="case-form-grid" onSubmit={onSubmit}>
       <div className="case-form-row">
-        <label>
-          {t(lang, 'case.incidents.date')} *
+        <label className="case-field">
+          <span>{t(lang, 'case.incidents.date')} *</span>
           <input
             value={draft.date}
             onChange={(e) => onPatch('date', e.target.value)}
             placeholder="2025-10-14"
           />
         </label>
-        <div className="precision-toggle">
+        <div className="seg-matrix cols-2">
           <button
             type="button"
-            className={draft.datePrecision === 'exact' ? 'active' : ''}
+            className={`seg-cell ${draft.datePrecision === 'exact' ? 'is-active' : ''}`.trim()}
+            aria-pressed={draft.datePrecision === 'exact'}
             onClick={() => onPatch('datePrecision', 'exact')}
           >
             {t(lang, 'case.incidents.precisionExact')}
           </button>
           <button
             type="button"
-            className={draft.datePrecision === 'approx' ? 'active' : ''}
+            className={`seg-cell ${draft.datePrecision === 'approx' ? 'is-active' : ''}`.trim()}
+            aria-pressed={draft.datePrecision === 'approx'}
             onClick={() => onPatch('datePrecision', 'approx')}
           >
             {t(lang, 'case.incidents.precisionApprox')}
@@ -47,10 +49,10 @@ export function IncidentForm({ lang, draft, editing, onPatch, onSubmit, onCancel
 
       <fieldset className="case-fieldset">
         <legend>{t(lang, 'case.incidents.sourceLabel')}</legend>
-        <div className="precision-toggle">
+        <div className="seg-matrix cols-2">
           <button
             type="button"
-            className={draft.sourceType === 'firsthand' ? 'active' : ''}
+            className={`seg-cell ${draft.sourceType === 'firsthand' ? 'is-active' : ''}`.trim()}
             aria-pressed={draft.sourceType === 'firsthand'}
             onClick={() => onPatch('sourceType', 'firsthand')}
           >
@@ -58,7 +60,7 @@ export function IncidentForm({ lang, draft, editing, onPatch, onSubmit, onCancel
           </button>
           <button
             type="button"
-            className={draft.sourceType === 'secondhand' ? 'active' : ''}
+            className={`seg-cell ${draft.sourceType === 'secondhand' ? 'is-active' : ''}`.trim()}
             aria-pressed={draft.sourceType === 'secondhand'}
             onClick={() => onPatch('sourceType', 'secondhand')}
           >
@@ -68,20 +70,20 @@ export function IncidentForm({ lang, draft, editing, onPatch, onSubmit, onCancel
       </fieldset>
 
       <div className="case-form-row">
-        <label>
-          {t(lang, 'case.incidents.place')}
+        <label className="case-field">
+          <span>{t(lang, 'case.incidents.place')}</span>
           <input value={draft.place} onChange={(e) => onPatch('place', e.target.value)} />
         </label>
-        <label>
-          {t(lang, 'case.incidents.actor')}
+        <label className="case-field">
+          <span>{t(lang, 'case.incidents.actor')}</span>
           <input value={draft.actor} onChange={(e) => onPatch('actor', e.target.value)} />
         </label>
       </div>
 
-      <label>
-        {t(lang, 'case.incidents.facts')} *
+      <label className="case-field">
+        <span>{t(lang, 'case.incidents.facts')} *</span>
         <textarea
-          rows={3}
+          rows={4}
           required
           value={draft.facts}
           onChange={(e) => onPatch('facts', e.target.value)}
@@ -89,8 +91,8 @@ export function IncidentForm({ lang, draft, editing, onPatch, onSubmit, onCancel
         />
       </label>
 
-      <label>
-        {t(lang, 'case.incidents.witnesses')}
+      <label className="case-field">
+        <span>{t(lang, 'case.incidents.witnesses')}</span>
         <input
           value={draft.witnesses}
           onChange={(e) => onPatch('witnesses', e.target.value)}
@@ -98,18 +100,18 @@ export function IncidentForm({ lang, draft, editing, onPatch, onSubmit, onCancel
         />
       </label>
 
-      <label>
-        {t(lang, 'case.incidents.police')}
+      <label className="case-field">
+        <span>{t(lang, 'case.incidents.police')}</span>
         <textarea
-          rows={2}
+          rows={3}
           value={draft.policeResponse}
           onChange={(e) => onPatch('policeResponse', e.target.value)}
           placeholder={t(lang, 'case.incidents.policePh')}
         />
       </label>
 
-      <label>
-        {t(lang, 'case.incidents.evidence')}
+      <label className="case-field">
+        <span>{t(lang, 'case.incidents.evidence')}</span>
         <input
           value={draft.evidenceNote}
           onChange={(e) => onPatch('evidenceNote', e.target.value)}

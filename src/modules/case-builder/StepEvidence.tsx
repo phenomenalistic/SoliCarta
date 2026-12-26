@@ -47,7 +47,7 @@ export function StepEvidence(props: Props) {
 
   return (
     <div className="case-step-stack">
-      <div className="case-step-card">
+      <div className="case-step-section">
         <h2 className="case-step-title">{t(lang, 'case.evidence.title')}</h2>
         <p className="case-step-hint">{t(lang, 'case.evidence.hint')}</p>
 
@@ -55,12 +55,12 @@ export function StepEvidence(props: Props) {
           {EVIDENCE_ITEM_IDS.map((id) => (
             <div key={id} className="evidence-row">
               <span className="evidence-label">{t(lang, `case.ev.${id}`)}</span>
-              <div className="evidence-seg" role="group" aria-label={t(lang, `case.ev.${id}`)}>
+              <div className="seg-matrix cols-3" role="group" aria-label={t(lang, `case.ev.${id}`)}>
                 {EVIDENCE_STATUSES.map((st) => (
                   <button
                     key={st}
                     type="button"
-                    className={`ev-btn ev-${st} ${evidence[id] === st ? 'is-active' : ''}`.trim()}
+                    className={`seg-cell ${evidence[id] === st ? 'is-active' : ''}`.trim()}
                     aria-pressed={evidence[id] === st}
                     onClick={() => setItemStatus(id, st)}
                   >
@@ -72,14 +72,14 @@ export function StepEvidence(props: Props) {
           ))}
         </div>
 
-        <p className="evidence-deleted-tip">
+        <p className="case-calm-tip">
           <IconInfo size={15} />
           <span>{t(lang, 'case.evidence.deletedTip')}</span>
         </p>
 
         <div className="case-form-grid">
-          <label className="evidence-notes-field">
-            {t(lang, 'case.evidence.missingReasonLabel')}
+          <label className="case-field">
+            <span>{t(lang, 'case.evidence.missingReasonLabel')}</span>
             <textarea
               rows={3}
               value={missingEvidenceReason}
@@ -88,8 +88,8 @@ export function StepEvidence(props: Props) {
             />
           </label>
 
-          <label className="evidence-notes-field">
-            {t(lang, 'case.evidence.notesLabel')}
+          <label className="case-field">
+            <span>{t(lang, 'case.evidence.notesLabel')}</span>
             <textarea
               rows={3}
               value={evidenceNotes}

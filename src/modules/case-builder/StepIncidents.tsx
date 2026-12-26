@@ -81,7 +81,7 @@ export function StepIncidents({ lang, incidents, onChange }: Props) {
 
   return (
     <div className="case-step-stack">
-      <div className="case-step-card">
+      <div className="case-step-section">
         <div className="incidents-head-row">
           <div>
             <h2 className="case-step-title">{t(lang, 'case.incidents.title')}</h2>

@@ -15,15 +15,15 @@ export function StepProfile({ lang, profile, onChange }: Props) {
   };
 
   return (
-    <div className="case-step-card">
+    <div className="case-step-section">
       <h2 className="case-step-title">{t(lang, 'case.profile.title')}</h2>
       <p className="case-step-hint">{t(lang, 'case.profile.hint')}</p>
 
       <div className="case-form-grid">
         <h3 className="case-subhead is-first">{t(lang, 'case.profile.secIdentity')}</h3>
 
-        <label>
-          {t(lang, 'case.profile.name')}
+        <label className="case-field">
+          <span>{t(lang, 'case.profile.name')}</span>
           <input
             value={profile.fullNameOrAlias}
             onChange={(e) => patch('fullNameOrAlias', e.target.value)}
@@ -31,8 +31,8 @@ export function StepProfile({ lang, profile, onChange }: Props) {
           />
         </label>
 
-        <label>
-          {t(lang, 'case.profile.chosenName')}
+        <label className="case-field">
+          <span>{t(lang, 'case.profile.chosenName')}</span>
           <input
             value={profile.chosenNameOrPronouns}
             onChange={(e) => patch('chosenNameOrPronouns', e.target.value)}
@@ -41,16 +41,16 @@ export function StepProfile({ lang, profile, onChange }: Props) {
         </label>
 
         <div className="case-form-row">
-          <label>
-            {t(lang, 'case.profile.nationality')} *
+          <label className="case-field">
+            <span>{t(lang, 'case.profile.nationality')} *</span>
             <input
               value={profile.nationality}
               onChange={(e) => patch('nationality', e.target.value)}
               placeholder={t(lang, 'case.profile.nationalityPh')}
             />
           </label>
-          <label>
-            {t(lang, 'case.profile.dob')}
+          <label className="case-field">
+            <span>{t(lang, 'case.profile.dob')}</span>
             <input
               type="date"
               value={profile.dob}
@@ -61,14 +61,14 @@ export function StepProfile({ lang, profile, onChange }: Props) {
 
         <fieldset className="case-fieldset">
           <legend>{t(lang, 'case.profile.docStatus')}</legend>
-          <div className="case-radio-stack">
+          <div className="seg-stack">
             {DOC_STATUS_IDS.map((status: DocStatus) => {
               const active = profile.docStatus === status;
               return (
                 <button
                   key={status}
                   type="button"
-                  className={`case-select-pill ${active ? 'is-selected' : ''}`.trim()}
+                  className={`seg-stack-btn ${active ? 'is-selected' : ''}`.trim()}
                   aria-pressed={active}
                   onClick={() => patch('docStatus', status)}
                 >
@@ -80,16 +80,16 @@ export function StepProfile({ lang, profile, onChange }: Props) {
         </fieldset>
 
         <div className="case-form-row">
-          <label>
-            {t(lang, 'case.profile.nie')}
+          <label className="case-field">
+            <span>{t(lang, 'case.profile.nie')}</span>
             <input
               value={profile.nieOrExp}
               onChange={(e) => patch('nieOrExp', e.target.value)}
               placeholder="Y1234567X"
             />
           </label>
-          <label>
-            {t(lang, 'case.profile.city')}
+          <label className="case-field">
+            <span>{t(lang, 'case.profile.city')}</span>
             <input
               value={profile.cityInSpain}
               onChange={(e) => patch('cityInSpain', e.target.value)}
@@ -97,8 +97,8 @@ export function StepProfile({ lang, profile, onChange }: Props) {
           </label>
         </div>
 
-        <label>
-          {t(lang, 'case.profile.notifAddress')}
+        <label className="case-field">
+          <span>{t(lang, 'case.profile.notifAddress')}</span>
           <input
             value={profile.notificationAddress}
             onChange={(e) => patch('notificationAddress', e.target.value)}
@@ -106,10 +106,10 @@ export function StepProfile({ lang, profile, onChange }: Props) {
           />
         </label>
 
-        <label>
-          {t(lang, 'case.profile.family')}
+        <label className="case-field">
+          <span>{t(lang, 'case.profile.family')}</span>
           <textarea
-            rows={2}
+            rows={3}
             value={profile.familySummary}
             onChange={(e) => patch('familySummary', e.target.value)}
             placeholder={t(lang, 'case.profile.familyPh')}

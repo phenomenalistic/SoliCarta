@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import {
-  IconAlertTriangle,
   IconDownload,
   IconFileText,
   IconPrinter,
-  IconShieldCheck
+  IconShieldCheck,
+  IconUnlock
 } from '../../ui/Icons';
 import { BackupRestoreControl } from './BackupRestoreControl';
 import type { EncryptedEnvelope } from './schema';
@@ -58,7 +58,7 @@ export function CaseExportCard({
   };
 
   return (
-    <div className="case-step-card">
+    <div className="case-step-section export-section">
       <h2 className="case-step-title">{t(lang, 'case.export.title')}</h2>
 
       <div className="export-channel">
@@ -85,7 +85,7 @@ export function CaseExportCard({
           </span>
         </button>
         <p className="export-warning-note">
-          <IconAlertTriangle size={15} />
+          <IconUnlock size={15} />
           <span>{t(lang, 'case.export.htmlWarning')}</span>
         </p>
       </div>
@@ -120,9 +120,13 @@ export function CaseExportCard({
         {restoredNotice && <p className="vault-success">{t(lang, 'case.vault.restoreSuccess')}</p>}
       </div>
 
-      <div className="export-channel danger-channel">
-        <strong>{t(lang, 'case.export.wipeTitle')}</strong>
-        <WipeConfirmControl lang={lang} triggerLabelKey="case.export.wipeBtn" onConfirm={onWipeVault} />
+      <div className="export-channel">
+        <details className="danger-details">
+          <summary>{t(lang, 'case.export.wipeTitle')}</summary>
+          <div className="danger-details-body">
+            <WipeConfirmControl lang={lang} triggerLabelKey="case.export.wipeBtn" onConfirm={onWipeVault} />
+          </div>
+        </details>
       </div>
     </div>
   );

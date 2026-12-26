@@ -17,18 +17,18 @@ export function ProfileRouteSafeguards({ lang, profile, onPatch }: Props) {
     <>
       <h3 className="case-subhead">{t(lang, 'case.profile.secRoute')}</h3>
 
-      <label>
-        {t(lang, 'case.profile.travelRoute')}
+      <label className="case-field">
+        <span>{t(lang, 'case.profile.travelRoute')}</span>
         <textarea
-          rows={2}
+          rows={3}
           value={profile.travelRoute}
           onChange={(e) => onPatch('travelRoute', e.target.value)}
           placeholder={t(lang, 'case.profile.travelRoutePh')}
         />
       </label>
 
-      <label>
-        {t(lang, 'case.profile.schengenVisa')}
+      <label className="case-field">
+        <span>{t(lang, 'case.profile.schengenVisa')}</span>
         <input
           value={profile.schengenVisaCountry}
           onChange={(e) => onPatch('schengenVisaCountry', e.target.value)}
@@ -37,16 +37,16 @@ export function ProfileRouteSafeguards({ lang, profile, onPatch }: Props) {
       </label>
 
       <div className="case-form-row">
-        <label>
-          {t(lang, 'case.profile.entryDate')}
+        <label className="case-field">
+          <span>{t(lang, 'case.profile.entryDate')}</span>
           <input
             type="date"
             value={profile.spainEntryDate}
             onChange={(e) => onPatch('spainEntryDate', e.target.value)}
           />
         </label>
-        <label>
-          {t(lang, 'case.profile.interviewDate')}
+        <label className="case-field">
+          <span>{t(lang, 'case.profile.interviewDate')}</span>
           <input
             type="date"
             value={profile.interviewDate}
@@ -55,10 +55,10 @@ export function ProfileRouteSafeguards({ lang, profile, onPatch }: Props) {
         </label>
       </div>
 
-      <label>
-        {t(lang, 'case.profile.delayReason')}
+      <label className="case-field">
+        <span>{t(lang, 'case.profile.delayReason')}</span>
         <textarea
-          rows={2}
+          rows={3}
           value={profile.delayReason}
           onChange={(e) => onPatch('delayReason', e.target.value)}
           placeholder={t(lang, 'case.profile.delayReasonPh')}
@@ -67,8 +67,8 @@ export function ProfileRouteSafeguards({ lang, profile, onPatch }: Props) {
 
       <h3 className="case-subhead">{t(lang, 'case.profile.secSafeguards')}</h3>
 
-      <label>
-        {t(lang, 'case.profile.interviewLang')}
+      <label className="case-field">
+        <span>{t(lang, 'case.profile.interviewLang')}</span>
         <input
           value={profile.interviewLang}
           onChange={(e) => onPatch('interviewLang', e.target.value)}
@@ -78,14 +78,14 @@ export function ProfileRouteSafeguards({ lang, profile, onPatch }: Props) {
 
       <fieldset className="case-fieldset">
         <legend>{t(lang, 'case.profile.genderPref')}</legend>
-        <div className="evidence-seg" role="group" aria-label={t(lang, 'case.profile.genderPref')}>
+        <div className="seg-matrix cols-3" role="group" aria-label={t(lang, 'case.profile.genderPref')}>
           {INTERVIEWER_GENDER_PREFS.map((pref: InterviewerGenderPref) => {
             const active = profile.interviewerGenderPref === pref;
             return (
               <button
                 key={pref}
                 type="button"
-                className={`ev-btn ${active ? 'ev-have is-active' : ''}`.trim()}
+                className={`seg-cell ${active ? 'is-active' : ''}`.trim()}
                 aria-pressed={active}
                 onClick={() => onPatch('interviewerGenderPref', pref)}
               >
@@ -96,10 +96,10 @@ export function ProfileRouteSafeguards({ lang, profile, onPatch }: Props) {
         </div>
       </fieldset>
 
-      <label>
-        {t(lang, 'case.profile.health')}
+      <label className="case-field">
+        <span>{t(lang, 'case.profile.health')}</span>
         <textarea
-          rows={2}
+          rows={3}
           value={profile.vulnerabilityOrHealth}
           onChange={(e) => onPatch('vulnerabilityOrHealth', e.target.value)}
           placeholder={t(lang, 'case.profile.healthPh')}

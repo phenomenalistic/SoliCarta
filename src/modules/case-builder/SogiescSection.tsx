@@ -18,8 +18,8 @@ export function SogiescSection({ lang, grounds, onChange }: Props) {
       </div>
       <p className="sogiesc-note">{t(lang, 'case.sogiesc.note')}</p>
 
-      <label>
-        {t(lang, 'case.sogiesc.trajectory')}
+      <label className="case-field">
+        <span>{t(lang, 'case.sogiesc.trajectory')}</span>
         <textarea
           rows={3}
           value={grounds.sogiescTrajectory}
@@ -28,10 +28,10 @@ export function SogiescSection({ lang, grounds, onChange }: Props) {
         />
       </label>
 
-      <label>
-        {t(lang, 'case.sogiesc.delayedDisclosure')}
+      <label className="case-field">
+        <span>{t(lang, 'case.sogiesc.delayedDisclosure')}</span>
         <textarea
-          rows={2}
+          rows={3}
           value={grounds.delayedDisclosureReason}
           onChange={(e) => onChange({ ...grounds, delayedDisclosureReason: e.target.value })}
           placeholder={t(lang, 'case.sogiesc.delayedDisclosurePh')}

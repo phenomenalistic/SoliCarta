@@ -386,5 +386,21 @@
   "case.gap.missingEvidence.hint": "اشرح باختصار في الخطوة 4 سبب عدم توفر بعض الأوراق (مغادرة عاجلة، الحذف للأمان…) للاستفادة من مبدأ الشك لصالح الطالب (beneficio de la duda).",
   "case.print.safeguardsTitle": "ضمانات المقابلة وأوضاع الهشاشة",
   "case.print.sogiescSub": "المسار الشخصي (SOGIESC)",
-  "case.print.missingEvidenceTitle": "توضيح سبب غياب الوثائق"
+  "case.print.missingEvidenceTitle": "توضيح سبب غياب الوثائق",
+  "case.welcome.titleLine1": "حضّر ملفّك",
+  "case.welcome.titleLine2": "بهدوء وخصوصية",
+  "case.welcome.subtitle": "إعداد منظم لقصتك ووثائقك لمقابلة اللجوء في إسبانيا والاتحاد الأوروبي — مباشرة على هاتفك.",
+  "case.welcome.trust1": "جميع الملاحظات والملفات مقفلة بكلمة مرور على هاتفك فقط",
+  "case.welcome.trust2": "يعمل بدون إنترنت وبدون أي خوادم خارجية",
+  "case.welcome.trust3": "مجاني بالكامل، بدون إعلانات وبكود مفتوح المصدر",
+  "case.welcome.startBtn": "إنشاء ملف جديد",
+  "case.welcome.haveBackupLink": "لدي نسخة احتياطية بالفعل",
+  "case.welcome.backBtn": "رجوع",
+  "case.vault.showPin": "إظهار كلمة المرور",
+  "case.vault.hidePin": "إخفاء كلمة المرور",
+  "case.gap.issuesCount": "نقاط للمراجعة: {count}",
+  "case.passport.header": "EXPEDIENTE OAR · إسبانيا / الاتحاد الأوروبي",
+  "case.passport.episodes": "الوقائع في التسلسل الزمني",
+  "case.passport.files": "الملفات المرفقة",
+  "case.passport.readiness": "جاهزية الملف"
 }
