@@ -1583,7 +1583,7 @@
 
   .print-section {
     margin-block-end: 14px;
-    break-inside: avoid-page;
+    break-inside: auto;
   }
 
   .print-section h2 {
@@ -1592,6 +1592,11 @@
     padding-block-end: 4px;
     border-block-end: 1px solid #D6D2C8;
     color: #171614;
+    break-after: avoid;
+  }
+
+  .print-section h3 {
+    break-after: avoid;
   }
 
   .print-grid {
@@ -1608,6 +1613,7 @@
 
   .print-block {
     margin-block: 6px;
+    break-inside: auto;
   }
 
   .print-block p {
@@ -1646,6 +1652,10 @@
     inline-size: 100%;
     border-collapse: collapse;
     margin-block-end: 6px;
+  }
+
+  .print-table tr {
+    break-inside: avoid;
   }
 
   .print-table td {
@@ -1693,6 +1703,7 @@
     font-size: 10.5pt;
     color: #171614;
     margin-block: 8px 6px;
+    break-after: avoid;
   }
 
   .print-photo-list {

@@ -4,7 +4,6 @@ import { sortIncidentsChronologically, type GapAnalysis } from './gapChecker';
 import {
   HTML_DOSSIER_CSS,
   biHtml,
-  biText,
   escapeHtml,
   renderAnnexHtml
 } from './htmlExportParts';
@@ -48,7 +47,11 @@ export function buildLawyerHtmlDossier({
   const sec4 = renderSec4Evidence(lang, data);
   const sec5 = renderSec5Gaps(lang, analysis);
   const sec6 = renderAnnexHtml(lang, data, sorted, attachmentBytes);
-  const printBtnLabel = escapeHtml(biText(lang, 'case.export.pdfBtn'));
+  const printBtnLabel = escapeHtml(
+    lang === 'es'
+      ? tEs('case.export.pdfBtn')
+      : `${tEs('case.export.pdfBtn')} · ${t(lang, 'case.export.pdfBtn')}`
+  );
 
   return (
     `<!doctype html><html lang="es" dir="ltr"><head><meta charset="utf-8">` +

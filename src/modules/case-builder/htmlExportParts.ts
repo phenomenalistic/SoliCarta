@@ -49,26 +49,27 @@ body{margin:0;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,s
 .toolbar-note{font-size:13px;color:#F5F3EE}
 .print-btn{background:#FFFFFF;color:#171614;border:1px solid #FFFFFF;border-radius:2px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
 .sheet{max-inline-size:860px;margin:0 auto;background:#FFFFFF;padding:24px;border-radius:2px;border:1px solid #D6D2C8}
-.doc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#F5F3EE;padding:14px 16px;border-block-end:2px solid #171614;margin-block-end:18px}
+.doc-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;background:#F5F3EE;padding:14px 16px;border-block-end:2px solid #171614;margin-block-end:18px;overflow-wrap:anywhere}
 .brand{font-size:11px;font-weight:700;color:#171614;letter-spacing:.08em;text-transform:uppercase}
 h1{margin:4px 0 2px;font-size:20px;color:#171614}
 .doc-sub{margin:0;font-size:14px;color:#5C5851}
-.doc-meta{text-align:end;font-size:12px;color:#5C5851;font-variant-numeric:tabular-nums;white-space:nowrap}
-section{margin-block-end:18px}
-h2{font-size:15.5px;color:#171614;margin:0 0 8px;padding-block-end:5px;border-block-end:1px solid #D6D2C8}
-h3{font-size:13.5px;color:#171614;margin:12px 0 8px}
+.doc-meta{text-align:end;font-size:12px;color:#5C5851;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+section{margin-block-end:18px;break-inside:auto}
+h2{font-size:15.5px;color:#171614;margin:0 0 8px;padding-block-end:5px;border-block-end:1px solid #D6D2C8;break-after:avoid}
+h3{font-size:13.5px;color:#171614;margin:12px 0 8px;break-after:avoid}
 .safeguards-box{border:1px solid #171614;background:#EFECE6;border-radius:2px;padding:12px 14px;margin-block-end:14px;break-inside:avoid}
 .safeguards-title{font-weight:700;color:#171614;margin-block-end:4px}
 .safeguards-box p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 16px;margin-block-end:8px}
 .grid span{color:#5C5851;font-size:13px}
-.blk{margin-block:8px}
+.blk{margin-block:8px;break-inside:auto}
 .blk p,.inc p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .src-line{font-size:13px;color:#5C5851}
 ul{margin:4px 0;padding-inline-start:20px}
 .inc{border:1px solid #D6D2C8;border-radius:2px;padding:10px 12px;margin-block-end:10px;break-inside:avoid}
 .inc-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-block-end:1px solid #D6D2C8;padding-block-end:4px;margin-block-end:6px}
 table{inline-size:100%;border-collapse:collapse;margin-block:6px}
+tr{break-inside:avoid}
 th,td{border:1px solid #D6D2C8;padding:6px 8px;font-size:13.5px;text-align:start;vertical-align:top}
 th{background:#F5F3EE;color:#171614;font-weight:700}
 .ev-st{font-weight:700;white-space:nowrap}
@@ -80,7 +81,8 @@ th{background:#F5F3EE;color:#171614;font-weight:700}
 .pdf-btn{display:inline-block;background:#171614;color:#FFFFFF;text-decoration:none;padding:6px 12px;border-radius:2px;font-size:12.5px;font-weight:700;white-space:nowrap}
 footer{margin-block-start:18px;padding-block-start:8px;border-block-start:1px solid #D6D2C8;font-size:12px;color:#5C5851}
 .foot-brand{font-weight:700;color:#171614;margin-block-end:3px;letter-spacing:.04em}
-@media print{@page{size:A4 portrait;margin:15mm}body{background:#FFFFFF;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.no-print{display:none!important}.sheet{max-inline-size:none;border:none;padding:0;border-radius:0}.photo-card img{max-block-size:110mm;object-fit:contain}.pdf-btn{background:none;color:#171614;padding:0;text-decoration:underline}}
+@media (max-width:600px){body{padding:10px}.sheet{padding:16px}.doc-head{flex-direction:column;gap:8px;padding:12px}.doc-meta{text-align:start}.ev-st{white-space:normal}}
+@media print{@page{size:A4 portrait;margin:15mm}body{background:#FFFFFF;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.no-print{display:none!important}.sheet{max-inline-size:none;border:none;padding:0;border-radius:0}section,.blk{break-inside:auto}h2,h3{break-after:avoid}.safeguards-box,.inc,.photo-card,tr{break-inside:avoid}.ev-st{white-space:nowrap}.photo-card img{max-block-size:110mm;object-fit:contain}.pdf-btn{background:none;color:#171614;padding:0;text-decoration:underline}}
 `.trim();
 
 function formatEpisodeTag(

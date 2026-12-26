@@ -3,7 +3,7 @@
 - **Дата обновления:** 2026-12-26
 - **Live URL:** `https://solicarta.semyonsychov.workers.dev` (дашборд НКО: `/stats`)
 - **GitHub:** `https://github.com/phenomenalistic/SoliCarta` (public, branch `main`, лицензия `MIT`)
-- **Текущий этап:** **Релиз SoliCarta v3.0 ЗАВЕРШЁН** (Спринты 9, 10, 11A, 11B — собрано, ОТК пройден, выкачено в `main`).
+- **Текущий этап:** **Релиз SoliCarta v3.0.1 ЗАВЕРШЁН** (Спринт 12 — мобильный фикс HTML-досье, разрывы страниц A4 PDF, актуализация `README.md` и `docs/NGO_VERIFICATION.md` под v3.0).
 - **Статус релиза:** Релизы **v1.0** (Спринты 1–5), **v2.0** (Спринты 6–8) и **v3.0** (Спринты 9–11B: `SOLICARTA FOLIO SYSTEM v3.0`, юридический движок OAR/Пакт ЕС 2026/SOGIESC, debounced-автосохранение без лагов) полностью завершены.
 
 ## Прогресс по спринтам
@@ -35,3 +35,8 @@
     - Модал `AboutModal` (`about.css`): плоский диалог `#F5F3EE` (`560px`, `2px`, 0 теней), квадратная кнопка `44×44px`, строковые ссылки, плоский техблок `about.tech.*`.
     - Полностью удалены временные `--sc-*` алиасы из `tokens.css` (0 `#0b2545`, 0 `--sc-`, 0 физических CSS-свойств).
   - **ОТК v3.0:** `npm run check` зелёный — **40/40** автотестов в 5 файлах, **405** ключей i18n со 100% паритетом в 6 языках, основной бандл **98.32 КБ JS + 6.55 КБ CSS = 104.87 КБ gzip** (< 130 КБ), SW кэширует **17 ассетов**, максимум **197 строк** в TS/TSX (`≤ 200`).
+
+- [x] **Спринт 12 (v3.0.1 — Релизная полировка):** Фикс мобильного HTML-досье, разрывов страниц PDF и документации для НКО *(ЗАВЕРШЁН)*
+  - **Мобильная шапка и таблица HTML-досье (`htmlExportParts.ts`, `htmlExport.ts`):** добавлен `flex-wrap: wrap` и `overflow-wrap: anywhere` для `.doc-head` / `.doc-meta`, адаптивный блок `@media (max-width: 600px)` (вертикальная шапка, `.doc-meta { text-align: start }`, `.ev-st { white-space: normal }` при сохранении `nowrap` на десктопе и в печати); разделитель двуязычной кнопки печати в `.toolbar` заменён на ` · `.
+  - **Разрывы страниц A4 PDF (`src/styles/case.css` `@media print` + `HTML_DOSSIER_CSS`):** снят `break-inside: avoid-page` с крупных секций (`.print-section`, `section`, `.print-block`, `.blk` → `break-inside: auto`), закреплён `break-after: avoid` строго на `h2`/`h3`/`.print-subhead`, и `break-inside: avoid` строго на атомарных блоках (`.print-safeguards`/`.safeguards-box`, `.print-incident`/`.inc`, `.print-photo-card`/`.photo-card`, `tr`).
+  - **Документация для НКО v3.0 (`README.md`, `docs/NGO_VERIFICATION.md`):** полностью переписаны под актуальный продукт v3.0 (5-шаговый конструктор OAR / Пакт ЕС 2026 / EUAA / TJUE `C-199/12` и `C-148/13`, криптография `AES-256-GCM` + `PBKDF2-SHA256` 210k, `IndexedDB` v2, удаление EXIF/GPS, Zero-PII телеметрия с 5 событиями и 2-минутным гайдом аудита в DevTools, блок на испанском для испанских НКО, 0 устаревших упоминаний ЧС-модуля).
