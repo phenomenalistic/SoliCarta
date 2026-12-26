@@ -407,6 +407,9 @@ describe('Standalone Bilingual Lawyer HTML Dossier & XSS Protection', () => {
     expect(html).toContain(`Cleared phone at border ${escapeHtml(xss1)} ${escapeHtml(xss2)}`);
     expect(html).toContain('Justificación de documentos ausentes');
     expect(html).toContain('Anexo / Приложение #2 (PDF)');
+    expect(html).toContain('FOLIARIO · DOSSIER PREPARATORIO');
+    expect(html).toContain('foliario.org · CONFIDENCIAL');
+    expect(html).not.toContain('solicarta.org');
 
   });
 });

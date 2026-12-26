@@ -1,9 +1,9 @@
-# STATUS — Текущее состояние SoliCarta
+# STATUS — Текущее состояние Foliario (ранее SoliCarta)
 
 - **Дата обновления:** 2026-12-26
-- **Live URL:** `https://solicarta.semyonsychov.workers.dev` (дашборд НКО: `/stats`)
+- **Live URL:** `https://solicarta.semyonsychov.workers.dev` (`foliario.org`, дашборд НКО: `/stats`)
 - **GitHub:** `https://github.com/phenomenalistic/SoliCarta` (public, branch `main`, лицензия `MIT`)
-- **Текущий этап:** **Релиз SoliCarta v3.0.1 ЗАВЕРШЁН** (Спринт 12 — мобильный фикс HTML-досье, разрывы страниц A4 PDF, актуализация `README.md` и `docs/NGO_VERIFICATION.md` под v3.0).
+- **Текущий этап:** **Релиз Foliario v3.1 ЗАВЕРШЁН** (Спринт 13 — ребрендинг SoliCarta → Foliario, эталонные SVG/PNG иконки, 100% обратная совместимость со старыми сейфами `solicarta_vault_db` и `.solicarta` v1/v2).
 - **Статус релиза:** Релизы **v1.0** (Спринты 1–5), **v2.0** (Спринты 6–8) и **v3.0** (Спринты 9–11B: `SOLICARTA FOLIO SYSTEM v3.0`, юридический движок OAR/Пакт ЕС 2026/SOGIESC, debounced-автосохранение без лагов) полностью завершены.
 
 ## Прогресс по спринтам
@@ -40,3 +40,19 @@
   - **Мобильная шапка и таблица HTML-досье (`htmlExportParts.ts`, `htmlExport.ts`):** добавлен `flex-wrap: wrap` и `overflow-wrap: anywhere` для `.doc-head` / `.doc-meta`, адаптивный блок `@media (max-width: 600px)` (вертикальная шапка, `.doc-meta { text-align: start }`, `.ev-st { white-space: normal }` при сохранении `nowrap` на десктопе и в печати); разделитель двуязычной кнопки печати в `.toolbar` заменён на ` · `.
   - **Разрывы страниц A4 PDF (`src/styles/case.css` `@media print` + `HTML_DOSSIER_CSS`):** снят `break-inside: avoid-page` с крупных секций (`.print-section`, `section`, `.print-block`, `.blk` → `break-inside: auto`), закреплён `break-after: avoid` строго на `h2`/`h3`/`.print-subhead`, и `break-inside: avoid` строго на атомарных блоках (`.print-safeguards`/`.safeguards-box`, `.print-incident`/`.inc`, `.print-photo-card`/`.photo-card`, `tr`).
   - **Документация для НКО v3.0 (`README.md`, `docs/NGO_VERIFICATION.md`):** полностью переписаны под актуальный продукт v3.0 (5-шаговый конструктор OAR / Пакт ЕС 2026 / EUAA / TJUE `C-199/12` и `C-148/13`, криптография `AES-256-GCM` + `PBKDF2-SHA256` 210k, `IndexedDB` v2, удаление EXIF/GPS, Zero-PII телеметрия с 5 событиями и 2-минутным гайдом аудита в DevTools, блок на испанском для испанских НКО, 0 устаревших упоминаний ЧС-модуля).
+
+- [x] **Спринт 13 (v3.1 — Ребрендинг SoliCarta → Foliario и новые иконки):** *(ЗАВЕРШЁН)*
+  - **Новые иконки Foliario (чистый Node.js + `zlib`, 0 новых npm-пакетов):**
+    - `public/favicon.svg` заменён 1-в-1 на эталонный SVG (`512×512`, `#FFFFFF` / `#ECE8DF` / `#171614` / `#1F5E48`, сери́фная литера «F» + шалфейная закладка).
+    - `tools/generate-icons.mjs` переписан на точный растеризатор SVG-кривых Безье с суперсэмплингом: сгенерированы `icon-192.png` (1.69 КБ), `icon-512.png` (7.58 КБ) и `icon-maskable-512.png` (5.64 КБ, сплошной `#FFFFFF` фон, все пиксели в безопасной зоне `maxDist/512 = 0.3524 < 0.38`).
+    - `src/ui/Icons.tsx` (`IconBrand`) и `AboutModal.tsx` / `about.css` обновлены на полноцветный знак Foliario.
+  - **Ребрендинг UI, экспорта, манифеста, CORS и документации:**
+    - Обновлены `public/manifest.webmanifest`, `index.html`, `package.json` (`description`), `.github/workflows/ci.yml`, `LICENSE`, `src/styles/tokens.css`, `src/config/contact.ts` (`getAuthorMailto` по умолчанию `'Foliario'`, при сохранении `email`/`repoUrl`).
+    - Все 6 словарей (`ar, en, es, fr, ru, uk`) переведены на **Foliario** со 100% паритетом ключей; техблок `about.tech.storage` отражает `.foliario` и совместимость с `.solicarta`.
+    - В `CasePrintSheet.tsx` и `htmlExport.ts` футер переведён на `foliario.org · CONFIDENCIAL`, имя скачиваемого HTML-досье — `foliario-dossier-<date>.html`.
+    - В `worker/security.ts` в CORS-whitelist добавлены `https://foliario.org`, `https://www.foliario.org`, `https://foliario.semyonsychov.workers.dev` с сохранением legacy SoliCarta origins.
+    - Обновлены `README.md`, `docs/AGENTS.md`, `docs/NGO_VERIFICATION.md` (включая точное имя IndexedDB `solicarta_vault_db`) и `docs/D1_SETUP.md`.
+  - **100% обратная совместимость со старыми данными и деплоем:**
+    - `wrangler.jsonc` (`name`, `database_name`), `DB_NAME = 'solicarta_vault_db'` и все `localStorage`-ключи не менялись.
+    - `EncryptedEnvelopeSchema.format` принимает `'foliario-vault' | 'solicarta-vault'`; новые записи/бэкапы используют `'foliario-vault'` и расширение `.foliario`; `BackupRestoreControl.tsx` принимает `.foliario,.solicarta,.json`.
+  - **ОТК v3.1:** `npm run check` зелёный — **41/41** тестов в 5 файлах, основной бандл **98.71 КБ JS + 6.56 КБ CSS = 105.27 КБ gzip** (< 130 КБ), SW кэширует **17 ассетов**, максимум **183 строки** среди изменённых TS/TSX (≤ 200).

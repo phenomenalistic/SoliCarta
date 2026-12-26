@@ -131,6 +131,13 @@ describe('Hardened Case-Builder Telemetry Worker & Beacon', () => {
       body: JSON.stringify({ events: [{ event: 'app_open', module: 'case', lang: 'en' }] })
     });
     expect((await worker.fetch(noOriginReq, env)).status).toBe(403);
+
+    const foliarioReq = new Request('https://solicarta.semyonsychov.workers.dev/api/event', {
+      method: 'POST',
+      headers: { Origin: 'https://foliario.org', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ events: [{ event: 'app_open', module: 'case', lang: 'es' }] })
+    });
+    expect((await worker.fetch(foliarioReq, env)).status).toBe(200);
   });
 
   it('rejects payloads exceeding 8 KB with 413', async () => {

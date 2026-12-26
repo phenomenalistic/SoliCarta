@@ -48,7 +48,7 @@ CREATE INDEX IF NOT EXISTS idx_telemetry_lang_ts ON telemetry_events (lang, ts);
 > Если `STATS_SECRET` не задан, публичный `/stats` и `/api/stats` продолжают работать, а `/api/stats/detail` безопасно возвращает `503` (никогда не открывается публично).
 
 ## Шаг 5. (Опционально) Дополнительные домены `ALLOWED_ORIGINS`
-По умолчанию `POST /api/event` принимает запросы с текущего origin воркера, `https://solicarta.org`, `https://www.solicarta.org` и `https://solicarta.semyonsychov.workers.dev`.
+По умолчанию `POST /api/event` принимает запросы с текущего origin воркера, `https://foliario.org`, `https://www.foliario.org`, `https://foliario.semyonsychov.workers.dev`, а также legacy-доменов `https://solicarta.org`, `https://www.solicarta.org` и `https://solicarta.semyonsychov.workers.dev`.
 Если подключите дополнительный кастомный домен, добавьте переменную **Text** `ALLOWED_ORIGINS` со списком через запятую.
 
 ## Проверка после подключения

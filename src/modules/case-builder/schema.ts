@@ -109,7 +109,7 @@ export const BackupPayloadV2Schema = z.object({
 export type BackupPayloadV2 = z.infer<typeof BackupPayloadV2Schema>;
 
 export const EncryptedEnvelopeSchema = z.object({
-  format: z.literal('solicarta-vault'),
+  format: z.enum(['foliario-vault', 'solicarta-vault']),
   v: z.union([z.literal(1), z.literal(2)]),
   kdf: z.literal('PBKDF2-SHA256'),
   iter: z.number().int().min(10000).max(2000000),

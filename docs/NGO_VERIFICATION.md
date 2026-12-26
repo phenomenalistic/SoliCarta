@@ -1,19 +1,19 @@
-# SoliCarta v3.0 — NGO Legal, Security & Zero-PII Verification Guide
+# Foliario v3.1 — NGO Legal, Security & Zero-PII Verification Guide
 
-**Product:** SoliCarta v3.0 (`Flat Monolithic Swiss Folio`, 6 languages including full `ar` RTL)  
-**Live App:** [solicarta.semyonsychov.workers.dev](https://solicarta.semyonsychov.workers.dev) (`solicarta.org`)  
+**Product:** Foliario v3.1 (`Flat Monolithic Swiss Folio`, 6 languages including full `ar` RTL)  
+**Live App:** [solicarta.semyonsychov.workers.dev](https://solicarta.semyonsychov.workers.dev) (`foliario.org`, legacy `solicarta.org`)  
 **Open Impact Dashboard (Zero-PII):** [`/stats`](https://solicarta.semyonsychov.workers.dev/stats)  
-**Source Code (MIT):** [github.com/phenomenalistic/SoliCarta](https://github.com/phenomenalistic/SoliCarta)  
-**Author Contact:** [semyonsychov@gmail.com](mailto:semyonsychov@gmail.com?subject=SoliCarta%20NGO%20Verification)
+**Source Code (MIT):** [github.com/phenomenalistic/Foliario](https://github.com/phenomenalistic/Foliario)  
+**Author Contact:** [semyonsychov@gmail.com](mailto:semyonsychov@gmail.com?subject=Foliario%20NGO%20Verification)
 
-> **Purpose:** This document enables asylum lawyers, coordinators, and IT/security reviewers at NGOs (**Kifkif, FELGTBI+, CEAR, Accem, Rescate**, and independent legal practices) to verify SoliCarta v3.0's legal alignment, cryptography, and Zero-PII guarantees in under 10 minutes.  
-> **Disclaimer:** SoliCarta is a fact-structuring and preparatory documentation tool; it does not provide legal advice or replace a qualified lawyer.
+> **Purpose:** This document enables asylum lawyers, coordinators, and IT/security reviewers at NGOs (**Kifkif, FELGTBI+, CEAR, Accem, Rescate**, and independent legal practices) to verify Foliario v3.1's legal alignment, cryptography, and Zero-PII guarantees in under 10 minutes.  
+> **Disclaimer:** Foliario is a fact-structuring and preparatory documentation tool; it does not provide legal advice or replace a qualified lawyer.
 
 ---
 
 ## 1. Legal Standard & OAR / EU Pact 2026 Alignment
 
-SoliCarta v3.0 is exclusively focused on preparing structured international protection dossiers through a 5-step wizard aligned with:
+Foliario v3.1 is exclusively focused on preparing structured international protection dossiers through a 5-step wizard aligned with:
 
 - **EU Pact on Migration and Asylum (2026):**
   - `Reg. (UE) 2024/1347` (Qualification Regulation): Geneva Convention grounds, subsidiary protection, agents of persecution, absence of state protection, and internal flight alternative.
@@ -42,20 +42,20 @@ SoliCarta v3.0 is exclusively focused on preparing structured international prot
 
 All personal case information and attached documents remain strictly on the user's device:
 
-| Control | Implementation in SoliCarta v3.0 | Source Reference |
+| Control | Implementation in Foliario v3.1 | Source Reference |
 |---|---|---|
 | **Encryption** | Web Crypto API `AES-256-GCM` with `PBKDF2-SHA256` (**210,000 iterations**), random per-vault salt and per-write IV, non-extractable `CryptoKey` in RAM. | `src/modules/case-builder/crypto.ts` |
-| **Local Persistence** | `IndexedDB` v2 (`solicarta-vault`) with two object stores: `vault` (encrypted case envelope) and `attachments` (encrypted binary blobs), plus `navigator.storage.persist()`. | `src/modules/case-builder/storage.ts`, `attachmentStorage.ts` |
+| **Local Persistence** | `IndexedDB` v2 (`solicarta_vault_db`) with two object stores: `vault` (encrypted case envelope) and `attachments` (encrypted binary blobs), plus `navigator.storage.persist()`. | `src/modules/case-builder/storage.ts`, `attachmentStorage.ts` |
 | **EXIF / GPS Removal** | Every attached image is decoded and re-encoded via HTML5 Canvas (`image/jpeg`) before encryption, automatically stripping EXIF camera metadata and GPS coordinates. | `src/modules/case-builder/media.ts` |
 | **Instant Quick Hide** | One tap flushes any pending encrypted snapshot safely, zeroes salt references, clears the in-memory key and plaintext state, revokes all active `ObjectURL`s, and locks the screen. | `src/modules/case-builder/useVaultController.ts`, `vaultSaveQueue.ts` |
-| **Unified Backup v2** | Single `.solicarta` encrypted backup bundling case ciphertext and encrypted attachments for secure device transfer; unreadable without the user's PIN. | `src/modules/case-builder/vaultActions.ts` |
+| **Unified Backup v2** | Single `.foliario` encrypted backup (backward-compatible with `.solicarta` v1/v2) bundling case ciphertext and encrypted attachments for secure device transfer; unreadable without the user's PIN. | `src/modules/case-builder/vaultActions.ts` |
 | **Bilingual PDF & HTML** | Generated 100% locally in the browser; standalone `.html` dossier embeds attachments directly with strict XSS escaping (`escapeHtml`) and zero external network requests. | `src/modules/case-builder/htmlExport.ts`, `htmlExportParts.ts` |
 
 ---
 
 ## 3. Open Zero-PII Telemetry (`/stats`) & 2-Minute Network Audit
 
-SoliCarta publishes an open aggregated usage dashboard at `/stats` powered by Cloudflare D1. The backend (`worker/validate.ts`, `worker/security.ts`) enforces strict server-side whitelisting and **rejects or drops** any unapproved event or field.
+Foliario publishes an open aggregated usage dashboard at `/stats` powered by Cloudflare D1. The backend (`worker/validate.ts`, `worker/security.ts`) enforces strict server-side whitelisting and **rejects or drops** any unapproved event or field.
 
 ### Exact Whitelist of the 5 Allowed Events
 
@@ -80,7 +80,7 @@ Anyone can verify Zero-PII guarantees directly in Chrome, Edge, or Firefox witho
    - Click any `/api/event` request -> `Payload`. Confirm it contains **only** anonymous enum events from the 5-event table above — search the Network panel for `AUDIT-SECRET-12345` and confirm **0 matches**.
    - Confirm **0 third-party domains** (no Google Analytics, no Meta Pixel, no external font CDNs).
 4. **Verify Offline Operation:** Switch DevTools Network throttling to **Offline** (or enable Airplane Mode). Confirm all 5 steps, language switching (`ES`/`EN`/`FR`/`RU`/`UK`/`AR`), gap checker, and PDF/HTML export continue working with zero network calls.
-5. **Verify Encryption at Rest:** Open DevTools -> `Application` -> `IndexedDB` -> `solicarta-vault` -> `vault` and `attachments`. Confirm stored records contain only random `salt`, `iv`, and base64/binary `ciphertext` — `AUDIT-SECRET-12345` never appears in plaintext.
+5. **Verify Encryption at Rest:** Open DevTools -> `Application` -> `IndexedDB` -> `solicarta_vault_db` -> `vault` and `attachments`. Confirm stored records contain only random `salt`, `iv`, and base64/binary `ciphertext` — `AUDIT-SECRET-12345` never appears in plaintext.
 
 ---
 
@@ -88,13 +88,13 @@ Anyone can verify Zero-PII guarantees directly in Chrome, Edge, or Firefox witho
 
 **Para equipos jurídicos de Kifkif, FELGTBI+, CEAR, Accem, Rescate y abogacía independiente de asilo:**
 
-- **¿Qué es SoliCarta v3.0?** Es una herramienta web gratuita, de código abierto (**MIT**) y 100 % offline para que las personas solicitantes de protección internacional preparen su relato, cronología, garantías procedimentales y documentación antes de la cita jurídica o la entrevista en la **OAR**. Funciona en **6 idiomas** (`ES`, `EN`, `FR`, `RU`, `UK`, `AR` con RTL completo).
+- **¿Qué es Foliario v3.1?** Es una herramienta web gratuita, de código abierto (**MIT**) y 100 % offline para que las personas solicitantes de protección internacional preparen su relato, cronología, garantías procedimentales y documentación antes de la cita jurídica o la entrevista en la **OAR**. Funciona en **6 idiomas** (`ES`, `EN`, `FR`, `RU`, `UK`, `AR` con RTL completo).
 - **Marco jurídico actualizado (2026):** Asistente en 5 pasos alineado con el Pacto Europeo de Migración y Asilo (`Reg. (UE) 2024/1347`, `2024/1348`, `2024/1351`), guías de la **EUAA** (*Evidence & Risk Assessment*, *SOGIESC 2024*) y jurisprudencia del **TJUE** (`C-199/12 X, Y, Z`; `C-148/13 A, B, C` con aviso explícito que prohíbe aportar fotos o vídeos íntimos).
 - **Privacidad verificable (Zero-PII):** Todo el expediente y las fotos/PDF adjuntos se cifran localmente en el dispositivo (`AES-256-GCM` + `PBKDF2-SHA256`, 210 000 iteraciones) en `IndexedDB` v2. Las fotos eliminan automáticamente metadatos EXIF/GPS mediante Canvas. Un toque en *Ocultar* borra las claves de la RAM y bloquea el acceso al instante.
 - **Entregables listos para el equipo jurídico:**
   - **PDF bilingüe A4** (términos oficiales OAR en español + idioma de la persona solicitante) con anexos fotográficos e índice de PDFs.
   - **Dossier HTML autónomo** para abrir en cualquier ordenador sin conexión, con protección XSS y descarga directa de anexos.
-  - **Copia cifrada v2 (`.solicarta`)** para trasladar el caso entre dispositivos sin perder el cifrado.
+  - **Copia cifrada v2 (`.foliario`, compatible con `.solicarta` v1/v2)** para trasladar el caso entre dispositivos sin perder el cifrado.
 - **Métricas abiertas sin datos personales (`/stats`):** Solo se registran 5 eventos anónimos agregados (`app_open`, `case_start`, `step_view`, `case_export`, `feedback`), verificables en 2 minutos desde la pestaña *Network* de DevTools (ver Sección 3).
 
 ### Conclusión de Revisión / Reviewer Sign-Off *(optional / opcional)*
@@ -108,5 +108,5 @@ Anyone can verify Zero-PII guarantees directly in Chrome, Edge, or Firefox witho
   - `[ ]` Requires legal or technical changes / Requiere cambios previos
 
 **How to send feedback / Cómo enviar comentarios:**
-- Email directly: **[semyonsychov@gmail.com](mailto:semyonsychov@gmail.com?subject=SoliCarta%20NGO%20Verification)**
-- Or open an issue / pull request: **[github.com/phenomenalistic/SoliCarta](https://github.com/phenomenalistic/SoliCarta)**
+- Email directly: **[semyonsychov@gmail.com](mailto:semyonsychov@gmail.com?subject=Foliario%20NGO%20Verification)**
+- Or open an issue / pull request: **[github.com/phenomenalistic/Foliario](https://github.com/phenomenalistic/Foliario)**

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "SoliCarta — Private asylum case preparation",
+  "description": "Foliario — Private asylum case preparation",
   "scripts": {
     "dev": "node ./node_modules/vite/bin/vite.js --host",
     "build": "node ./node_modules/vite/bin/vite.js build && node tools/generate-sw.mjs",

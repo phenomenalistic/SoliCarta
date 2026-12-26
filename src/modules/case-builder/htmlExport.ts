@@ -64,7 +64,7 @@ export function buildLawyerHtmlDossier({
     `<h1>${escapeHtml(tEs('case.print.docTitle'))}</h1>${subTitle}</div>` +
     `<div class="doc-meta"><div>${today} · ${langPair}</div><div>${escapeHtml(tEs('case.print.generated'))}</div></div></header>` +
     sec1 + sec2 + sec3 + sec4 + sec5 + sec6 +
-    `<footer><div class="foot-brand">solicarta.org · CONFIDENCIAL</div><div>${biHtml(lang, 'case.print.disclaimer')}</div></footer></article>` +
+    `<footer><div class="foot-brand">foliario.org · CONFIDENCIAL</div><div>${biHtml(lang, 'case.print.disclaimer')}</div></footer></article>` +
     `<script>document.getElementById('sc-print-btn').addEventListener('click',function(){window.print();});</script>` +
     `</body></html>`
   );
@@ -76,7 +76,7 @@ export function downloadHtmlDossierFile(html: string): void {
   const stamp = new Date().toISOString().slice(0, 10);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `solicarta-dossier-${stamp}.html`;
+  a.download = `foliario-dossier-${stamp}.html`;
   document.body.appendChild(a);
   a.click();
   a.remove();

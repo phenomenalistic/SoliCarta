@@ -91,7 +91,7 @@ async function sealJsonEnvelope(
   const plaintext = new TextEncoder().encode(JSON.stringify(payload));
   const cipherBuf = await subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
   return {
-    format: 'solicarta-vault',
+    format: 'foliario-vault',
     v,
     kdf: 'PBKDF2-SHA256',
     iter: iterations,

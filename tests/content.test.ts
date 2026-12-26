@@ -12,7 +12,7 @@ const walk = (dir: string): string[] =>
     return e.isDirectory() ? walk(p) : [p];
   });
 
-describe('SoliCarta v3.0 Quality Gates', () => {
+describe('Foliario v3.1 Quality Gates', () => {
   it('keeps es.json static and lazy-loads inactive UI dictionaries via dynamic import', () => {
     expect(isDictLoaded('es')).toBe(true);
     const contentSrc = fs.readFileSync(path.resolve('src/engine/content.ts'), 'utf8');
@@ -29,6 +29,10 @@ describe('SoliCarta v3.0 Quality Gates', () => {
 
     const esKeys = Object.keys(dicts.es).sort();
     expect(esKeys.length).toBeGreaterThan(250);
+    for (const lang of SUPPORTED_LANGS) {
+      expect(dicts[lang]['brand.name']).toBe('Foliario');
+      expect(dicts[lang]['brand.tagline']).toContain('Foliario');
+    }
 
     for (const lang of SUPPORTED_LANGS) {
       expect(Object.keys(dicts[lang]).sort(), `Key parity failed for ${lang}`).toEqual(esKeys);
@@ -86,7 +90,7 @@ describe('SoliCarta v3.0 Quality Gates', () => {
   });
 
   it('keeps technical jargon out of everyday user screens and inside the NGO technical block', async () => {
-    const jargonRe = /AES-256-GCM|PBKDF2|IndexedDB|Zero-PII|Cache API|\.solicarta|Web Crypto/i;
+    const jargonRe = /AES-256-GCM|PBKDF2|IndexedDB|Zero-PII|Cache API|\.foliario|\.solicarta|Web Crypto/i;
     for (const lang of SUPPORTED_LANGS) {
       const dict = await loadDictionary(lang);
       for (const [key, val] of Object.entries(dict)) {
@@ -110,7 +114,7 @@ describe('SoliCarta v3.0 Quality Gates', () => {
     expect(PROJECT_CONTACT.email).toBe('semyonsychov@gmail.com');
     expect(PROJECT_CONTACT.repoUrl).toContain('github.com/phenomenalistic/SoliCarta');
     expect(PROJECT_CONTACT.ngoReviewUrl).toContain('docs/NGO_VERIFICATION.md');
-    expect(getAuthorMailto()).toContain('mailto:semyonsychov@gmail.com');
+    expect(getAuthorMailto()).toBe('mailto:semyonsychov@gmail.com?subject=Foliario');
 
     const appSrc = fs.readFileSync(path.resolve('src/App.tsx'), 'utf8');
     expect(appSrc).toContain("lazy(() => import('./modules/about/AboutModal'))");

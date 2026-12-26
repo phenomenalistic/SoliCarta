@@ -98,7 +98,7 @@ describe('Crypto Vault (Web Crypto AES-256-GCM + PBKDF2)', () => {
     const created = await encryptCaseWithPin(sample, '7391-safe');
 
     expect(created.key.extractable).toBe(false);
-    expect(created.envelope.format).toBe('solicarta-vault');
+    expect(created.envelope.format).toBe('foliario-vault');
     expect(created.envelope.kdf).toBe('PBKDF2-SHA256');
     expect(created.envelope.iter).toBe(PBKDF2_ITERATIONS);
 

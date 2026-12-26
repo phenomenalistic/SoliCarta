@@ -56,7 +56,7 @@ export default function AboutModal({ lang, onClose }: Props) {
         <header className="about-head">
           <div className="about-title-group">
             <span className="about-brand-pill" aria-hidden="true">
-              <IconBrand size={22} />
+              <IconBrand size={34} />
             </span>
             <h2 id="about-dialog-title" className="about-title">
               {t(lang, 'about.title')}

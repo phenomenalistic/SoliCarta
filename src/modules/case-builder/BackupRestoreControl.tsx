@@ -62,7 +62,7 @@ export function BackupRestoreControl({
       <input
         ref={fileRef}
         type="file"
-        accept=".solicarta,.json,application/json,application/octet-stream"
+        accept=".foliario,.solicarta,.json,application/json,application/octet-stream"
         className="sr-only-input"
         onChange={(e) => void handleFileChange(e)}
       />

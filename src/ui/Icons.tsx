@@ -26,9 +26,12 @@ function Svg({ size = 20, className = '', children }: IconProps & { children: Re
 
 export function IconBrand({ size = 22, className }: IconProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
-      <rect x="3" y="3" width="18" height="18" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M7 9h10M7 13h7M7 17h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 512 512" fill="none" aria-hidden="true" className={className}>
+      <rect width="512" height="512" rx="32" fill="#FFFFFF" />
+      <rect x="96" y="48" width="320" height="384" fill="#ECE8DF" />
+      <rect x="64" y="80" width="320" height="384" fill="#171614" />
+      <path d="M116 132H316V196H300C296 172 284 164 260 164H200V256H244C260 256 264 244 268 228H284V308H268C264 292 260 280 244 280H200V368C200 384 212 392 232 392V412H116V392C136 392 148 384 148 368V176C148 160 136 152 116 152Z" fill="#FFFFFF" />
+      <rect x="368" y="208" width="80" height="128" fill="#1F5E48" />
     </svg>
   );
 }

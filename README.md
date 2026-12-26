@@ -1,25 +1,25 @@
-# SoliCarta (v3.0)
+# Foliario (v3.1)
 
 **Private, offline-first asylum & international protection legal dossier builder for Spain and the European Union.**
 
-- **ES:** SoliCarta — Preparación privada y estructurada del expediente de protección internacional (OAR / Pacto UE 2026)
-- **EN:** SoliCarta — Private offline-first legal dossier builder for international protection
-- **FR:** SoliCarta — Préparation privée et structurée du dossier de protection internationale
-- **RU:** SoliCarta — Приватный офлайн-конструктор юридического досье на международную защиту
-- **UK:** SoliCarta — Приватний офлайн-конструктор юридичного досьє на міжнародний захист
-- **AR:** SoliCarta — منشئ ملف الحماية الدولية الخاص دون اتصال بالإنترنت *(full `dir="rtl"`)*
+- **ES:** Foliario — Preparación privada y estructurada del expediente de protección internacional (OAR / Pacto UE 2026)
+- **EN:** Foliario — Private offline-first legal dossier builder for international protection
+- **FR:** Foliario — Préparation privée et structurée du dossier de protection internationale
+- **RU:** Foliario — Приватный офлайн-конструктор юридического досье на международную защиту
+- **UK:** Foliario — Приватний офлайн-конструктор юридичного досьє на міжнародний захист
+- **AR:** Foliario — منشئ ملف الحماية الدولية الخاص دون اتصال بالإنترنت *(full `dir="rtl"`)*
 
-**Live App:** [solicarta.semyonsychov.workers.dev](https://solicarta.semyonsychov.workers.dev) (`solicarta.org`)  
+**Live App:** [solicarta.semyonsychov.workers.dev](https://solicarta.semyonsychov.workers.dev) (`foliario.org`, legacy `solicarta.org`)  
 **Open Impact Dashboard (Zero-PII):** [`/stats`](https://solicarta.semyonsychov.workers.dev/stats)  
 **NGO Legal & Security Audit Guide:** [`docs/NGO_VERIFICATION.md`](docs/NGO_VERIFICATION.md)
 
 ---
 
-## What Is SoliCarta v3.0
+## What Is Foliario v3.1
 
-SoliCarta is a free, open-source (**MIT**) Progressive Web App designed for asylum seekers, refugees, and legal aid teams in Spain and the EU. It guides applicants step by step to structure their personal facts, chronology, procedural safeguards, and supporting evidence into a clean bilingual legal dossier — entirely offline on their own device.
+Foliario is a free, open-source (**MIT**) Progressive Web App designed for asylum seekers, refugees, and legal aid teams in Spain and the EU. It guides applicants step by step to structure their personal facts, chronology, procedural safeguards, and supporting evidence into a clean bilingual legal dossier — entirely offline on their own device.
 
-Built on the **Flat Monolithic Swiss Folio** design system (`SOLICARTA FOLIO SYSTEM v3.0`), SoliCarta operates in **6 languages** (`AR` with full `dir="rtl"`, `EN`, `ES`, `FR`, `RU`, `UK`) with zero ads, zero tracking cookies, zero external fonts, and zero server-side storage of personal case data.
+Built on the **Flat Monolithic Swiss Folio** design system (`FOLIARIO FOLIO SYSTEM v3.1`), Foliario operates in **6 languages** (`AR` with full `dir="rtl"`, `EN`, `ES`, `FR`, `RU`, `UK`) with zero ads, zero tracking cookies, zero external fonts, and zero server-side storage of personal case data.
 
 ---
 
@@ -49,7 +49,7 @@ The 5-step wizard is structured around current Spanish OAR (*Oficina de Asilo y 
 5. **Readiness Audit & Three-Channel Export:**
    - **Bilingual A4 PDF Dossier (`@media print`):** Print-ready legal folio pairing Spanish OAR headings with the applicant's working language, including the photo annex and PDF index.
    - **Standalone Offline HTML Dossier (`.html`):** Self-contained lawyer file with embedded photos, direct PDF annex downloads, print button, and strict XSS escaping.
-   - **Unified Encrypted Backup v2 (`.solicarta`):** Single portable encrypted archive containing both the structured case and all attachments, unreadable without the user's PIN.
+   - **Unified Encrypted Backup v2 (`.foliario`, backward-compatible with `.solicarta`):** Single portable encrypted archive containing both the structured case and all attachments, unreadable without the user's PIN.
 
 ---
 
@@ -83,14 +83,14 @@ npm run check   # TypeScript + Vitest (i18n parity, crypto, attachments, HTML ex
 
 ## For NGOs & Asylum Legal Teams
 
-SoliCarta is built for independent review and field adoption by asylum NGOs and legal clinics in Spain and the EU (including **Kifkif, FELGTBI+, CEAR, Accem, Rescate**, and independent OAR lawyers):
+Foliario is built for independent review and field adoption by asylum NGOs and legal clinics in Spain and the EU (including **Kifkif, FELGTBI+, CEAR, Accem, Rescate**, and independent OAR lawyers):
 
 - **NGO Verification & Zero-PII Audit Guide (EN / ES):** [`docs/NGO_VERIFICATION.md`](docs/NGO_VERIFICATION.md)
 - **Cloudflare D1 Telemetry Setup:** [`docs/D1_SETUP.md`](docs/D1_SETUP.md)
 - **Engineering Standards:** [`docs/AGENTS.md`](docs/AGENTS.md)
-- **Project Contact:** [semyonsychov@gmail.com](mailto:semyonsychov@gmail.com?subject=SoliCarta%20NGO%20Review)
+- **Project Contact:** [semyonsychov@gmail.com](mailto:semyonsychov@gmail.com?subject=Foliario%20NGO%20Review)
 
-> **Legal Disclaimer:** SoliCarta is a private fact-structuring and documentation tool. It does not provide legal advice or replace representation by a qualified asylum lawyer or accredited NGO legal team.
+> **Legal Disclaimer:** Foliario is a private fact-structuring and documentation tool. It does not provide legal advice or replace representation by a qualified asylum lawyer or accredited NGO legal team.
 
 ## License
 

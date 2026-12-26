@@ -1,4 +1,4 @@
-name: SoliCarta Quality Gates
+name: Foliario Quality Gates
 
 on:
   push:

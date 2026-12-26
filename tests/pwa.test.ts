@@ -27,6 +27,26 @@ describe('PWA Armor Utilities', () => {
       detectInAppBrowser('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1')
     ).toEqual({ isWebView: false, appName: null, platform: 'ios' });
   });
+
+  it('uses the Foliario brand palette in public/favicon.svg and ships valid 192/512 PNG icons', () => {
+    const svg = fs.readFileSync(path.resolve('public/favicon.svg'), 'utf8');
+    expect(svg).toContain('viewBox="0 0 512 512"');
+    expect(svg).toContain('#FFFFFF');
+    expect(svg).toContain('#ECE8DF');
+    expect(svg).toContain('#171614');
+    expect(svg).toContain('#1F5E48');
+
+    for (const [name, expectedSize] of [
+      ['icon-192.png', 192],
+      ['icon-512.png', 512],
+      ['icon-maskable-512.png', 512]
+    ] as const) {
+      const buf = fs.readFileSync(path.resolve('public/icons', name));
+      expect(buf.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))).toBe(true);
+      expect(buf.readUInt32BE(16)).toBe(expectedSize);
+      expect(buf.readUInt32BE(20)).toBe(expectedSize);
+    }
+  });
 });
 
 describe('Service Worker Safety', () => {
@@ -76,7 +96,8 @@ describe('Maskable Icon Safe Zone (Android Adaptive Icons)', () => {
     const bgG = raw[2];
     const bgB = raw[3];
     let maxDist = 0;
-    let redPixels = 0;
+    let sagePixels = 0;
+    let obsidianPixels = 0;
 
     for (let y = 0; y < size; y++) {
       const row = y * (size * 4 + 1);
@@ -86,12 +107,17 @@ describe('Maskable Icon Safe Zone (Android Adaptive Icons)', () => {
         if (r !== bgR || g !== bgG || b !== bgB) {
           const dist = Math.hypot(x - size / 2, y - size / 2);
           if (dist > maxDist) maxDist = dist;
-          if (r > 180 && g < 80) redPixels += 1;
+          if (g > 75 && g < 115 && r < 55 && b > 55 && b < 90) sagePixels += 1;
+          if (r < 45 && g < 45 && b < 45) obsidianPixels += 1;
         }
       }
     }
 
-    expect(redPixels).toBeGreaterThan(2000);
+    expect(bgR).toBe(255);
+    expect(bgG).toBe(255);
+    expect(bgB).toBe(255);
+    expect(sagePixels).toBeGreaterThan(3000);
+    expect(obsidianPixels).toBeGreaterThan(20000);
     expect(maxDist / size).toBeLessThan(0.38);
   });
 });

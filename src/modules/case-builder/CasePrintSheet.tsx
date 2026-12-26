@@ -125,7 +125,7 @@ export const CasePrintSheet = memo(function CasePrintSheet({
       />
 
       <footer className="print-footer">
-        <div className="print-footer-brand">solicarta.org · CONFIDENCIAL</div>
+        <div className="print-footer-brand">foliario.org · CONFIDENCIAL</div>
         <div>{bi(lang, 'case.print.disclaimer')}</div>
       </footer>
     </article>

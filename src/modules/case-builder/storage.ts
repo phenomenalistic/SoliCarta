@@ -119,7 +119,7 @@ export function downloadBackupFile(envelope: EncryptedEnvelope): void {
   const stamp = new Date().toISOString().slice(0, 10);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `solicarta-case-${stamp}.solicarta`;
+  a.download = `foliario-case-${stamp}.foliario`;
   document.body.appendChild(a);
   a.click();
   a.remove();

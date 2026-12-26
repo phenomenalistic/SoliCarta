@@ -4,6 +4,6 @@ export const PROJECT_CONTACT = {
   ngoReviewUrl: 'https://github.com/phenomenalistic/SoliCarta/blob/main/docs/NGO_VERIFICATION.md'
 } as const;
 
-export function getAuthorMailto(subject = 'SoliCarta'): string {
+export function getAuthorMailto(subject = 'Foliario'): string {
   return `mailto:${PROJECT_CONTACT.email}?subject=${encodeURIComponent(subject)}`;
 }

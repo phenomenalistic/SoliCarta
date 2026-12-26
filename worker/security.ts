@@ -3,6 +3,9 @@ import type { Env } from './types';
 export const MAX_BODY_BYTES = 8192;
 
 const DEFAULT_ORIGINS = [
+  'https://foliario.org',
+  'https://www.foliario.org',
+  'https://foliario.semyonsychov.workers.dev',
   'https://solicarta.org',
   'https://www.solicarta.org',
   'https://solicarta.semyonsychov.workers.dev'
