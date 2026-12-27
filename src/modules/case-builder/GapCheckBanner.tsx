@@ -8,7 +8,7 @@ type GapItem = GapAnalysis['gaps'][number];
 interface Props {
   lang: Lang;
   analysis: GapAnalysis;
-  onJumpToStep: (step: WizardStep) => void;
+  onJumpToStep: (step: WizardStep, fieldId?: string) => void;
 }
 
 function GapCardRow({ lang, gap, onFix }: { lang: Lang; gap: GapItem; onFix: () => void }) {
@@ -49,7 +49,7 @@ export function GapCheckBanner({ lang, analysis, onJumpToStep }: Props) {
       </div>
 
       <div className={`gap-status-bar ${criticalCount === 0 ? 'is-clean' : ''}`.trim()}>
-        {criticalCount === 0 && <IconShieldCheck size={16} />}
+        {criticalCount === 0 && <IconShieldCheck size={18} />}
         <span>{t(lang, criticalCount === 0 ? 'case.gap.bannerOk' : 'case.gap.bannerIssues')}</span>
       </div>
 
@@ -60,7 +60,7 @@ export function GapCheckBanner({ lang, analysis, onJumpToStep }: Props) {
               key={gap.code}
               lang={lang}
               gap={gap}
-              onFix={() => onJumpToStep(gap.step)}
+              onFix={() => onJumpToStep(gap.step, gap.fieldId)}
             />
           ))}
         </ul>

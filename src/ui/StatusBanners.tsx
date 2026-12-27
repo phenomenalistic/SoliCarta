@@ -2,11 +2,12 @@ import type { ReactNode } from 'react';
 import { t } from '../engine/content';
 import type { Lang } from '../engine/schema';
 import type { OfflineState } from '../pwa/offline';
+import { IconShieldAlert, IconShieldCheck } from './Icons';
 
 function CachingDot() {
   return (
-    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" className="status-dot-svg">
-      <circle cx="5" cy="5" r="3.75" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2.2 2.2" />
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" className="status-dot-svg">
+      <circle cx="7" cy="7" r="5" stroke="currentColor" strokeWidth="1.8" strokeDasharray="3 2.5" />
     </svg>
   );
 }
@@ -16,12 +17,12 @@ export function OfflineBadge({ lang, state }: { lang: Lang; state: OfflineState 
     'ready-online': {
       key: 'pwa.offline.readyOnline',
       cls: 'status-indicator status-ready',
-      indicator: <span className="status-dot status-dot-sage" aria-hidden="true" />
+      indicator: <IconShieldCheck size={17} />
     },
     'ready-offline': {
       key: 'pwa.offline.readyOffline',
       cls: 'status-indicator status-offline',
-      indicator: <span className="status-dot status-dot-muted" aria-hidden="true" />
+      indicator: <IconShieldCheck size={17} />
     },
     caching: {
       key: 'pwa.offline.caching',
@@ -31,7 +32,7 @@ export function OfflineBadge({ lang, state }: { lang: Lang; state: OfflineState 
     unavailable: {
       key: 'pwa.offline.unavailable',
       cls: 'status-indicator status-warn',
-      indicator: <span className="status-dot status-dot-hollow" aria-hidden="true" />
+      indicator: <IconShieldAlert size={17} />
     }
   };
 

@@ -31,6 +31,7 @@ describe('PWA Armor Utilities', () => {
   it('uses the Foliario brand palette in public/favicon.svg and ships valid 192/512 PNG icons', () => {
     const svg = fs.readFileSync(path.resolve('public/favicon.svg'), 'utf8');
     expect(svg).toContain('viewBox="0 0 512 512"');
+    expect(svg).not.toMatch(/<rect[^>]*width="512"[^>]*height="512"[^>]*fill="#FFFFFF"/i);
     expect(svg).toContain('#FFFFFF');
     expect(svg).toContain('#ECE8DF');
     expect(svg).toContain('#171614');

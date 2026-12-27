@@ -21,7 +21,7 @@ interface Props {
   attachmentsCount: number;
   includeGapsInExport: boolean;
   onToggleIncludeGaps: (next: boolean) => void;
-  onJumpToStep: (step: WizardStep) => void;
+  onJumpToStep: (step: WizardStep, fieldId?: string) => void;
   onPrintPdf: () => void;
   onDownloadHtmlDossier: () => Promise<void>;
   onDownloadBackup: () => Promise<void>;

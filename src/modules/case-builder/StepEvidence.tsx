@@ -60,7 +60,7 @@ export function StepEvidence(props: Props) {
         badge={<span className="metric-stipple">{`${markedCount} / ${EVIDENCE_ITEM_IDS.length}`}</span>}
         first
       >
-        <div className="evidence-list">
+        <div id="field-evidence-list" className="evidence-list">
           {EVIDENCE_ITEM_IDS.map((id) => (
             <div key={id} className="evidence-row">
               <span className="evidence-label">{t(lang, `case.ev.${id}`)}</span>
@@ -87,6 +87,7 @@ export function StepEvidence(props: Props) {
           <span>{t(lang, 'case.evidence.missingReasonLabel')}</span>
           <textarea
             rows={3}
+            id="field-missing-evidence"
             value={missingEvidenceReason}
             onChange={(e) => onMissingReasonChange(e.target.value)}
             placeholder={t(lang, 'case.evidence.missingReasonPh')}

@@ -4,7 +4,9 @@ import {
   deriveAesKey,
   randomBytes,
   CorruptedVaultError,
+  MIN_PIN_LENGTH,
   PBKDF2_ITERATIONS,
+  evaluatePassphraseStrength,
   WrongPinError,
   decryptEnvelopeWithPin,
   encryptCaseWithKey,
@@ -609,5 +611,57 @@ describe('Strict Partial Date Validation & Save Error Recovery (Sprint 14)', () 
     await queue.retry();
     expect(saved).toEqual(['important-note']);
     expect(errors[errors.length - 1]).toBe(false);
+  });
+});
+
+describe('Sprint 16: Passphrase Strength & Direct Gap Field Jump', () => {
+  it('sets MIN_PIN_LENGTH to 4 and classifies weak, medium, and strong passphrases', () => {
+    expect(MIN_PIN_LENGTH).toBe(4);
+    expect(evaluatePassphraseStrength('1234')).toBe('weak');
+    expect(evaluatePassphraseStrength('12345')).toBe('weak');
+    expect(evaluatePassphraseStrength('1234567')).toBe('weak');
+    expect(evaluatePassphraseStrength('abcde')).toBe('weak');
+    expect(evaluatePassphraseStrength('abcdef')).toBe('medium');
+    expect(evaluatePassphraseStrength('12345678')).toBe('medium');
+    expect(evaluatePassphraseStrength('onlyletters')).toBe('medium');
+    expect(evaluatePassphraseStrength('safe2026')).toBe('strong');
+    expect(evaluatePassphraseStrength('Пароль!9')).toBe('strong');
+    expect(evaluatePassphraseStrength('123456789012')).toBe('strong');
+    expect(evaluatePassphraseStrength('longpassphrase')).toBe('strong');
+  });
+
+  it('assigns a non-empty fieldId matching DOM targets to every CaseGap', () => {
+    const emptyReport = analyzeCaseGaps(createEmptyCase(), FIXED_NOW_MS);
+    expect(emptyReport.gaps.length).toBeGreaterThan(0);
+    for (const gap of emptyReport.gaps) {
+      expect(gap.fieldId.trim().length).toBeGreaterThan(0);
+      expect(gap.fieldId.startsWith('field-')).toBe(true);
+    }
+
+    const rich = sampleCompleteCase();
+    rich.profile.spainEntryDate = '2025-11-10';
+    rich.profile.docStatus = 'none';
+    rich.profile.delayReason = '';
+    rich.profile.hasOtherEuVisa = 'yes';
+    rich.profile.notificationAddress = '';
+    rich.profile.cityInSpain = '';
+    rich.grounds.internalFlightReason = '';
+    rich.incidents = [
+      { ...rich.incidents[1], id: 'u1', date: '2025-09-01', facts: 'short', policeResponse: '' },
+      { ...rich.incidents[0], id: 'u2', date: '2024-01-01', policeResponse: '' }
+    ];
+    rich.evidence.police_reports = 'missing';
+    rich.evidence.medical_reports = 'missing';
+    rich.missingEvidenceReason = '';
+
+    const allReport = analyzeCaseGaps(rich, FIXED_NOW_MS);
+    const byCode = Object.fromEntries(allReport.gaps.map((g) => [g.code, g.fieldId]));
+    expect(byCode.late_filing_unexplained).toBe('field-delay-reason');
+    expect(byCode.dublin_visa_notice).toBe('field-eu-visa');
+    expect(byCode.missing_notification_address).toBe('field-notification-address');
+    expect(byCode.missing_internal_flight).toBe('field-internal-flight');
+    expect(byCode.incidents_unsorted).toBe('field-incident-list');
+    expect(byCode.incident_thin_facts).toBe('field-incident-form');
+    expect(byCode.missing_evidence_unexplained).toBe('field-missing-evidence');
   });
 });

@@ -66,7 +66,7 @@ export function AttachmentsSection({
 
       <div className="editorial-danger-box" role="note">
         <div className="editorial-danger-title">
-          <IconShieldAlert size={17} />
+          <IconShieldAlert size={18} />
           <span>{t(lang, 'case.attachments.stopWarningTitle')}</span>
         </div>
         <p>{t(lang, 'case.attachments.stopWarningBody')}</p>

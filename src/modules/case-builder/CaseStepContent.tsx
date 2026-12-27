@@ -21,7 +21,7 @@ interface Props {
   includeGapsInExport: boolean;
   onToggleIncludeGaps: (next: boolean) => void;
   onUpdateData: (next: OarCaseData) => void;
-  onJumpToStep: (step: WizardStep) => void;
+  onJumpToStep: (step: WizardStep, fieldId?: string) => void;
   onAddAttachments: (files: File[]) => Promise<AttachmentErrorCode | null>;
   onUpdateAttachmentMeta: (id: string, patch: { caption?: string; episodeId?: string }) => void;
   onRemoveAttachment: (id: string) => Promise<void>;

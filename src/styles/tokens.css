@@ -1,5 +1,5 @@
 :root {
-  /* FOLIARIO PURE EDITORIAL FOLIO v3.3 — Surfaces */
+  /* FOLIARIO PURE EDITORIAL FOLIO v3.4 — Surfaces */
   --surface-sheet: #FFFFFF;
   --surface-paper: #F5F3EE;
   --surface-limestone: #ECE8DF;
@@ -48,6 +48,14 @@
   --content-max: 680px;
   --folio-max: 960px;
   --touch-min: 46px;
+
+  /* Typography Hierarchy Scale (v3.4) */
+  --type-h1: clamp(26px, 6.5vw, 30px);
+  --type-h2-mobile: 20px;
+  --type-h2-desktop: 19px;
+  --type-label: 16px;
+  --type-option: 14.5px;
+  --type-note: 14px;
 
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }

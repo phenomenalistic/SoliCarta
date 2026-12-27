@@ -13,6 +13,7 @@ export interface CaseGap {
   code: string;
   severity: GapSeverity;
   step: WizardStep;
+  fieldId: string;
   titleKey: string;
   hintKey: string;
 }

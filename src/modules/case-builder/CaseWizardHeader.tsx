@@ -40,11 +40,10 @@ export function CaseWizardHeader({
         <div className="wizard-row1-inner">
           <div className="wizard-brand-cluster">
             <span className="wizard-brand-quiet">{t(lang, 'brand.name')}</span>
-            <span className="wizard-sep" aria-hidden="true">·</span>
             {saveError && !saving ? (
               <div className="wizard-save-error-wrap" role="alert">
                 <span className="wizard-save-status is-error">
-                  <IconAlertTriangle size={14} />
+                  <IconAlertTriangle size={17} />
                   <span>{t(lang, 'case.saveErrorShort')}</span>
                 </span>
                 <button type="button" className="wizard-retry-btn" onClick={onRetrySave}>
@@ -96,7 +95,7 @@ export function CaseWizardHeader({
                   <span className="wizard-tab-label">{label}</span>
                   {done && (
                     <span className="wizard-tab-done" aria-hidden="true">
-                      <IconCheck size={12} />
+                      <IconCheck size={11} strokeWidth={2.8} />
                     </span>
                   )}
                 </button>

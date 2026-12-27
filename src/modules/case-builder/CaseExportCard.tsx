@@ -103,7 +103,7 @@ export function CaseExportCard({
         <strong>{t(lang, 'case.export.backupTitle')}</strong>
         <p>{t(lang, 'case.export.backupHint')}</p>
         <p className="storage-sub-note">
-          <IconShieldCheck size={14} />
+          <IconShieldCheck size={17} />
           <span>
             {t(lang, persistStatus === 'persisted' ? 'case.storage.persisted' : 'case.storage.bestEffort')}
           </span>

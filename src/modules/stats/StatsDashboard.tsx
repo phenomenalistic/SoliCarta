@@ -163,7 +163,7 @@ export default function StatsDashboard({ lang, onBackToApp }: Props) {
 
           <footer className="stats-meta-footer">
             <span className="stats-meta-badge">
-              <IconShieldCheck size={14} />
+              <IconShieldCheck size={17} />
               <span>{t(lang, 'stats.meta.cacheNote')}</span>
             </span>
             <span className="stats-meta-time">

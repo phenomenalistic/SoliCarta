@@ -24,26 +24,28 @@ function toggleItem<T extends string>(list: T[], item: T): T[] {
 }
 
 function ChipsGroup<T extends string>({
-  lang, legend, ids, selectedIds, keyPrefix, onToggle
+  id, lang, legend, ids, selectedIds, keyPrefix, onToggle
 }: {
-  lang: Lang; legend: string; ids: readonly T[]; selectedIds: T[]; keyPrefix: string; onToggle: (id: T) => void;
+  id?: string; lang: Lang; legend: string; ids: readonly T[]; selectedIds: T[]; keyPrefix: string; onToggle: (id: T) => void;
 }) {
   return (
-    <fieldset className="case-fieldset">
+    <fieldset id={id} className="case-fieldset">
       <legend>{legend}</legend>
       <div className="chips-wrap">
-        {ids.map((id) => {
-          const selected = selectedIds.includes(id);
+        {ids.map((itemId) => {
+          const selected = selectedIds.includes(itemId);
           return (
             <button
-              key={id}
+              key={itemId}
               type="button"
               className={`chip-btn ${selected ? 'is-selected' : ''}`.trim()}
               aria-pressed={selected}
-              onClick={() => onToggle(id)}
+              onClick={() => onToggle(itemId)}
             >
-              {selected && <IconCheck size={13} />}
-              <span className="chip-label">{t(lang, `${keyPrefix}.${id}`)}</span>
+              <span className="chip-checkbox" aria-hidden="true">
+                {selected && <IconCheck size={12} strokeWidth={2.8} />}
+              </span>
+              <span className="chip-label">{t(lang, `${keyPrefix}.${itemId}`)}</span>
             </button>
           );
         })}
@@ -86,6 +88,7 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
         </div>
 
         <ChipsGroup
+          id="field-grounds-categories"
           lang={lang}
           legend={`${t(lang, 'case.grounds.categoriesLabel')} *`}
           ids={GROUND_IDS}
@@ -143,7 +146,7 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
       </EditorialSection>
 
       <EditorialSection title={t(lang, 'case.grounds.secProtection')}>
-        <fieldset className="case-fieldset">
+        <fieldset id="field-state-protection" className="case-fieldset">
           <legend>{t(lang, 'case.grounds.protectionModeLabel')} *</legend>
           <div className="radio-grid">
             {STATE_PROTECTION_MODES.map((mode) => {
@@ -171,14 +174,14 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
 
         <label className="case-field">
           <span>{t(lang, 'case.grounds.internalFlight')}</span>
-          <textarea rows={3} value={grounds.internalFlightReason} onChange={(e) => onChange({ ...grounds, internalFlightReason: e.target.value })} placeholder={t(lang, 'case.grounds.internalFlightPh')} />
+          <textarea id="field-internal-flight" rows={3} value={grounds.internalFlightReason} onChange={(e) => onChange({ ...grounds, internalFlightReason: e.target.value })} placeholder={t(lang, 'case.grounds.internalFlightPh')} />
         </label>
       </EditorialSection>
 
       <EditorialSection title={t(lang, 'case.grounds.secReturnRisk')} culmination>
         <label className="case-field">
           <span>{t(lang, 'case.grounds.returnFear')} *</span>
-          <textarea rows={6} className="textarea-culmination" value={grounds.returnFearDetails} onChange={(e) => onChange({ ...grounds, returnFearDetails: e.target.value })} placeholder={t(lang, 'case.grounds.returnFearPh')} />
+          <textarea id="field-return-fear" rows={6} className="textarea-culmination" value={grounds.returnFearDetails} onChange={(e) => onChange({ ...grounds, returnFearDetails: e.target.value })} placeholder={t(lang, 'case.grounds.returnFearPh')} />
         </label>
       </EditorialSection>
     </div>

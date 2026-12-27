@@ -2,6 +2,29 @@ import { useState } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { IconAlertTriangle, IconEye, IconEyeOff, IconRefresh } from '../../ui/Icons';
+import { evaluatePassphraseStrength, type PassphraseStrength } from './cryptoUtils';
+
+const STRENGTH_META: Record<PassphraseStrength, { filled: number; key: string }> = {
+  weak: { filled: 1, key: 'case.vault.strengthWeak' },
+  medium: { filled: 2, key: 'case.vault.strengthMedium' },
+  strong: { filled: 3, key: 'case.vault.strengthStrong' }
+};
+
+export function PassphraseStrengthMeter({ lang, pin }: { lang: Lang; pin: string }) {
+  if (pin.length === 0) return null;
+  const level = evaluatePassphraseStrength(pin);
+  const { filled, key } = STRENGTH_META[level];
+  return (
+    <div className={`pin-strength is-${level}`} role="status" aria-live="polite">
+      <div className="pin-strength-bars" aria-hidden="true">
+        {[1, 2, 3].map((idx) => (
+          <span key={idx} className={`pin-strength-seg ${idx <= filled ? 'is-filled' : ''}`.trim()} />
+        ))}
+      </div>
+      <span className="pin-strength-label">{t(lang, key)}</span>
+    </div>
+  );
+}
 
 export function PinField({
   id, lang, labelKey, placeholder, value, autoComplete, disabled, onChange

@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { trackEvent, type TelemetryStepId } from '../../telemetry/beacon';
@@ -8,6 +8,7 @@ import { CaseStepContent } from './CaseStepContent';
 import { CaseWizardHeader } from './CaseWizardHeader';
 import { analyzeCaseGaps, type WizardStep } from './gapChecker';
 import { createEmptyCase } from './schema';
+import { useStepNavigation } from './useStepNavigation';
 import { useVaultController } from './useVaultController';
 import { VaultLockView } from './VaultLockView';
 
@@ -19,11 +20,12 @@ interface Props {
 }
 
 export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange }: Props) {
-  const [step, setStep] = useState<WizardStep>(1);
   const [printReady, setPrintReady] = useState(false);
   const [includeGapsInExport, setIncludeGapsInExport] = useState(false);
   const viewedStepsRef = useRef(new Set<WizardStep>());
   const vault = useVaultController(onQuickHide, lang);
+  const flushSave = useCallback(() => { void vault.flushSave(); }, [vault.flushSave]);
+  const { step, navDir, goStep, resetStep } = useStepNavigation(flushSave);
   const deferredData = useDeferredValue(vault.caseData);
   const analysis = useMemo(() => analyzeCaseGaps(deferredData ?? createEmptyCase()), [deferredData]);
   const isUnlocked = vault.vaultState === 'unlocked' && Boolean(vault.caseData);
@@ -41,12 +43,6 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
     viewedStepsRef.current.add(step);
     trackEvent({ event: 'step_view', module: 'case', step_id: `step_${step}` as TelemetryStepId, lang });
   }, [isUnlocked, step, lang]);
-
-  const goStep = (next: WizardStep) => {
-    void vault.flushSave();
-    setStep(next);
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
-  };
 
   const handlePrintPdf = () => {
     void vault.flushSave();
@@ -109,6 +105,7 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
   const data = vault.caseData;
   const prevStep = step > 1 ? ((step - 1) as WizardStep) : null;
   const nextStep = step < 5 ? ((step + 1) as WizardStep) : null;
+  const animClass = navDir === 'forward' ? 'step-enter-forward' : navDir === 'back' ? 'step-enter-back' : '';
 
   return (
     <section className="case-view">
@@ -122,36 +119,38 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
           saveError={vault.saveError}
           onRetrySave={() => void vault.retrySave()}
           onSelectLang={onSelectLang}
-          onSelectStep={goStep}
-          onQuickHide={() => { setStep(1); vault.quickHide(); }}
+          onSelectStep={(next) => goStep(next)}
+          onQuickHide={() => { resetStep(); vault.quickHide(); }}
         />
 
         <div className="wizard-sheet">
-          <CaseStepContent
-            lang={lang}
-            step={step}
-            data={data}
-            analysis={analysis}
-            busy={vault.busy}
-            persistStatus={vault.persistStatus}
-            previewUrls={vault.previewUrls}
-            includeGapsInExport={includeGapsInExport}
-            onToggleIncludeGaps={setIncludeGapsInExport}
-            onUpdateData={vault.updateData}
-            onJumpToStep={goStep}
-            onAddAttachments={vault.addAttachments}
-            onUpdateAttachmentMeta={vault.updateAttachmentMeta}
-            onRemoveAttachment={vault.removeAttachment}
-            onOpenPdfAttachment={vault.openPdfAttachment}
-            onPrintPdf={handlePrintPdf}
-            onDownloadHtmlDossier={handleDownloadHtml}
-            onDownloadBackup={handleDownloadBackup}
-            onRestoreBackup={vault.restoreBackup}
-            onWipeVault={vault.wipeVault}
-          />
+          <div key={step} className={animClass ? `wizard-step-pane ${animClass}` : 'wizard-step-pane'}>
+            <CaseStepContent
+              lang={lang}
+              step={step}
+              data={data}
+              analysis={analysis}
+              busy={vault.busy}
+              persistStatus={vault.persistStatus}
+              previewUrls={vault.previewUrls}
+              includeGapsInExport={includeGapsInExport}
+              onToggleIncludeGaps={setIncludeGapsInExport}
+              onUpdateData={vault.updateData}
+              onJumpToStep={goStep}
+              onAddAttachments={vault.addAttachments}
+              onUpdateAttachmentMeta={vault.updateAttachmentMeta}
+              onRemoveAttachment={vault.removeAttachment}
+              onOpenPdfAttachment={vault.openPdfAttachment}
+              onPrintPdf={handlePrintPdf}
+              onDownloadHtmlDossier={handleDownloadHtml}
+              onDownloadBackup={handleDownloadBackup}
+              onRestoreBackup={vault.restoreBackup}
+              onWipeVault={vault.wipeVault}
+            />
+          </div>
 
           <nav className="wizard-footer-nav" aria-label={t(lang, 'case.title')}>
-            {prevStep ? (
+            {prevStep && (
               <button
                 type="button"
                 className="btn-secondary wizard-prev-btn"
@@ -160,7 +159,7 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
                 <IconArrowLeft size={16} />
                 <span>{t(lang, `case.steps.${prevStep}`)}</span>
               </button>
-            ) : <span />}
+            )}
             {nextStep && (
               <button
                 type="button"

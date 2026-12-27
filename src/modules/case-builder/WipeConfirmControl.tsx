@@ -7,6 +7,7 @@ interface Props {
   lang: Lang;
   triggerLabelKey: string;
   subtle?: boolean;
+  fullWidth?: boolean;
   disabled?: boolean;
   onConfirm: () => Promise<void>;
 }
@@ -15,16 +16,18 @@ export function WipeConfirmControl({
   lang,
   triggerLabelKey,
   subtle = false,
+  fullWidth = false,
   disabled = false,
   onConfirm
 }: Props) {
   const [armed, setArmed] = useState(false);
 
   if (!armed) {
+    const cls = subtle ? 'vault-link-danger' : `btn-danger ${fullWidth ? 'btn-full' : ''}`.trim();
     return (
       <button
         type="button"
-        className={subtle ? 'vault-link-danger' : 'btn-danger'}
+        className={cls}
         disabled={disabled}
         onClick={() => setArmed(true)}
       >

@@ -46,6 +46,7 @@ export function StepProfile({ lang, profile, onChange }: Props) {
           <label className="case-field">
             <span>{t(lang, 'case.profile.nationality')} *</span>
             <input
+              id="field-nationality"
               value={profile.nationality}
               onChange={(e) => patch('nationality', e.target.value)}
               placeholder={t(lang, 'case.profile.nationalityPh')}
@@ -127,6 +128,7 @@ export function StepProfile({ lang, profile, onChange }: Props) {
         <label className="case-field">
           <span>{t(lang, 'case.profile.notifAddress')}</span>
           <input
+            id="field-notification-address"
             value={profile.notificationAddress}
             onChange={(e) => patch('notificationAddress', e.target.value)}
             placeholder={t(lang, 'case.profile.notifAddressPh')}

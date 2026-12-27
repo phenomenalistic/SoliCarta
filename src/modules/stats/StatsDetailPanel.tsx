@@ -65,7 +65,7 @@ export function StatsDetailPanel({ lang, win }: Props) {
         onClick={() => setOpen((v) => !v)}
       >
         <span className="stats-detail-toggle-title">
-          <IconLock size={16} />
+          <IconLock size={17} />
           <span>{t(lang, 'stats.detail.toggle')}</span>
         </span>
         <span className="stats-muted-meta">{open ? '−' : '+'}</span>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 interface Props {
+  id?: string;
   title: string;
   optionalLabel?: string;
   badge?: ReactNode;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function EditorialSection({
+  id,
   title,
   optionalLabel,
   badge,
@@ -28,7 +30,7 @@ export function EditorialSection({
     .join(' ');
 
   return (
-    <section className={cls}>
+    <section id={id} className={cls}>
       <div className="ed-anchor">
         <h2 className="ed-section-title">{title}</h2>
         {optionalLabel && <span className="ed-optional">({optionalLabel})</span>}

@@ -7,7 +7,7 @@ import { MIN_PIN_LENGTH } from './crypto';
 import type { EncryptedEnvelope } from './schema';
 import { StartWelcomeView } from './StartWelcomeView';
 import type { RestoreResult } from './useVaultController';
-import { PinField, VaultStorageErrorView } from './VaultLockParts';
+import { PassphraseStrengthMeter, PinField, VaultStorageErrorView } from './VaultLockParts';
 import { WipeConfirmControl } from './WipeConfirmControl';
 
 interface Props {
@@ -101,16 +101,19 @@ export function VaultLockView({
       )}
 
       <form className="vault-pin-form" onSubmit={(e) => void handleSubmit(e)}>
-        <PinField
-          id="vault-pin-input"
-          lang={lang}
-          labelKey={mode === 'setup' ? 'case.vault.pinLabel' : 'case.vault.pinUnlockLabel'}
-          placeholder={mode === 'setup' ? t(lang, 'case.vault.pinPlaceholder') : undefined}
-          value={pin}
-          autoComplete={mode === 'setup' ? 'new-password' : 'current-password'}
-          disabled={busy}
-          onChange={setPin}
-        />
+        <div className="pin-field-group">
+          <PinField
+            id="vault-pin-input"
+            lang={lang}
+            labelKey={mode === 'setup' ? 'case.vault.pinLabel' : 'case.vault.pinUnlockLabel'}
+            placeholder={mode === 'setup' ? t(lang, 'case.vault.pinPlaceholder') : undefined}
+            value={pin}
+            autoComplete={mode === 'setup' ? 'new-password' : 'current-password'}
+            disabled={busy}
+            onChange={setPin}
+          />
+          {mode === 'setup' && <PassphraseStrengthMeter lang={lang} pin={pin} />}
+        </div>
         {mode === 'setup' && (
           <PinField
             id="vault-confirm-input"
@@ -157,7 +160,13 @@ export function VaultLockView({
           <details className="danger-details">
             <summary>{t(lang, 'case.vault.forgotToggle')}</summary>
             <div className="danger-details-body">
-              <WipeConfirmControl lang={lang} triggerLabelKey="case.export.wipeBtn" disabled={busy} onConfirm={onWipe} />
+              <WipeConfirmControl
+                lang={lang}
+                triggerLabelKey="case.export.wipeBtn"
+                fullWidth
+                disabled={busy}
+                onConfirm={onWipe}
+              />
             </div>
           </details>
         </div>

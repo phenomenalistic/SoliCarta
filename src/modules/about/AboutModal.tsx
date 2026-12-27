@@ -143,7 +143,7 @@ export default function AboutModal({ lang, onClose }: Props) {
 
         <div className="about-tech-card">
           <h3 className="about-section-title">
-            <IconShieldCheck size={16} />
+            <IconShieldCheck size={18} />
             <span>{t(lang, 'about.tech.title')}</span>
           </h3>
           <ul className="about-tech-list">

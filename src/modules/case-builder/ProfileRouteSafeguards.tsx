@@ -54,7 +54,7 @@ export function ProfileRouteSafeguards({ lang, profile, onPatch }: Props) {
           />
         </label>
 
-        <fieldset className="case-fieldset">
+        <fieldset id="field-eu-visa" className="case-fieldset">
           <legend>{t(lang, 'case.profile.otherEuVisaQuestion')}</legend>
           <div
             className="seg-matrix cols-2"
@@ -95,6 +95,7 @@ export function ProfileRouteSafeguards({ lang, profile, onPatch }: Props) {
         <label className="case-field">
           <span>{t(lang, 'case.profile.entryDate')}</span>
           <input
+            id="field-entry-date"
             type="date"
             value={profile.spainEntryDate}
             onChange={(e) => onPatch('spainEntryDate', e.target.value)}
@@ -105,6 +106,7 @@ export function ProfileRouteSafeguards({ lang, profile, onPatch }: Props) {
           <label className="case-field">
             <span>{t(lang, 'case.profile.delayReason')}</span>
             <textarea
+              id="field-delay-reason"
               rows={3}
               value={profile.delayReason}
               onChange={(e) => onPatch('delayReason', e.target.value)}

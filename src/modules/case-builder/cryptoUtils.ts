@@ -1,5 +1,17 @@
 export const PBKDF2_ITERATIONS = 210_000;
-export const MIN_PIN_LENGTH = 6;
+export const MIN_PIN_LENGTH = 4;
+
+export type PassphraseStrength = 'weak' | 'medium' | 'strong';
+
+export function evaluatePassphraseStrength(pin: string): PassphraseStrength {
+  const len = pin.length;
+  const digitsOnly = /^\d+$/.test(pin);
+  if (len <= 5 || (digitsOnly && len <= 7)) return 'weak';
+  const hasLetters = /\p{L}/u.test(pin);
+  const hasDigitsOrSymbols = /[^\p{L}]/u.test(pin);
+  if (len >= 12 || (len >= 8 && hasLetters && hasDigitsOrSymbols)) return 'strong';
+  return 'medium';
+}
 
 export class WebCryptoUnavailableError extends Error {
   constructor() {

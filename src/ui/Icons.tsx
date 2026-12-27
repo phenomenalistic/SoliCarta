@@ -2,10 +2,16 @@ import type { ReactNode } from 'react';
 
 interface IconProps {
   size?: number;
+  strokeWidth?: number;
   className?: string;
 }
 
-function Svg({ size = 20, className = '', children }: IconProps & { children: ReactNode }) {
+function Svg({
+  size = 20,
+  strokeWidth = 1.5,
+  className = '',
+  children
+}: IconProps & { children: ReactNode }) {
   return (
     <svg
       width={size}
@@ -13,9 +19,24 @@ function Svg({ size = 20, className = '', children }: IconProps & { children: Re
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
+      aria-hidden="true"
+      className={className ? `sc-icon ${className}` : 'sc-icon'}
+    >
+      {children}
+    </svg>
+  );
+}
+
+function SolidSvg({ size = 18, className = '', children }: IconProps & { children: ReactNode }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
       aria-hidden="true"
       className={className ? `sc-icon ${className}` : 'sc-icon'}
     >
@@ -27,11 +48,10 @@ function Svg({ size = 20, className = '', children }: IconProps & { children: Re
 export function IconBrand({ size = 22, className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 512 512" fill="none" aria-hidden="true" className={className}>
-      <rect width="512" height="512" rx="32" fill="#FFFFFF" />
-      <rect x="96" y="48" width="320" height="384" fill="#ECE8DF" />
-      <rect x="64" y="80" width="320" height="384" fill="#171614" />
-      <path d="M116 132H316V196H300C296 172 284 164 260 164H200V256H244C260 256 264 244 268 228H284V308H268C264 292 260 280 244 280H200V368C200 384 212 392 232 392V412H116V392C136 392 148 384 148 368V176C148 160 136 152 116 152Z" fill="#FFFFFF" />
-      <rect x="368" y="208" width="80" height="128" fill="#1F5E48" />
+      <rect x="104" y="8" width="356" height="444" fill="#ECE8DF" />
+      <rect x="24" y="56" width="368" height="448" fill="#171614" />
+      <path d="M84 116H314V191H295C291 163 277 154 249 154H180V261H231C249 261 254 247 259 229H277V322H259C254 303 249 289 231 289H180V392C180 411 194 420 217 420V444H84V420C107 420 121 411 121 392V168C121 149 107 140 84 140Z" fill="#FFFFFF" />
+      <rect x="372" y="200" width="116" height="160" fill="#1F5E48" />
     </svg>
   );
 }
@@ -52,16 +72,35 @@ export const IconChevronDown = (p: IconProps) => (
   <Svg {...p}><path d="m6 9 6 6 6-6" /></Svg>
 );
 export const IconLock = (p: IconProps) => (
-  <Svg {...p}><rect x="4" y="11" width="16" height="10" rx="1.5" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></Svg>
+  <SolidSvg {...p}>
+    <path d="M7 10V7a5 5 0 0 1 10 0v3h-2.2V7a2.8 2.8 0 0 0-5.6 0v3H7Z" />
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M6 10H18A2 2 0 0 1 20 12V19A2 2 0 0 1 18 21H6A2 2 0 0 1 4 19V12A2 2 0 0 1 6 10ZM11.1 16.02A1.6 1.6 0 1 1 12.9 16.02V18.2H11.1V16.02Z"
+    />
+  </SolidSvg>
 );
 export const IconUnlock = (p: IconProps) => (
   <Svg {...p}><rect x="4" y="11" width="16" height="10" rx="1.5" /><path d="M8 11V7a4 4 0 0 1 7.6-1.7" /></Svg>
 );
 export const IconShieldCheck = (p: IconProps) => (
-  <Svg {...p}><path d="M12 3 4 6.5V12c0 4.6 3.4 7.9 8 9 4.6-1.1 8-4.4 8-9V6.5L12 3Z" /><path d="m9 12.2 2 2 4-4.2" /></Svg>
+  <SolidSvg {...p}>
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M12 2L4 5.5V11.5C4 16.55 7.41 21.14 12 22.5C16.59 21.14 20 16.55 20 11.5V5.5L12 2ZM15.5 8.7L10.8 13.4L8.9 11.5L7.5 12.9L10.8 16.2L16.9 10.1L15.5 8.7Z"
+    />
+  </SolidSvg>
 );
 export const IconShieldAlert = (p: IconProps) => (
-  <Svg {...p}><path d="M12 3 4 6.5V12c0 4.6 3.4 7.9 8 9 4.6-1.1 8-4.4 8-9V6.5L12 3Z" /><path d="M12 8.5v4.5M12 16.2h.01" /></Svg>
+  <SolidSvg {...p}>
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M12 2L4 5.5V11.5C4 16.55 7.41 21.14 12 22.5C16.59 21.14 20 16.55 20 11.5V5.5L12 2ZM11 7H13V13.5H11V7ZM11 15.2H13V17.2H11V15.2Z"
+    />
+  </SolidSvg>
 );
 export const IconCloudCheck = (p: IconProps) => (
   <Svg {...p}><path d="M6.5 18h11a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.7 8.4 3.8 3.8 0 0 0 6.5 18Z" /><path d="m9.5 13.3 1.8 1.8 3.4-3.6" /></Svg>

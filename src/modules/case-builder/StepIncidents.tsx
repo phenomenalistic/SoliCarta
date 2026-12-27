@@ -112,7 +112,7 @@ export function StepIncidents({
         <p className="ed-step-sub">{t(lang, 'case.incidents.hint')}</p>
       </header>
 
-      <EditorialSection title={t(lang, 'case.incidents.secNew')} first>
+      <EditorialSection id="field-incident-form" title={t(lang, 'case.incidents.secNew')} first>
         <div className="editorial-note">{t(lang, 'case.incidents.calmTip')}</div>
 
         <IncidentForm
@@ -127,6 +127,7 @@ export function StepIncidents({
       </EditorialSection>
 
       <EditorialSection
+        id="field-incident-list"
         title={t(lang, 'case.incidents.secTimeline')}
         badge={<span className="metric-stipple">{countDisplay}</span>}
         action={
