@@ -1,5 +1,6 @@
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
+import { EditorialSection } from './EditorialSection';
 import { ProfileRouteSafeguards } from './ProfileRouteSafeguards';
 import { DOC_STATUS_IDS, type CaseProfile, type DocStatus } from './schema';
 
@@ -16,13 +17,13 @@ export function StepProfile({ lang, profile, onChange }: Props) {
   const showFilingFields = profile.docStatus !== 'none';
 
   return (
-    <div className="case-step-section">
-      <h2 className="case-step-title">{t(lang, 'case.profile.title')}</h2>
-      <p className="case-step-hint">{t(lang, 'case.profile.hint')}</p>
+    <div>
+      <header className="ed-step-header">
+        <h1 className="ed-step-title">{t(lang, 'case.profile.title')}</h1>
+        <div className="editorial-note">{t(lang, 'case.profile.hint')}</div>
+      </header>
 
-      <div className="case-form-grid">
-        <h3 className="case-subhead is-first">{t(lang, 'case.profile.secIdentity')}</h3>
-
+      <EditorialSection title={t(lang, 'case.profile.secBasic')} first>
         <label className="case-field">
           <span>{t(lang, 'case.profile.name')}</span>
           <input
@@ -59,21 +60,24 @@ export function StepProfile({ lang, profile, onChange }: Props) {
             />
           </label>
         </div>
+      </EditorialSection>
 
+      <EditorialSection title={t(lang, 'case.profile.secSpainStatus')}>
         <fieldset className="case-fieldset">
           <legend>{t(lang, 'case.profile.docStatus')}</legend>
-          <div className="seg-stack">
+          <div className="radio-grid cols-2">
             {DOC_STATUS_IDS.map((status: DocStatus) => {
               const active = profile.docStatus === status;
               return (
                 <button
                   key={status}
                   type="button"
-                  className={`seg-stack-btn ${active ? 'is-selected' : ''}`.trim()}
+                  className={`radio-row ${active ? 'is-selected' : ''}`.trim()}
                   aria-pressed={active}
                   onClick={() => patch('docStatus', status)}
                 >
-                  {t(lang, `case.doc.${status}`)}
+                  <span className="radio-dot" aria-hidden="true" />
+                  <span>{t(lang, `case.doc.${status}`)}</span>
                 </button>
               );
             })}
@@ -81,24 +85,35 @@ export function StepProfile({ lang, profile, onChange }: Props) {
         </fieldset>
 
         {showFilingFields && (
-          <div className="case-form-row">
+          <>
+            <div className="case-form-row">
+              <label className="case-field">
+                <span>{t(lang, 'case.profile.nie')}</span>
+                <input
+                  value={profile.nieOrExp}
+                  onChange={(e) => patch('nieOrExp', e.target.value)}
+                  placeholder="Y1234567X"
+                />
+              </label>
+              <label className="case-field">
+                <span>{t(lang, 'case.profile.oarCaseNumber')}</span>
+                <input
+                  value={profile.oarCaseNumber}
+                  onChange={(e) => patch('oarCaseNumber', e.target.value)}
+                  placeholder="2026/001234"
+                />
+              </label>
+            </div>
+
             <label className="case-field">
-              <span>{t(lang, 'case.profile.nie')}</span>
+              <span>{t(lang, 'case.profile.interviewDate')}</span>
               <input
-                value={profile.nieOrExp}
-                onChange={(e) => patch('nieOrExp', e.target.value)}
-                placeholder="Y1234567X"
+                type="date"
+                value={profile.interviewDate}
+                onChange={(e) => patch('interviewDate', e.target.value)}
               />
             </label>
-            <label className="case-field">
-              <span>{t(lang, 'case.profile.oarCaseNumber')}</span>
-              <input
-                value={profile.oarCaseNumber}
-                onChange={(e) => patch('oarCaseNumber', e.target.value)}
-                placeholder="2026/001234"
-              />
-            </label>
-          </div>
+          </>
         )}
 
         <label className="case-field">
@@ -117,19 +132,9 @@ export function StepProfile({ lang, profile, onChange }: Props) {
             placeholder={t(lang, 'case.profile.notifAddressPh')}
           />
         </label>
+      </EditorialSection>
 
-        <label className="case-field">
-          <span>{t(lang, 'case.profile.family')}</span>
-          <textarea
-            rows={3}
-            value={profile.familySummary}
-            onChange={(e) => patch('familySummary', e.target.value)}
-            placeholder={t(lang, 'case.profile.familyPh')}
-          />
-        </label>
-
-        <ProfileRouteSafeguards lang={lang} profile={profile} onPatch={patch} />
-      </div>
+      <ProfileRouteSafeguards lang={lang} profile={profile} onPatch={patch} />
     </div>
   );
 }

@@ -29,7 +29,7 @@ export function IncidentForm({
   const dateInvalid = draft.date.trim().length > 0 && !isValidPartialDate(draft.date);
 
   return (
-    <form className="case-form-grid" onSubmit={onSubmit}>
+    <form className="ed-content" onSubmit={onSubmit}>
       <div className="case-form-row">
         <label className="case-field">
           <span>{t(lang, 'case.incidents.date')} *</span>
@@ -45,23 +45,25 @@ export function IncidentForm({
             </span>
           )}
         </label>
-        <div className="seg-matrix cols-2">
-          <button
-            type="button"
-            className={`seg-cell ${draft.datePrecision === 'exact' ? 'is-active' : ''}`.trim()}
-            aria-pressed={draft.datePrecision === 'exact'}
-            onClick={() => onPatch('datePrecision', 'exact')}
-          >
-            {t(lang, 'case.incidents.precisionExact')}
-          </button>
-          <button
-            type="button"
-            className={`seg-cell ${draft.datePrecision === 'approx' ? 'is-active' : ''}`.trim()}
-            aria-pressed={draft.datePrecision === 'approx'}
-            onClick={() => onPatch('datePrecision', 'approx')}
-          >
-            {t(lang, 'case.incidents.precisionApprox')}
-          </button>
+        <div className="incident-precision-wrap">
+          <div className="seg-matrix cols-2">
+            <button
+              type="button"
+              className={`seg-cell ${draft.datePrecision === 'exact' ? 'is-active' : ''}`.trim()}
+              aria-pressed={draft.datePrecision === 'exact'}
+              onClick={() => onPatch('datePrecision', 'exact')}
+            >
+              {t(lang, 'case.incidents.precisionExact')}
+            </button>
+            <button
+              type="button"
+              className={`seg-cell ${draft.datePrecision === 'approx' ? 'is-active' : ''}`.trim()}
+              aria-pressed={draft.datePrecision === 'approx'}
+              onClick={() => onPatch('datePrecision', 'approx')}
+            >
+              {t(lang, 'case.incidents.precisionApprox')}
+            </button>
+          </div>
         </div>
       </div>
 

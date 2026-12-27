@@ -73,7 +73,7 @@ export function renderSec1Profile(lang: Lang, data: OarCaseData, emptyHtml: stri
         : '';
 
   return (
-    `<section><h2>${biHtml(lang, 'case.print.sec1')}</h2>${safeguardsHtml}${renderKvTable(cells)}` +
+    `<section class="is-first"><h2>${biHtml(lang, 'case.print.sec1')}</h2>${safeguardsHtml}${renderKvTable(cells)}` +
     optBlock(lang, 'case.profile.family', p.familySummary) +
     optBlock(lang, 'case.profile.travelRoute', p.travelRoute) +
     visaBlock +
@@ -111,12 +111,12 @@ export function renderSec2Grounds(lang: Lang, data: OarCaseData, emptyHtml: stri
     `<section><h2>${biHtml(lang, 'case.print.sec2')}</h2>` +
     `<div class="blk"><strong>${biHtml(lang, 'case.grounds.categoriesLabel')}:</strong>${groundsList}</div>` +
     actorsList + formsList +
-    `<div class="blk"><strong>${biHtml(lang, 'case.grounds.returnFear')}:</strong><p>${fieldVal(g.returnFearDetails, emptyHtml)}</p></div>` +
     optBlock(lang, 'case.grounds.surPlace', g.surPlaceDetails) +
     sogiescBlock +
     `<div class="blk"><strong>${biHtml(lang, 'case.grounds.protectionModeLabel')}:</strong> <span>${protMode}</span></div>` +
     `<div class="blk"><strong>${biHtml(lang, 'case.grounds.protectionDetails')}:</strong><p>${fieldVal(g.stateProtectionDetails, emptyHtml)}</p></div>` +
     `<div class="blk"><strong>${biHtml(lang, 'case.grounds.internalFlight')}:</strong><p>${fieldVal(g.internalFlightReason, emptyHtml)}</p></div>` +
+    `<div class="blk culmination"><strong>${biHtml(lang, 'case.grounds.returnFear')}:</strong><p>${fieldVal(g.returnFearDetails, emptyHtml)}</p></div>` +
     `</section>`
   );
 }
@@ -146,13 +146,15 @@ export function renderSec3Incidents(lang: Lang, sorted: Incident[], emptyHtml: s
 }
 
 export function renderSec4Evidence(lang: Lang, data: OarCaseData): string {
+  const marked = EVIDENCE_ITEM_IDS.filter((id) => data.evidence[id] !== 'unset').length;
   const evRows = EVIDENCE_ITEM_IDS.map(
     (id) => `<tr><td>${biHtml(lang, `case.ev.${id}`)}</td><td class="ev-st">${biHtml(lang, `case.ev.${data.evidence[id]}`)}</td></tr>`
   ).join('');
   return (
     `<section><h2>${biHtml(lang, 'case.print.sec4')}</h2>` +
     `<table><thead><tr><th>${biHtml(lang, 'case.print.docCol')}</th><th>${biHtml(lang, 'case.print.statusCol')}</th></tr></thead>` +
-    `<tbody>${evRows}</tbody></table>` +
+    `<tbody>${evRows}<tr class="summary-row"><td>${biHtml(lang, 'case.print.markedSummary')}</td>` +
+    `<td><span class="metric-stipple summary-badge">${marked} / ${EVIDENCE_ITEM_IDS.length}</span></td></tr></tbody></table>` +
     optBlock(lang, 'case.print.missingEvidenceTitle', data.missingEvidenceReason) +
     optBlock(lang, 'case.evidence.notesLabel', data.evidenceNotes) +
     `</section>`

@@ -19,27 +19,27 @@ export function IncidentCardList({ lang, incidents, onEdit, onDelete }: Props) {
   }
 
   return (
-    <div className="timeline-list">
+    <div className="timeline-blocks">
       {incidents.map((inc, idx) => {
         const isSecondhand = inc.sourceType === 'secondhand';
         const isExact = inc.datePrecision === 'exact';
         const confirming = confirmId === inc.id;
         return (
-          <article key={inc.id} className="timeline-item">
-            <span
-              className={`timeline-node ${isExact ? 'is-exact' : 'is-approx'}`.trim()}
-              aria-hidden="true"
-            />
-            <div className="timeline-body">
+          <article key={inc.id} className="timeline-block">
+            <div className="timeline-date-col">
+              <span className="timeline-order-tag">{`#${String(idx + 1).padStart(2, '0')}`}</span>
+              <span className="timeline-date-num">{inc.date || '—'}</span>
+              <span className="timeline-order-tag">
+                {t(lang, isExact ? 'case.incidents.precisionExact' : 'case.incidents.precisionApprox')}
+              </span>
+              <span className={`episode-source-tag ${isSecondhand ? 'is-secondhand' : ''}`.trim()}>
+                {t(lang, isSecondhand ? 'case.incidents.sourceSecondhand' : 'case.incidents.sourceFirsthand')}
+              </span>
+            </div>
+
+            <div className="timeline-facts-col">
               <div className="episode-head">
-                <div className="episode-meta-wrap">
-                  <div className="episode-meta tabular-nums">
-                    {`#${idx + 1} · ${inc.date || '—'} · ${inc.place || '—'}`}
-                  </div>
-                  <span className={`episode-source-tag ${isSecondhand ? 'is-secondhand' : ''}`.trim()}>
-                    {t(lang, isSecondhand ? 'case.incidents.sourceSecondhand' : 'case.incidents.sourceFirsthand')}
-                  </span>
-                </div>
+                <span className="episode-place">{inc.place || '—'}</span>
                 {confirming ? (
                   <div className="inline-delete-confirm" role="group" aria-label={t(lang, 'case.common.deleteConfirm')}>
                     <span className="inline-delete-label">{t(lang, 'case.common.deleteConfirm')}</span>
@@ -67,7 +67,7 @@ export function IncidentCardList({ lang, incidents, onEdit, onDelete }: Props) {
                       title={t(lang, 'case.incidents.editBtn')}
                       onClick={() => onEdit(inc)}
                     >
-                      <IconEdit size={16} />
+                      <IconEdit size={15} />
                     </button>
                     <button
                       type="button"
@@ -76,11 +76,12 @@ export function IncidentCardList({ lang, incidents, onEdit, onDelete }: Props) {
                       title={t(lang, 'case.incidents.deleteBtn')}
                       onClick={() => setConfirmId(inc.id)}
                     >
-                      <IconTrash size={16} />
+                      <IconTrash size={15} />
                     </button>
                   </div>
                 )}
               </div>
+
               {inc.actor && (
                 <p><strong>{t(lang, 'case.incidents.actor')}:</strong> {inc.actor}</p>
               )}

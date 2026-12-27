@@ -25,17 +25,22 @@ export const CasePrintSheet = memo(function CasePrintSheet({
   const emptyVal = bi(lang, 'case.print.emptyVal');
   const today = new Date().toISOString().slice(0, 10);
   const langPair = lang === 'es' ? 'ES' : `ES · ${lang.toUpperCase()}`;
+  const applicant = data.profile.fullNameOrAlias.trim();
+  const oarNum = data.profile.oarCaseNumber.trim();
+  const markedEvidence = EVIDENCE_ITEM_IDS.filter((id) => data.evidence[id] !== 'unset').length;
 
   return (
     <article className="case-print-sheet" aria-hidden="true" lang="es" dir="ltr">
       <header className="print-doc-header">
         <div>
-          <div className="print-brand">{`${tEs('brand.name').toUpperCase()} · DOSSIER PREPARATORIO`}</div>
+          <div className="print-brand">{`${tEs('brand.name').toUpperCase()} · DOSSIER PREPARATORIO · EXPEDIENTE OAR`}</div>
           <h1 className="print-doc-title">{tEs('case.print.docTitle')}</h1>
           {lang !== 'es' && <p className="print-doc-sub">{t(lang, 'case.print.docTitle')}</p>}
+          {applicant && <div className="print-doc-applicant">{applicant}</div>}
         </div>
-        <div className="print-doc-meta tabular-nums">
+        <div className="print-doc-meta metric-stipple tabular-nums">
           <div>{`${today} · ${langPair}`}</div>
+          {oarNum && <div>{`OAR: ${oarNum}`}</div>}
           <div>{tEs('case.print.generated')}</div>
         </div>
       </header>
@@ -93,6 +98,12 @@ export const CasePrintSheet = memo(function CasePrintSheet({
                 <td className="print-ev-status">{bi(lang, `case.ev.${data.evidence[id]}`)}</td>
               </tr>
             ))}
+            <tr className="print-summary-row">
+              <td>{bi(lang, 'case.print.markedSummary')}</td>
+              <td>
+                <span className="print-summary-badge">{`${markedEvidence} / ${EVIDENCE_ITEM_IDS.length}`}</span>
+              </td>
+            </tr>
           </tbody>
         </table>
         {data.missingEvidenceReason.trim() && (

@@ -7,13 +7,11 @@ import type { OarCaseData } from './schema';
 
 const STEPS: WizardStep[] = [1, 2, 3, 4, 5];
 
-function stripStepNumber(label: string): string {
-  return label.replace(/^\d+\.\s*/, '');
-}
-
 interface HeaderProps {
   lang: Lang;
   step: WizardStep;
+  data: OarCaseData;
+  analysis: GapAnalysis;
   saving: boolean;
   saveError: boolean;
   onRetrySave: () => void;
@@ -25,6 +23,8 @@ interface HeaderProps {
 export function CaseWizardHeader({
   lang,
   step,
+  data,
+  analysis,
   saving,
   saveError,
   onRetrySave,
@@ -32,28 +32,36 @@ export function CaseWizardHeader({
   onSelectStep,
   onQuickHide
 }: HeaderProps) {
-  const stepTitle = stripStepNumber(t(lang, `case.steps.${step}`));
+  const completion = getSectionCompletion(data, analysis.criticalCount);
 
   return (
-    <div className="wizard-sticky-bar">
-      <div className="wizard-sticky-inner">
-        <div className="wizard-top-row">
-          {saveError && !saving ? (
-            <div className="wizard-save-error-wrap" role="alert">
-              <span className="wizard-save-status is-error">
-                <IconAlertTriangle size={14} />
-                <span>{t(lang, 'case.saveErrorShort')}</span>
+    <header className="wizard-sticky-bar">
+      <div className="wizard-row1">
+        <div className="wizard-row1-inner">
+          <div className="wizard-brand-cluster">
+            <span className="wizard-brand-quiet">{t(lang, 'brand.name')}</span>
+            <span className="wizard-sep" aria-hidden="true">·</span>
+            {saveError && !saving ? (
+              <div className="wizard-save-error-wrap" role="alert">
+                <span className="wizard-save-status is-error">
+                  <IconAlertTriangle size={14} />
+                  <span>{t(lang, 'case.saveErrorShort')}</span>
+                </span>
+                <button type="button" className="wizard-retry-btn" onClick={onRetrySave}>
+                  {t(lang, 'case.retrySave')}
+                </button>
+              </div>
+            ) : (
+              <span className="wizard-save-status" role="status" aria-live="polite">
+                <span
+                  className={`wizard-save-dot ${saving ? 'is-saving' : ''}`.trim()}
+                  aria-hidden="true"
+                />
+                <span>{saving ? t(lang, 'case.saving') : t(lang, 'case.savedShort')}</span>
               </span>
-              <button type="button" className="wizard-retry-btn" onClick={onRetrySave}>
-                {t(lang, 'case.retrySave')}
-              </button>
-            </div>
-          ) : (
-            <span className="wizard-save-status" role="status" aria-live="polite">
-              <span className={`wizard-save-dot ${saving ? 'is-saving' : ''}`.trim()} aria-hidden="true" />
-              <span>{saving ? t(lang, 'case.saving') : t(lang, 'case.savedShort')}</span>
-            </span>
-          )}
+            )}
+          </div>
+
           <div className="wizard-top-actions">
             <LangMenu lang={lang} onSelect={onSelectLang} />
             <button type="button" className="btn-hide" onClick={onQuickHide}>
@@ -62,79 +70,50 @@ export function CaseWizardHeader({
             </button>
           </div>
         </div>
-
-        <nav className="wizard-mobile-stepper" aria-label={t(lang, 'case.title')}>
-          <div className="stepper-bars">
-            {STEPS.map((s) => (
-              <button
-                key={s}
-                type="button"
-                className={`stepper-bar-btn ${s <= step ? 'is-filled' : ''} ${s === step ? 'is-current' : ''}`.trim()}
-                aria-current={s === step ? 'step' : undefined}
-                aria-label={t(lang, `case.steps.${s}`)}
-                onClick={() => onSelectStep(s)}
-              >
-                <span className="stepper-bar-line" aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-          <div className="stepper-caption">
-            <span className="stepper-counter">{`0${step} / 05`}</span>
-            <span aria-hidden="true">·</span>
-            <span className="stepper-name">{stepTitle}</span>
-          </div>
-        </nav>
       </div>
-    </div>
-  );
-}
 
-interface SidebarProps {
-  lang: Lang;
-  step: WizardStep;
-  data: OarCaseData;
-  analysis: GapAnalysis;
-  onSelectStep: (step: WizardStep) => void;
-}
-
-export function CaseWizardSidebar({ lang, step, data, analysis, onSelectStep }: SidebarProps) {
-  const completion = getSectionCompletion(data, analysis.criticalCount);
-
-  return (
-    <aside className="wizard-sidebar" aria-label={t(lang, 'case.title')}>
-      <nav className="sidebar-nav">
-        {STEPS.map((s) => {
-          const active = s === step;
-          const done = completion[s - 1];
-          return (
-            <button
-              key={s}
-              type="button"
-              className={`sidebar-step-btn ${active ? 'is-active' : ''}`.trim()}
-              aria-current={active ? 'step' : undefined}
-              onClick={() => onSelectStep(s)}
-            >
-              <span className="sidebar-step-num">{`0${s}`}</span>
-              <span className="sidebar-step-label">{stripStepNumber(t(lang, `case.steps.${s}`))}</span>
-              {done && !active && (
-                <span className="sidebar-step-done" aria-hidden="true">
-                  <IconCheck size={14} />
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
-
-      <div className="sidebar-readiness">
-        <div className="sidebar-readiness-row">
-          <span>{t(lang, 'case.gap.filledLabel')}</span>
-          <strong className="tabular-nums">{`${analysis.filledSections} / ${analysis.totalSections}`}</strong>
+      <div className="wizard-row2">
+        <div className="wizard-progress-track" aria-hidden="true">
+          <div className="wizard-progress-fill" style={{ inlineSize: `${analysis.scorePct}%` }} />
         </div>
-        <div className="folio-progress-track" aria-hidden="true">
-          <div className="folio-progress-fill" style={{ inlineSize: `${analysis.scorePct}%` }} />
+
+        <div className="wizard-row2-inner">
+          <nav className="wizard-tabs" aria-label={t(lang, 'case.title')}>
+            {STEPS.map((s) => {
+              const active = s === step;
+              const done = completion[s - 1];
+              const label = t(lang, `case.steps.${s}`);
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  className={`wizard-tab-btn ${active ? 'is-active' : ''}`.trim()}
+                  aria-current={active ? 'step' : undefined}
+                  aria-label={`${s}. ${label}`}
+                  onClick={() => onSelectStep(s)}
+                >
+                  <span className="wizard-tab-num">{s}</span>
+                  <span className="wizard-tab-label">{label}</span>
+                  {done && (
+                    <span className="wizard-tab-done" aria-hidden="true">
+                      <IconCheck size={12} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          <button
+            type="button"
+            className="metric-stipple wizard-readiness-btn"
+            aria-label={`${t(lang, 'case.gap.filledSectionsLabel')}: ${analysis.filledSections} / ${analysis.totalSections}`}
+            onClick={() => onSelectStep(5)}
+          >
+            <span>{`${analysis.filledSections} / ${analysis.totalSections}`}</span>
+          </button>
         </div>
       </div>
-    </aside>
+    </header>
   );
 }

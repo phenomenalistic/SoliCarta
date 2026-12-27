@@ -1,6 +1,6 @@
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconAlertTriangle, IconInfo } from '../../ui/Icons';
+import { IconAlertTriangle } from '../../ui/Icons';
 import type { CaseGrounds } from './schema';
 
 interface Props {
@@ -13,10 +13,9 @@ export function SogiescSection({ lang, grounds, onChange }: Props) {
   return (
     <div className="sogiesc-section">
       <div className="sogiesc-head">
-        <IconInfo size={16} />
         <strong>{t(lang, 'case.sogiesc.title')}</strong>
       </div>
-      <p className="sogiesc-note">{t(lang, 'case.sogiesc.note')}</p>
+      <div className="editorial-note">{t(lang, 'case.sogiesc.note')}</div>
 
       <label className="case-field">
         <span>{t(lang, 'case.sogiesc.trajectory')}</span>
@@ -54,9 +53,9 @@ export function SogiescRemovePrompt({
 }) {
   return (
     <div className="sogiesc-remove-prompt" role="alert">
-      <div className="sogiesc-head">
+      <div className="editorial-danger-title">
         <IconAlertTriangle size={16} />
-        <strong>{t(lang, 'case.sogiesc.removePromptTitle')}</strong>
+        <span>{t(lang, 'case.sogiesc.removePromptTitle')}</span>
       </div>
       <div className="sogiesc-remove-actions">
         <button type="button" className="btn-danger-solid" onClick={onClearAndRemove}>

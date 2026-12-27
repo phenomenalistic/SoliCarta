@@ -88,6 +88,8 @@ export function CaseStepContent(props: Props) {
       busy={props.busy}
       persistStatus={props.persistStatus}
       analysis={analysis}
+      docStatus={data.profile.docStatus}
+      oarCaseNumber={data.profile.oarCaseNumber}
       incidentsCount={data.incidents.length}
       attachmentsCount={data.attachments.length}
       includeGapsInExport={props.includeGapsInExport}

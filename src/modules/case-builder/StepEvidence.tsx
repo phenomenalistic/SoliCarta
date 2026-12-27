@@ -1,7 +1,7 @@
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconInfo } from '../../ui/Icons';
 import { AttachmentsSection } from './AttachmentsSection';
+import { EditorialSection } from './EditorialSection';
 import type { AttachmentErrorCode } from './media';
 import {
   EVIDENCE_CHOICE_STATUSES,
@@ -41,17 +41,25 @@ export function StepEvidence(props: Props) {
     onNotesChange
   } = props;
 
+  const markedCount = EVIDENCE_ITEM_IDS.filter((id) => evidence[id] !== 'unset').length;
+
   const toggleItemStatus = (id: EvidenceItemId, status: EvidenceStatus) => {
     const nextStatus: EvidenceStatus = evidence[id] === status ? 'unset' : status;
     onEvidenceChange({ ...evidence, [id]: nextStatus });
   };
 
   return (
-    <div className="case-step-stack">
-      <div className="case-step-section">
-        <h2 className="case-step-title">{t(lang, 'case.evidence.title')}</h2>
-        <p className="case-step-hint">{t(lang, 'case.evidence.hint')}</p>
+    <div>
+      <header className="ed-step-header">
+        <h1 className="ed-step-title">{t(lang, 'case.evidence.title')}</h1>
+        <p className="ed-step-sub">{t(lang, 'case.evidence.hint')}</p>
+      </header>
 
+      <EditorialSection
+        title={t(lang, 'case.evidence.secChecklist')}
+        badge={<span className="metric-stipple">{`${markedCount} / ${EVIDENCE_ITEM_IDS.length}`}</span>}
+        first
+      >
         <div className="evidence-list">
           {EVIDENCE_ITEM_IDS.map((id) => (
             <div key={id} className="evidence-row">
@@ -73,33 +81,28 @@ export function StepEvidence(props: Props) {
           ))}
         </div>
 
-        <p className="case-calm-tip">
-          <IconInfo size={15} />
-          <span>{t(lang, 'case.evidence.deletedTip')}</span>
-        </p>
+        <div className="editorial-note">{t(lang, 'case.evidence.deletedTip')}</div>
 
-        <div className="case-form-grid">
-          <label className="case-field">
-            <span>{t(lang, 'case.evidence.missingReasonLabel')}</span>
-            <textarea
-              rows={3}
-              value={missingEvidenceReason}
-              onChange={(e) => onMissingReasonChange(e.target.value)}
-              placeholder={t(lang, 'case.evidence.missingReasonPh')}
-            />
-          </label>
+        <label className="case-field">
+          <span>{t(lang, 'case.evidence.missingReasonLabel')}</span>
+          <textarea
+            rows={3}
+            value={missingEvidenceReason}
+            onChange={(e) => onMissingReasonChange(e.target.value)}
+            placeholder={t(lang, 'case.evidence.missingReasonPh')}
+          />
+        </label>
 
-          <label className="case-field">
-            <span>{t(lang, 'case.evidence.notesLabel')}</span>
-            <textarea
-              rows={3}
-              value={evidenceNotes}
-              onChange={(e) => onNotesChange(e.target.value)}
-              placeholder={t(lang, 'case.evidence.notesPh')}
-            />
-          </label>
-        </div>
-      </div>
+        <label className="case-field">
+          <span>{t(lang, 'case.evidence.notesLabel')}</span>
+          <textarea
+            rows={3}
+            value={evidenceNotes}
+            onChange={(e) => onNotesChange(e.target.value)}
+            placeholder={t(lang, 'case.evidence.notesPh')}
+          />
+        </label>
+      </EditorialSection>
 
       <AttachmentsSection
         lang={lang}

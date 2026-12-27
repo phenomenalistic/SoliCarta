@@ -57,6 +57,13 @@ export function CasePrintAnnex({ lang, attachments, sortedIncidents, previewUrls
         </div>
       )}
 
+      {pdfs.length === 0 && (
+        <div className="print-block">
+          <strong>{bi(lang, 'case.print.filesSummary')}:</strong>{' '}
+          <span className="print-summary-badge">{attachments.length}</span>
+        </div>
+      )}
+
       {pdfs.length > 0 && (
         <div className="print-annex-block">
           <h3 className="print-subhead">{bi(lang, 'case.print.pdfsSub')}</h3>
@@ -83,6 +90,12 @@ export function CasePrintAnnex({ lang, attachments, sortedIncidents, previewUrls
                   <td>{formatFileSize(att.sizeBytes)}</td>
                 </tr>
               ))}
+              <tr className="print-summary-row">
+                <td colSpan={4}>{bi(lang, 'case.print.filesSummary')}</td>
+                <td>
+                  <span className="print-summary-badge">{attachments.length}</span>
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>

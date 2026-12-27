@@ -3,6 +3,7 @@ import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { IconPaperclip, IconShieldAlert } from '../../ui/Icons';
 import { AttachmentItemCard } from './AttachmentItemCard';
+import { EditorialSection } from './EditorialSection';
 import { sortIncidentsChronologically } from './gapChecker';
 import type { AttachmentErrorCode } from './media';
 import { MAX_ATTACHMENTS, type AttachmentMeta, type Incident } from './schema';
@@ -41,9 +42,6 @@ export function AttachmentsSection({
 
   const sortedIncidents = useMemo(() => sortIncidentsChronologically(incidents), [incidents]);
   const atLimit = attachments.length >= MAX_ATTACHMENTS;
-  const counterText = t(lang, 'case.attachments.counter')
-    .replace('{count}', String(attachments.length))
-    .replace('{max}', String(MAX_ATTACHMENTS));
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files ?? []);
@@ -60,19 +58,18 @@ export function AttachmentsSection({
   };
 
   return (
-    <div className="case-step-section attachments-section">
-      <div className="attachments-head">
-        <h2 className="case-step-title">{t(lang, 'case.attachments.title')}</h2>
-        <span className="attachments-counter tabular-nums">{counterText}</span>
-      </div>
-      <p className="case-step-hint">{t(lang, 'case.attachments.hint')}</p>
+    <EditorialSection
+      title={t(lang, 'case.evidence.secFiles')}
+      badge={<span className="metric-stipple">{`${attachments.length} / ${MAX_ATTACHMENTS}`}</span>}
+    >
+      <p className="attachments-hint">{t(lang, 'case.attachments.hint')}</p>
 
-      <div className="attachment-stop-warning" role="note">
-        <IconShieldAlert size={20} className="stop-warning-icon" />
-        <div>
-          <strong>{t(lang, 'case.attachments.stopWarningTitle')}</strong>
-          <p>{t(lang, 'case.attachments.stopWarningBody')}</p>
+      <div className="editorial-danger-box" role="note">
+        <div className="editorial-danger-title">
+          <IconShieldAlert size={17} />
+          <span>{t(lang, 'case.attachments.stopWarningTitle')}</span>
         </div>
+        <p>{t(lang, 'case.attachments.stopWarningBody')}</p>
       </div>
 
       <input
@@ -96,10 +93,10 @@ export function AttachmentsSection({
         </span>
       </button>
 
-      {errorCode && <p className="vault-error attachment-err">{t(lang, ERR_KEYS[errorCode])}</p>}
+      {errorCode && <p className="vault-error">{t(lang, ERR_KEYS[errorCode])}</p>}
 
       {attachments.length === 0 ? (
-        <p className="empty-msg attachment-empty">{t(lang, 'case.attachments.empty')}</p>
+        <p className="empty-msg">{t(lang, 'case.attachments.empty')}</p>
       ) : (
         <div className="attachment-list">
           {attachments.map((att, idx) => (
@@ -117,6 +114,6 @@ export function AttachmentsSection({
           ))}
         </div>
       )}
-    </div>
+    </EditorialSection>
   );
 }

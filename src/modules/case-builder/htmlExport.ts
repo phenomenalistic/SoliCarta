@@ -42,6 +42,12 @@ export function buildLawyerHtmlDossier({
   const titleText = escapeHtml(`${tEs('brand.name')} — ${tEs('case.print.docTitle')}`);
   const subTitle =
     lang !== 'es' ? `<p class="doc-sub">${escapeHtml(t(lang, 'case.print.docTitle'))}</p>` : '';
+  const applicant = data.profile.fullNameOrAlias.trim()
+    ? `<div class="doc-applicant">${escapeHtml(data.profile.fullNameOrAlias.trim())}</div>`
+    : '';
+  const oarMeta = data.profile.oarCaseNumber.trim()
+    ? `<div>OAR: ${escapeHtml(data.profile.oarCaseNumber.trim())}</div>`
+    : '';
 
   const sec1 = renderSec1Profile(lang, data, emptyHtml);
   const sec2 = renderSec2Grounds(lang, data, emptyHtml);
@@ -62,9 +68,9 @@ export function buildLawyerHtmlDossier({
     `<div class="toolbar no-print"><span class="toolbar-note">${biHtml(lang, 'case.print.htmlToolbarNote')}</span>` +
     `<button type="button" class="print-btn" id="sc-print-btn">${printBtnLabel}</button></div>` +
     `<article class="sheet"><header class="doc-head"><div>` +
-    `<div class="brand">${escapeHtml(tEs('brand.name').toUpperCase())} · DOSSIER PREPARATORIO</div>` +
-    `<h1>${escapeHtml(tEs('case.print.docTitle'))}</h1>${subTitle}</div>` +
-    `<div class="doc-meta"><div>${today} · ${langPair}</div><div>${escapeHtml(tEs('case.print.generated'))}</div></div></header>` +
+    `<div class="brand">${escapeHtml(tEs('brand.name').toUpperCase())} · DOSSIER PREPARATORIO · EXPEDIENTE OAR</div>` +
+    `<h1>${escapeHtml(tEs('case.print.docTitle'))}</h1>${subTitle}${applicant}</div>` +
+    `<div class="doc-meta metric-stipple"><div>${today} · ${langPair}</div>${oarMeta}<div>${escapeHtml(tEs('case.print.generated'))}</div></div></header>` +
     sec1 + sec2 + sec3 + sec4 + sec5 + sec6 +
     `<footer><div class="foot-brand">Foliario · CONFIDENCIAL</div><div>${biHtml(lang, 'case.print.disclaimer')}</div></footer></article>` +
     `<script>document.getElementById('sc-print-btn').addEventListener('click',function(){window.print();});</script>` +

@@ -142,4 +142,45 @@ describe('Foliario v3.1 Quality Gates', () => {
       expect(dict['case.export.backupHint']).not.toMatch(/невозможно открыть|неможливо відкрити/i);
     }
   });
+
+  it('enforces Pure Editorial Folio v3.3 design invariants (0 side bars, 0 radius > 2px, 0 sidebar, 18mm A4, clean 5-step names)', async () => {
+    const cssFiles = [
+      ...walk(path.resolve('src/styles')).filter((f) => f.endsWith('.css')),
+      path.resolve('src/modules/case-builder/htmlExportParts.ts')
+    ];
+    for (const file of cssFiles) {
+      const content = fs.readFileSync(file, 'utf8');
+      expect(/border-inline-start\s*:\s*[234]px/.test(content), `Side accent bar in ${file}`).toBe(false);
+      expect(
+        /\b(margin-left|margin-right|padding-left|padding-right|border-left|border-right)\s*:|text-align\s*:\s*(left|right)\b/.test(content),
+        `Physical CSS property in ${file}`
+      ).toBe(false);
+      for (const m of content.matchAll(/border-radius\s*:\s*([^;}\n]+)/g)) {
+        const val = m[1].trim();
+        const allowed = val === '0' || val === '0px' || val === '2px' || val === '50%' || val === 'var(--radius-none)' || val === 'var(--radius-sharp)';
+        expect(allowed, `Disallowed border-radius "${val}" in ${file}`).toBe(true);
+      }
+      for (const m of content.matchAll(/box-shadow\s*:\s*([^;}\n]+)/g)) {
+        expect(file.endsWith('app.css') && m[1].trim() === 'var(--shadow-popover)', `Disallowed box-shadow in ${file}`).toBe(true);
+      }
+    }
+
+    const caseCss = fs.readFileSync(path.resolve('src/styles/case.css'), 'utf8');
+    expect(caseCss).toContain('grid-template-columns: 220px minmax(0, 560px)');
+    expect(caseCss).toContain('column-gap: 72px');
+    expect(caseCss).toContain('.metric-stipple');
+    expect(caseCss).toContain('.editorial-note');
+    expect(caseCss).toContain('.editorial-howto');
+    expect(caseCss).toContain('margin: 18mm 18mm 20mm 18mm');
+
+    const wizardHeader = fs.readFileSync(path.resolve('src/modules/case-builder/CaseWizardHeader.tsx'), 'utf8');
+    expect(wizardHeader).not.toContain('CaseWizardSidebar');
+
+    for (const lang of SUPPORTED_LANGS) {
+      const dict = await loadDictionary(lang);
+      for (const s of [1, 2, 3, 4, 5]) {
+        expect(dict[`case.steps.${s}`]).not.toMatch(/^\d+\./);
+      }
+    }
+  });
 });

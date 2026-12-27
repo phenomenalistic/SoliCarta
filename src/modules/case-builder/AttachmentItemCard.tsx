@@ -60,7 +60,9 @@ export function AttachmentItemCard({
         </div>
 
         <div className="attachment-meta-block">
-          <strong className="attachment-num-badge tabular-nums">{`#${orderNumber}`}</strong>
+          <strong className="attachment-num-badge tabular-nums">
+            {`#${String(orderNumber).padStart(2, '0')}`}
+          </strong>
           <span className="attachment-meta-line tabular-nums">
             {att.createdAt.slice(0, 10)} · {formatFileSize(att.sizeBytes)}
             {isPdf && att.fileName ? ` · ${shortSnippet(att.fileName)}` : ''}
@@ -94,7 +96,7 @@ export function AttachmentItemCard({
               title={t(lang, 'case.attachments.deleteBtn')}
               onClick={() => setConfirmDelete(true)}
             >
-              <IconTrash size={16} />
+              <IconTrash size={15} />
             </button>
           </div>
         )}

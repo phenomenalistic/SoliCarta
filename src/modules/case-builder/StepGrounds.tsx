@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconCheck, IconChevronDown, IconInfo } from '../../ui/Icons';
+import { IconCheck } from '../../ui/Icons';
+import { EditorialSection } from './EditorialSection';
 import {
   GROUND_IDS,
   PERSECUTION_FORM_IDS,
@@ -30,7 +31,7 @@ function ChipsGroup<T extends string>({
   return (
     <fieldset className="case-fieldset">
       <legend>{legend}</legend>
-      <div className="chips-grid">
+      <div className="chips-wrap">
         {ids.map((id) => {
           const selected = selectedIds.includes(id);
           return (
@@ -41,7 +42,7 @@ function ChipsGroup<T extends string>({
               aria-pressed={selected}
               onClick={() => onToggle(id)}
             >
-              <span className="chip-check">{selected && <IconCheck size={13} />}</span>
+              {selected && <IconCheck size={13} />}
               <span className="chip-label">{t(lang, `${keyPrefix}.${id}`)}</span>
             </button>
           );
@@ -68,26 +69,22 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
   };
 
   return (
-    <div className="case-step-section">
-      <h2 className="case-step-title">{t(lang, 'case.grounds.title')}</h2>
-      <p className="case-step-hint">{t(lang, 'case.grounds.hint')}</p>
+    <div>
+      <header className="ed-step-header">
+        <h1 className="ed-step-title">{t(lang, 'case.grounds.title')}</h1>
+        <p className="ed-step-sub">{t(lang, 'case.grounds.hint')}</p>
+      </header>
 
-      <details className="case-rights-tip">
-        <summary>
-          <span className="rights-summary-left">
-            <IconInfo size={16} />
-            <span>{t(lang, 'case.rights.toggle')}</span>
-          </span>
-          <IconChevronDown size={15} className="details-caret" />
-        </summary>
-        <ul>
-          <li>{t(lang, 'case.rights.p1')}</li>
-          <li>{t(lang, 'case.rights.p2')}</li>
-          <li>{t(lang, 'case.rights.p3')}</li>
-        </ul>
-      </details>
+      <EditorialSection title={t(lang, 'case.grounds.secLegal')} first>
+        <div className="editorial-note">
+          <strong>{t(lang, 'case.rights.toggle')}</strong>
+          <ul>
+            <li>{t(lang, 'case.rights.p1')}</li>
+            <li>{t(lang, 'case.rights.p2')}</li>
+            <li>{t(lang, 'case.rights.p3')}</li>
+          </ul>
+        </div>
 
-      <div className="case-form-grid">
         <ChipsGroup
           lang={lang}
           legend={`${t(lang, 'case.grounds.categoriesLabel')} *`}
@@ -118,7 +115,9 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
         )}
 
         {showSogiesc && <SogiescSection lang={lang} grounds={grounds} onChange={onChange} />}
+      </EditorialSection>
 
+      <EditorialSection title={t(lang, 'case.grounds.secThreat')}>
         <ChipsGroup
           lang={lang}
           legend={t(lang, 'case.grounds.persecutorLabel')}
@@ -141,21 +140,24 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
           <span>{t(lang, 'case.grounds.surPlace')}</span>
           <textarea rows={3} value={grounds.surPlaceDetails} onChange={(e) => onChange({ ...grounds, surPlaceDetails: e.target.value })} placeholder={t(lang, 'case.grounds.surPlacePh')} />
         </label>
+      </EditorialSection>
 
+      <EditorialSection title={t(lang, 'case.grounds.secProtection')}>
         <fieldset className="case-fieldset">
           <legend>{t(lang, 'case.grounds.protectionModeLabel')} *</legend>
-          <div className="seg-stack">
+          <div className="radio-grid">
             {STATE_PROTECTION_MODES.map((mode) => {
               const active = grounds.stateProtectionTried === mode;
               return (
                 <button
                   key={mode}
                   type="button"
-                  className={`seg-stack-btn ${active ? 'is-selected' : ''}`.trim()}
+                  className={`radio-row ${active ? 'is-selected' : ''}`.trim()}
                   aria-pressed={active}
                   onClick={() => onChange({ ...grounds, stateProtectionTried: mode })}
                 >
-                  {t(lang, `case.protection.${mode}`)}
+                  <span className="radio-dot" aria-hidden="true" />
+                  <span>{t(lang, `case.protection.${mode}`)}</span>
                 </button>
               );
             })}
@@ -171,12 +173,14 @@ export function StepGrounds({ lang, grounds, onChange }: Props) {
           <span>{t(lang, 'case.grounds.internalFlight')}</span>
           <textarea rows={3} value={grounds.internalFlightReason} onChange={(e) => onChange({ ...grounds, internalFlightReason: e.target.value })} placeholder={t(lang, 'case.grounds.internalFlightPh')} />
         </label>
+      </EditorialSection>
 
+      <EditorialSection title={t(lang, 'case.grounds.secReturnRisk')} culmination>
         <label className="case-field">
           <span>{t(lang, 'case.grounds.returnFear')} *</span>
-          <textarea rows={4} value={grounds.returnFearDetails} onChange={(e) => onChange({ ...grounds, returnFearDetails: e.target.value })} placeholder={t(lang, 'case.grounds.returnFearPh')} />
+          <textarea rows={6} className="textarea-culmination" value={grounds.returnFearDetails} onChange={(e) => onChange({ ...grounds, returnFearDetails: e.target.value })} placeholder={t(lang, 'case.grounds.returnFearPh')} />
         </label>
-      </div>
+      </EditorialSection>
     </div>
   );
 }

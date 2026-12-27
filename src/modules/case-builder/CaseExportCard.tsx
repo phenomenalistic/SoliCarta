@@ -4,7 +4,6 @@ import type { Lang } from '../../engine/schema';
 import {
   IconDownload,
   IconFileText,
-  IconInfo,
   IconPrinter,
   IconShieldCheck,
   IconUnlock
@@ -13,7 +12,6 @@ import { BackupRestoreControl } from './BackupRestoreControl';
 import type { EncryptedEnvelope } from './schema';
 import type { PersistStatus } from './storage';
 import type { RestoreResult } from './useVaultController';
-import { WipeConfirmControl } from './WipeConfirmControl';
 
 interface Props {
   lang: Lang;
@@ -25,7 +23,6 @@ interface Props {
   onDownloadHtmlDossier: () => Promise<void>;
   onDownloadBackup: () => Promise<void>;
   onRestoreBackup: (envelope: EncryptedEnvelope, pin: string) => Promise<RestoreResult>;
-  onWipeVault: () => Promise<void>;
 }
 
 export function CaseExportCard({
@@ -37,8 +34,7 @@ export function CaseExportCard({
   onPrintPdf,
   onDownloadHtmlDossier,
   onDownloadBackup,
-  onRestoreBackup,
-  onWipeVault
+  onRestoreBackup
 }: Props) {
   const [restoredNotice, setRestoredNotice] = useState(false);
   const [buildingHtml, setBuildingHtml] = useState(false);
@@ -55,13 +51,8 @@ export function CaseExportCard({
   };
 
   return (
-    <div className="case-step-section export-section">
-      <h2 className="case-step-title">{t(lang, 'case.export.title')}</h2>
-
-      <p className="case-calm-tip">
-        <IconInfo size={15} />
-        <span>{t(lang, 'case.export.languageNote')}</span>
-      </p>
+    <>
+      <div className="editorial-note">{t(lang, 'case.export.languageNote')}</div>
 
       <label className="folio-check-row export-gaps-toggle">
         <input
@@ -72,9 +63,18 @@ export function CaseExportCard({
         <span>{t(lang, 'case.export.includeGapsLabel')}</span>
       </label>
 
-      <div className="export-channel">
+      <div className="export-channel is-first">
         <strong>{t(lang, 'case.export.pdfTitle')}</strong>
         <p>{t(lang, 'case.export.pdfHint')}</p>
+
+        <div className="editorial-howto" role="note">
+          <strong className="editorial-howto-title">{t(lang, 'case.export.pdfHowToTitle')}</strong>
+          <ol className="editorial-howto-list">
+            <li>{t(lang, 'case.export.pdfHowToStep1')}</li>
+            <li>{t(lang, 'case.export.pdfHowToStep2')}</li>
+          </ol>
+        </div>
+
         <button type="button" className="btn-primary btn-full" onClick={onPrintPdf}>
           <IconPrinter size={17} />
           <span>{t(lang, 'case.export.pdfBtn')}</span>
@@ -86,7 +86,7 @@ export function CaseExportCard({
         <p>{t(lang, 'case.export.htmlHint')}</p>
         <button
           type="button"
-          className="btn-secondary btn-full export-html-btn"
+          className="btn-secondary btn-full"
           disabled={buildingHtml || busy}
           onClick={() => void handleHtmlExport()}
         >
@@ -129,15 +129,6 @@ export function CaseExportCard({
         </div>
         {restoredNotice && <p className="vault-success">{t(lang, 'case.vault.restoreSuccess')}</p>}
       </div>
-
-      <div className="export-channel">
-        <details className="danger-details">
-          <summary>{t(lang, 'case.export.wipeTitle')}</summary>
-          <div className="danger-details-body">
-            <WipeConfirmControl lang={lang} triggerLabelKey="case.export.wipeBtn" onConfirm={onWipeVault} />
-          </div>
-        </details>
-      </div>
-    </div>
+    </>
   );
 }

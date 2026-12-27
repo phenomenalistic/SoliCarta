@@ -69,7 +69,7 @@ export function CasePrintProfileSection({
         : '';
 
   return (
-    <section className="print-section">
+    <section className="print-section is-first">
       <h2>{bi(lang, 'case.print.sec1')}</h2>
 
       {showSafeguards && (
@@ -159,7 +159,6 @@ export function CasePrintGroundsSection({
           </ul>
         </div>
       )}
-      <div className="print-block"><strong>{bi(lang, 'case.grounds.returnFear')}:</strong><p>{grounds.returnFearDetails || emptyVal}</p></div>
       {grounds.surPlaceDetails.trim() && (
         <div className="print-block"><strong>{bi(lang, 'case.grounds.surPlace')}:</strong><p>{grounds.surPlaceDetails}</p></div>
       )}
@@ -180,6 +179,10 @@ export function CasePrintGroundsSection({
       </div>
       <div className="print-block"><strong>{bi(lang, 'case.grounds.protectionDetails')}:</strong><p>{grounds.stateProtectionDetails || emptyVal}</p></div>
       <div className="print-block"><strong>{bi(lang, 'case.grounds.internalFlight')}:</strong><p>{grounds.internalFlightReason || emptyVal}</p></div>
+      <div className="print-block print-culmination">
+        <strong>{bi(lang, 'case.grounds.returnFear')}:</strong>
+        <p>{grounds.returnFearDetails || emptyVal}</p>
+      </div>
     </section>
   );
 }

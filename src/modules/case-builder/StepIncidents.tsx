@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconInfo, IconSort } from '../../ui/Icons';
+import { IconSort } from '../../ui/Icons';
+import { EditorialSection } from './EditorialSection';
 import { sortIncidentsChronologically } from './gapChecker';
 import { IncidentCardList } from './IncidentCardList';
 import { IncidentForm } from './IncidentForm';
@@ -102,30 +103,17 @@ export function StepIncidents({
     }
   };
 
-  return (
-    <div className="case-step-stack">
-      <div className="case-step-section">
-        <div className="incidents-head-row">
-          <div>
-            <h2 className="case-step-title">{t(lang, 'case.incidents.title')}</h2>
-            <p className="case-step-hint">{t(lang, 'case.incidents.hint')}</p>
-          </div>
-          {incidents.length >= 2 && (
-            <button
-              type="button"
-              className="btn-secondary btn-compact"
-              onClick={() => onChange(sortIncidentsChronologically(incidents), savedDraft)}
-            >
-              <IconSort size={15} />
-              <span>{t(lang, 'case.incidents.sortBtn')}</span>
-            </button>
-          )}
-        </div>
+  const countDisplay = String(incidents.length).padStart(2, '0');
 
-        <p className="case-calm-tip">
-          <IconInfo size={15} />
-          <span>{t(lang, 'case.incidents.calmTip')}</span>
-        </p>
+  return (
+    <div>
+      <header className="ed-step-header">
+        <h1 className="ed-step-title">{t(lang, 'case.incidents.title')}</h1>
+        <p className="ed-step-sub">{t(lang, 'case.incidents.hint')}</p>
+      </header>
+
+      <EditorialSection title={t(lang, 'case.incidents.secNew')} first>
+        <div className="editorial-note">{t(lang, 'case.incidents.calmTip')}</div>
 
         <IncidentForm
           lang={lang}
@@ -136,9 +124,31 @@ export function StepIncidents({
           onCancelEdit={() => { setEditingId(null); setEditDraft(EMPTY_DRAFT); }}
           onGoToEvidence={onGoToEvidence}
         />
-      </div>
+      </EditorialSection>
 
-      <IncidentCardList lang={lang} incidents={incidents} onEdit={startEdit} onDelete={handleDelete} />
+      <EditorialSection
+        title={t(lang, 'case.incidents.secTimeline')}
+        badge={<span className="metric-stipple">{countDisplay}</span>}
+        action={
+          incidents.length >= 2 ? (
+            <button
+              type="button"
+              className="btn-secondary btn-compact"
+              onClick={() => onChange(sortIncidentsChronologically(incidents), savedDraft)}
+            >
+              <IconSort size={15} />
+              <span>{t(lang, 'case.incidents.sortBtn')}</span>
+            </button>
+          ) : undefined
+        }
+      >
+        <IncidentCardList
+          lang={lang}
+          incidents={incidents}
+          onEdit={startEdit}
+          onDelete={handleDelete}
+        />
+      </EditorialSection>
     </div>
   );
 }

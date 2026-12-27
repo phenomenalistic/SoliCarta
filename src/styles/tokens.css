@@ -1,16 +1,15 @@
 :root {
-  /* FOLIARIO FOLIO SYSTEM v3.1 — Surfaces (Z = 0dp) */
+  /* FOLIARIO PURE EDITORIAL FOLIO v3.3 — Surfaces */
+  --surface-sheet: #FFFFFF;
   --surface-paper: #F5F3EE;
   --surface-limestone: #ECE8DF;
-  --surface-sheet: #FFFFFF;
   --surface-obsidian: #171614;
 
   /* Typography & Contrast (WCAG 2.2) */
   --ink-primary: #171614;
-  --ink-secondary: #5C5851;
+  --ink-secondary: #5C5953;
+  --ink-muted: #8F8A80;
   --ink-placeholder: #767168;
-  --ink-on-obsidian: #F5F3EE;
-  --ink-on-obsidian-muted: #B8B3AA;
 
   /* Hairlines & Controls */
   --hairline: #D6D2C8;
@@ -22,15 +21,11 @@
   --status-sage-bg: #EAF2EE;
 
   --gap-ochre-accent: #8A5310;
-  --gap-ochre-ink: #6B3E0A;
+  --gap-ochre-ink: #8A5310;
   --gap-ochre-bg: #FBF3E2;
-  --gap-ochre-border: #DECBA4;
-  --gap-ochre-frame: #C9A46A;
 
   --danger-terracotta: #9B2C1D;
-  --danger-ink: #7F2114;
-  --danger-bg: #F6E8E5;
-  --danger-border: #E5C8C3;
+  --danger-ink: #9B2C1D;
 
   /* Geometry & Elevation */
   --radius-none: 0px;
@@ -48,9 +43,11 @@
   --space-8: 32px;
   --space-10: 40px;
   --gutter-mobile: 20px;
+  --gutter-tablet: 36px;
+  --gutter-desktop: 48px;
   --content-max: 680px;
-  --sidebar-width: 260px;
-  --touch-min: 48px;
+  --folio-max: 960px;
+  --touch-min: 46px;
 
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
@@ -70,7 +67,7 @@ body {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
-  background: var(--surface-paper);
+  background: var(--surface-sheet);
   color: var(--ink-primary);
   -webkit-font-smoothing: antialiased;
 }
@@ -89,8 +86,8 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 0;
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 1px;
 }
 
 .sc-icon {

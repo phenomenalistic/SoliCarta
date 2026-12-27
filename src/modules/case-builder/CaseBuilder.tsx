@@ -5,8 +5,7 @@ import { trackEvent, type TelemetryStepId } from '../../telemetry/beacon';
 import { IconArrowLeft, IconArrowRight } from '../../ui/Icons';
 import { CasePrintSheet } from './CasePrintSheet';
 import { CaseStepContent } from './CaseStepContent';
-import { CaseWizardHeader, CaseWizardSidebar } from './CaseWizardHeader';
-import { GapCheckBanner } from './GapCheckBanner';
+import { CaseWizardHeader } from './CaseWizardHeader';
 import { analyzeCaseGaps, type WizardStep } from './gapChecker';
 import { createEmptyCase } from './schema';
 import { useVaultController } from './useVaultController';
@@ -108,6 +107,8 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
   }
 
   const data = vault.caseData;
+  const prevStep = step > 1 ? ((step - 1) as WizardStep) : null;
+  const nextStep = step < 5 ? ((step + 1) as WizardStep) : null;
 
   return (
     <section className="case-view">
@@ -115,6 +116,8 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
         <CaseWizardHeader
           lang={lang}
           step={step}
+          data={data}
+          analysis={analysis}
           saving={vault.saving}
           saveError={vault.saveError}
           onRetrySave={() => void vault.retrySave()}
@@ -123,50 +126,52 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
           onQuickHide={() => { setStep(1); vault.quickHide(); }}
         />
 
-        <div className="wizard-layout">
-          <CaseWizardSidebar lang={lang} step={step} data={data} analysis={analysis} onSelectStep={goStep} />
+        <div className="wizard-sheet">
+          <CaseStepContent
+            lang={lang}
+            step={step}
+            data={data}
+            analysis={analysis}
+            busy={vault.busy}
+            persistStatus={vault.persistStatus}
+            previewUrls={vault.previewUrls}
+            includeGapsInExport={includeGapsInExport}
+            onToggleIncludeGaps={setIncludeGapsInExport}
+            onUpdateData={vault.updateData}
+            onJumpToStep={goStep}
+            onAddAttachments={vault.addAttachments}
+            onUpdateAttachmentMeta={vault.updateAttachmentMeta}
+            onRemoveAttachment={vault.removeAttachment}
+            onOpenPdfAttachment={vault.openPdfAttachment}
+            onPrintPdf={handlePrintPdf}
+            onDownloadHtmlDossier={handleDownloadHtml}
+            onDownloadBackup={handleDownloadBackup}
+            onRestoreBackup={vault.restoreBackup}
+            onWipeVault={vault.wipeVault}
+          />
 
-          <div className="wizard-doc-col">
-            {step < 5 && <GapCheckBanner lang={lang} analysis={analysis} compact onJumpToStep={goStep} />}
-
-            <CaseStepContent
-              lang={lang}
-              step={step}
-              data={data}
-              analysis={analysis}
-              busy={vault.busy}
-              persistStatus={vault.persistStatus}
-              previewUrls={vault.previewUrls}
-              includeGapsInExport={includeGapsInExport}
-              onToggleIncludeGaps={setIncludeGapsInExport}
-              onUpdateData={vault.updateData}
-              onJumpToStep={goStep}
-              onAddAttachments={vault.addAttachments}
-              onUpdateAttachmentMeta={vault.updateAttachmentMeta}
-              onRemoveAttachment={vault.removeAttachment}
-              onOpenPdfAttachment={vault.openPdfAttachment}
-              onPrintPdf={handlePrintPdf}
-              onDownloadHtmlDossier={handleDownloadHtml}
-              onDownloadBackup={handleDownloadBackup}
-              onRestoreBackup={vault.restoreBackup}
-              onWipeVault={vault.wipeVault}
-            />
-
-            <nav className="wizard-footer-nav" aria-label={t(lang, 'case.title')}>
-              {step > 1 ? (
-                <button type="button" className="btn-secondary wizard-prev-btn" onClick={() => goStep((step - 1) as WizardStep)}>
-                  <IconArrowLeft size={16} />
-                  <span>{t(lang, 'case.nav.prev')}</span>
-                </button>
-              ) : <span />}
-              {step < 5 && (
-                <button type="button" className="btn-primary wizard-next-btn" onClick={() => goStep((step + 1) as WizardStep)}>
-                  <span>{t(lang, 'case.nav.next')}</span>
-                  <IconArrowRight size={16} />
-                </button>
-              )}
-            </nav>
-          </div>
+          <nav className="wizard-footer-nav" aria-label={t(lang, 'case.title')}>
+            {prevStep ? (
+              <button
+                type="button"
+                className="btn-secondary wizard-prev-btn"
+                onClick={() => goStep(prevStep)}
+              >
+                <IconArrowLeft size={16} />
+                <span>{t(lang, `case.steps.${prevStep}`)}</span>
+              </button>
+            ) : <span />}
+            {nextStep && (
+              <button
+                type="button"
+                className="btn-primary wizard-next-btn"
+                onClick={() => goStep(nextStep)}
+              >
+                <span>{`${t(lang, 'case.nav.next')}: ${t(lang, `case.steps.${nextStep}`)}`}</span>
+                <IconArrowRight size={16} />
+              </button>
+            )}
+          </nav>
         </div>
       </div>
 
