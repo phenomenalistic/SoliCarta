@@ -24,6 +24,7 @@ export interface LawyerHtmlOptions {
   analysis: GapAnalysis;
   attachmentBytes: Record<string, Uint8Array>;
   generatedDate?: string;
+  includeGaps?: boolean;
 }
 
 export function buildLawyerHtmlDossier({
@@ -31,7 +32,8 @@ export function buildLawyerHtmlDossier({
   data,
   analysis,
   attachmentBytes,
-  generatedDate
+  generatedDate,
+  includeGaps = false
 }: LawyerHtmlOptions): string {
   const sorted = sortIncidentsChronologically(data.incidents);
   const emptyHtml = biHtml(lang, 'case.print.emptyVal');
@@ -45,7 +47,7 @@ export function buildLawyerHtmlDossier({
   const sec2 = renderSec2Grounds(lang, data, emptyHtml);
   const sec3 = renderSec3Incidents(lang, sorted, emptyHtml);
   const sec4 = renderSec4Evidence(lang, data);
-  const sec5 = renderSec5Gaps(lang, analysis);
+  const sec5 = includeGaps ? renderSec5Gaps(lang, analysis) : '';
   const sec6 = renderAnnexHtml(lang, data, sorted, attachmentBytes);
   const printBtnLabel = escapeHtml(
     lang === 'es'
@@ -64,7 +66,7 @@ export function buildLawyerHtmlDossier({
     `<h1>${escapeHtml(tEs('case.print.docTitle'))}</h1>${subTitle}</div>` +
     `<div class="doc-meta"><div>${today} · ${langPair}</div><div>${escapeHtml(tEs('case.print.generated'))}</div></div></header>` +
     sec1 + sec2 + sec3 + sec4 + sec5 + sec6 +
-    `<footer><div class="foot-brand">foliario.org · CONFIDENCIAL</div><div>${biHtml(lang, 'case.print.disclaimer')}</div></footer></article>` +
+    `<footer><div class="foot-brand">Foliario · CONFIDENCIAL</div><div>${biHtml(lang, 'case.print.disclaimer')}</div></footer></article>` +
     `<script>document.getElementById('sc-print-btn').addEventListener('click',function(){window.print();});</script>` +
     `</body></html>`
   );

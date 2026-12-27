@@ -4,61 +4,84 @@ import type { Lang } from '../../engine/schema';
 import { IconInfo, IconSort } from '../../ui/Icons';
 import { sortIncidentsChronologically } from './gapChecker';
 import { IncidentCardList } from './IncidentCardList';
-import { IncidentForm, type IncidentDraft } from './IncidentForm';
-import type { Incident } from './schema';
+import { IncidentForm } from './IncidentForm';
+import { createEmptyIncidentDraft, type Incident, type IncidentDraft } from './schema';
 
 interface Props {
   lang: Lang;
   incidents: Incident[];
-  onChange: (next: Incident[]) => void;
+  savedDraft?: IncidentDraft;
+  onChange: (next: Incident[], nextDraft?: IncidentDraft) => void;
+  onDraftChange: (nextDraft: IncidentDraft | undefined) => void;
+  onGoToEvidence: () => void;
 }
 
-const EMPTY_DRAFT: IncidentDraft = {
-  date: '',
-  datePrecision: 'approx',
-  place: '',
-  actor: '',
-  facts: '',
-  policeResponse: '',
-  evidenceNote: '',
-  sourceType: 'firsthand',
-  witnesses: ''
-};
+const EMPTY_DRAFT: IncidentDraft = createEmptyIncidentDraft();
 
-export function StepIncidents({ lang, incidents, onChange }: Props) {
-  const [draft, setDraft] = useState<IncidentDraft>(EMPTY_DRAFT);
+function isDraftEmpty(draft: IncidentDraft): boolean {
+  return (
+    !draft.date &&
+    !draft.place &&
+    !draft.actor &&
+    !draft.facts &&
+    !draft.policeResponse &&
+    !draft.evidenceNote &&
+    !draft.witnesses &&
+    draft.datePrecision === 'approx' &&
+    draft.sourceType === 'firsthand'
+  );
+}
+
+export function StepIncidents({
+  lang,
+  incidents,
+  savedDraft,
+  onChange,
+  onDraftChange,
+  onGoToEvidence
+}: Props) {
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState<IncidentDraft>(EMPTY_DRAFT);
+  const activeDraft = editingId ? editDraft : (savedDraft ?? EMPTY_DRAFT);
 
   const patch = <K extends keyof IncidentDraft>(key: K, val: IncidentDraft[K]) => {
-    setDraft((prev) => ({ ...prev, [key]: val }));
+    const next = { ...activeDraft, [key]: val };
+    if (editingId) {
+      setEditDraft(next);
+    } else {
+      onDraftChange(isDraftEmpty(next) ? undefined : next);
+    }
   };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!draft.facts.trim()) return;
+    if (!activeDraft.facts.trim()) return;
     const cleaned: IncidentDraft = {
-      ...draft,
-      date: draft.date.trim(),
-      place: draft.place.trim(),
-      actor: draft.actor.trim(),
-      facts: draft.facts.trim(),
-      policeResponse: draft.policeResponse.trim(),
-      evidenceNote: draft.evidenceNote.trim(),
-      witnesses: draft.witnesses.trim()
+      ...activeDraft,
+      date: activeDraft.date.trim(),
+      place: activeDraft.place.trim(),
+      actor: activeDraft.actor.trim(),
+      facts: activeDraft.facts.trim(),
+      policeResponse: activeDraft.policeResponse.trim(),
+      evidenceNote: activeDraft.evidenceNote.trim(),
+      witnesses: activeDraft.witnesses.trim()
     };
     if (editingId) {
-      onChange(incidents.map((item) => (item.id === editingId ? { id: editingId, ...cleaned } : item)));
+      onChange(
+        incidents.map((item) => (item.id === editingId ? { id: editingId, ...cleaned } : item)),
+        savedDraft
+      );
       setEditingId(null);
+      setEditDraft(EMPTY_DRAFT);
     } else {
       const id = `inc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      onChange([...incidents, { id, ...cleaned }]);
+      onChange([...incidents, { id, ...cleaned }], undefined);
     }
-    setDraft(EMPTY_DRAFT);
   };
 
   const startEdit = (inc: Incident) => {
     setEditingId(inc.id);
-    setDraft({
+    setEditDraft({
       date: inc.date,
       datePrecision: inc.datePrecision,
       place: inc.place,
@@ -72,10 +95,10 @@ export function StepIncidents({ lang, incidents, onChange }: Props) {
   };
 
   const handleDelete = (id: string) => {
-    onChange(incidents.filter((item) => item.id !== id));
+    onChange(incidents.filter((item) => item.id !== id), savedDraft);
     if (editingId === id) {
       setEditingId(null);
-      setDraft(EMPTY_DRAFT);
+      setEditDraft(EMPTY_DRAFT);
     }
   };
 
@@ -91,7 +114,7 @@ export function StepIncidents({ lang, incidents, onChange }: Props) {
             <button
               type="button"
               className="btn-secondary btn-compact"
-              onClick={() => onChange(sortIncidentsChronologically(incidents))}
+              onClick={() => onChange(sortIncidentsChronologically(incidents), savedDraft)}
             >
               <IconSort size={15} />
               <span>{t(lang, 'case.incidents.sortBtn')}</span>
@@ -106,11 +129,12 @@ export function StepIncidents({ lang, incidents, onChange }: Props) {
 
         <IncidentForm
           lang={lang}
-          draft={draft}
+          draft={activeDraft}
           editing={Boolean(editingId)}
           onPatch={patch}
           onSubmit={handleSubmit}
-          onCancelEdit={() => { setEditingId(null); setDraft(EMPTY_DRAFT); }}
+          onCancelEdit={() => { setEditingId(null); setEditDraft(EMPTY_DRAFT); }}
+          onGoToEvidence={onGoToEvidence}
         />
       </div>
 

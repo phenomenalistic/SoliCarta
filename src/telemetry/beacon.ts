@@ -20,6 +20,7 @@ export interface TelemetryEvent {
   app_version: string;
 }
 
+export const TELEMETRY_OPTOUT_KEY = 'foliario_telemetry_optout_v1';
 const QUEUE_KEY = 'solicarta_telemetry_queue_v1';
 const APP_VERSION = '0.1.0';
 const MAX_QUEUE_ITEMS = 60;
@@ -28,8 +29,36 @@ const MAX_BATCH_BYTES = 7000;
 
 let flushing = false;
 
+export function roundTimestampToDay(date: Date = new Date()): string {
+  return `${date.toISOString().slice(0, 10)}T00:00:00.000Z`;
+}
+
+export function isTelemetryEnabled(): boolean {
+  try {
+    if (typeof localStorage === 'undefined') return true;
+    return localStorage.getItem(TELEMETRY_OPTOUT_KEY) !== '1';
+  } catch {
+    return true;
+  }
+}
+
+export function setTelemetryEnabled(enabled: boolean): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    if (enabled) {
+      localStorage.removeItem(TELEMETRY_OPTOUT_KEY);
+    } else {
+      localStorage.setItem(TELEMETRY_OPTOUT_KEY, '1');
+      localStorage.removeItem(QUEUE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
 function readQueue(): TelemetryEvent[] {
   try {
+    if (typeof localStorage === 'undefined') return [];
     const raw = localStorage.getItem(QUEUE_KEY);
     const parsed = raw ? (JSON.parse(raw) as unknown) : [];
     return Array.isArray(parsed) ? (parsed as TelemetryEvent[]) : [];
@@ -40,6 +69,7 @@ function readQueue(): TelemetryEvent[] {
 
 function saveQueue(items: TelemetryEvent[]): void {
   try {
+    if (typeof localStorage === 'undefined') return;
     localStorage.setItem(QUEUE_KEY, JSON.stringify(items.slice(-MAX_QUEUE_ITEMS)));
   } catch {
     // ignore storage quota
@@ -63,20 +93,22 @@ export function sliceSafeBatch(queue: TelemetryEvent[]): { batch: TelemetryEvent
 }
 
 export function trackEvent(payload: Omit<TelemetryEvent, 'ts' | 'app_version'>): void {
+  if (!isTelemetryEnabled()) return;
   const queue = readQueue();
-  queue.push({ ...payload, ts: new Date().toISOString(), app_version: APP_VERSION });
+  queue.push({ ...payload, ts: roundTimestampToDay(), app_version: APP_VERSION });
   saveQueue(queue);
   void flushTelemetry();
 }
 
 export async function flushTelemetry(): Promise<void> {
+  if (!isTelemetryEnabled()) return;
   if (flushing || typeof navigator === 'undefined' || !navigator.onLine) return;
   const initial = readQueue();
   if (initial.length === 0) return;
 
   flushing = true;
   try {
-    while (true) {
+    while (isTelemetryEnabled()) {
       const current = readQueue();
       if (current.length === 0) break;
       const { batch, body } = sliceSafeBatch(current);

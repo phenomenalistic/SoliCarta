@@ -6,6 +6,8 @@ import { saveVaultEnvelope } from './storage';
 export class DebouncedSaveQueue<T> {
   private pending: T | null = null;
   private hasPending = false;
+  private lastFailed: T | null = null;
+  private hasLastFailed = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private chain: Promise<void> = Promise.resolve();
   private activeWrites = 0;
@@ -13,12 +15,15 @@ export class DebouncedSaveQueue<T> {
   constructor(
     private readonly persist: (data: T) => Promise<void>,
     private readonly delayMs = 400,
-    private readonly onSavingChange?: (saving: boolean) => void
+    private readonly onSavingChange?: (saving: boolean) => void,
+    private readonly onErrorChange?: (failed: boolean) => void
   ) {}
 
   schedule(next: T): void {
     this.pending = next;
     this.hasPending = true;
+    this.lastFailed = null;
+    this.hasLastFailed = false;
     this.onSavingChange?.(true);
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -40,10 +45,16 @@ export class DebouncedSaveQueue<T> {
         this.pending = null;
         this.hasPending = false;
         this.activeWrites += 1;
+        this.onSavingChange?.(true);
         try {
           await this.persist(snapshot);
+          this.lastFailed = null;
+          this.hasLastFailed = false;
+          this.onErrorChange?.(false);
         } catch {
-          // keep queue alive if storage fails transiently
+          this.lastFailed = snapshot;
+          this.hasLastFailed = true;
+          this.onErrorChange?.(true);
         } finally {
           this.activeWrites -= 1;
         }
@@ -54,6 +65,21 @@ export class DebouncedSaveQueue<T> {
     });
 
     return this.chain;
+  }
+
+  retry(fallback?: T): Promise<void> {
+    if (!this.hasPending) {
+      if (this.hasLastFailed) {
+        this.pending = this.lastFailed;
+        this.hasPending = true;
+        this.lastFailed = null;
+        this.hasLastFailed = false;
+      } else if (fallback !== undefined) {
+        this.pending = fallback;
+        this.hasPending = true;
+      }
+    }
+    return this.flush();
   }
 
   takePending(): T | null {
@@ -76,7 +102,10 @@ export class DebouncedSaveQueue<T> {
     }
     this.pending = null;
     this.hasPending = false;
+    this.lastFailed = null;
+    this.hasLastFailed = false;
     this.onSavingChange?.(false);
+    this.onErrorChange?.(false);
   }
 
   whenIdle(): Promise<void> {
@@ -123,16 +152,4 @@ export function flushDetachedSnapshot(
       snapshot.saltCopy.fill(0);
     }
   });
-}
-
-export function bindLifecycleFlush(onFlush: () => void): () => void {
-  const onVisibility = () => {
-    if (document.visibilityState === 'hidden') onFlush();
-  };
-  document.addEventListener('visibilitychange', onVisibility);
-  window.addEventListener('pagehide', onFlush);
-  return () => {
-    document.removeEventListener('visibilitychange', onVisibility);
-    window.removeEventListener('pagehide', onFlush);
-  };
 }

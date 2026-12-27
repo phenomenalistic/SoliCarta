@@ -17,7 +17,8 @@ interface Props {
 const TRUST_ROWS = [
   { num: '01', key: 'case.welcome.trust1' },
   { num: '02', key: 'case.welcome.trust2' },
-  { num: '03', key: 'case.welcome.trust3' }
+  { num: '03', key: 'case.welcome.trust3' },
+  { num: '04', key: 'case.welcome.trust4' }
 ] as const;
 
 export function StartWelcomeView({

@@ -13,6 +13,7 @@ export function StepProfile({ lang, profile, onChange }: Props) {
   const patch = <K extends keyof CaseProfile>(key: K, value: CaseProfile[K]) => {
     onChange({ ...profile, [key]: value });
   };
+  const showFilingFields = profile.docStatus !== 'none';
 
   return (
     <div className="case-step-section">
@@ -79,23 +80,34 @@ export function StepProfile({ lang, profile, onChange }: Props) {
           </div>
         </fieldset>
 
-        <div className="case-form-row">
-          <label className="case-field">
-            <span>{t(lang, 'case.profile.nie')}</span>
-            <input
-              value={profile.nieOrExp}
-              onChange={(e) => patch('nieOrExp', e.target.value)}
-              placeholder="Y1234567X"
-            />
-          </label>
-          <label className="case-field">
-            <span>{t(lang, 'case.profile.city')}</span>
-            <input
-              value={profile.cityInSpain}
-              onChange={(e) => patch('cityInSpain', e.target.value)}
-            />
-          </label>
-        </div>
+        {showFilingFields && (
+          <div className="case-form-row">
+            <label className="case-field">
+              <span>{t(lang, 'case.profile.nie')}</span>
+              <input
+                value={profile.nieOrExp}
+                onChange={(e) => patch('nieOrExp', e.target.value)}
+                placeholder="Y1234567X"
+              />
+            </label>
+            <label className="case-field">
+              <span>{t(lang, 'case.profile.oarCaseNumber')}</span>
+              <input
+                value={profile.oarCaseNumber}
+                onChange={(e) => patch('oarCaseNumber', e.target.value)}
+                placeholder="2026/001234"
+              />
+            </label>
+          </div>
+        )}
+
+        <label className="case-field">
+          <span>{t(lang, 'case.profile.city')}</span>
+          <input
+            value={profile.cityInSpain}
+            onChange={(e) => patch('cityInSpain', e.target.value)}
+          />
+        </label>
 
         <label className="case-field">
           <span>{t(lang, 'case.profile.notifAddress')}</span>

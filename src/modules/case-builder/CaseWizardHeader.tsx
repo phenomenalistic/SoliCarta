@@ -1,8 +1,8 @@
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconCheck, IconEyeOff } from '../../ui/Icons';
+import { IconAlertTriangle, IconCheck, IconEyeOff } from '../../ui/Icons';
 import { LangMenu } from '../../ui/LangMenu';
-import type { GapAnalysis, WizardStep } from './gapChecker';
+import { getSectionCompletion, type GapAnalysis, type WizardStep } from './gapChecker';
 import type { OarCaseData } from './schema';
 
 const STEPS: WizardStep[] = [1, 2, 3, 4, 5];
@@ -11,30 +11,12 @@ function stripStepNumber(label: string): string {
   return label.replace(/^\d+\.\s*/, '');
 }
 
-function isStepComplete(step: WizardStep, data: OarCaseData, analysis: GapAnalysis): boolean {
-  if (step === 1) return Boolean(data.profile.nationality.trim());
-  if (step === 2) {
-    return (
-      data.grounds.categories.length > 0 &&
-      Boolean(data.grounds.stateProtectionTried) &&
-      data.grounds.returnFearDetails.trim().length >= 15
-    );
-  }
-  if (step === 3) return data.incidents.length > 0;
-  if (step === 4) {
-    return (
-      Object.values(data.evidence).some((v) => v === 'have') ||
-      data.attachments.length > 0 ||
-      data.missingEvidenceReason.trim().length >= 15
-    );
-  }
-  return analysis.criticalCount === 0;
-}
-
 interface HeaderProps {
   lang: Lang;
   step: WizardStep;
   saving: boolean;
+  saveError: boolean;
+  onRetrySave: () => void;
   onSelectLang: (next: Lang) => void;
   onSelectStep: (step: WizardStep) => void;
   onQuickHide: () => void;
@@ -44,6 +26,8 @@ export function CaseWizardHeader({
   lang,
   step,
   saving,
+  saveError,
+  onRetrySave,
   onSelectLang,
   onSelectStep,
   onQuickHide
@@ -54,10 +38,22 @@ export function CaseWizardHeader({
     <div className="wizard-sticky-bar">
       <div className="wizard-sticky-inner">
         <div className="wizard-top-row">
-          <span className="wizard-save-status" role="status" aria-live="polite">
-            <span className={`wizard-save-dot ${saving ? 'is-saving' : ''}`.trim()} aria-hidden="true" />
-            <span>{saving ? t(lang, 'case.saving') : t(lang, 'case.savedShort')}</span>
-          </span>
+          {saveError && !saving ? (
+            <div className="wizard-save-error-wrap" role="alert">
+              <span className="wizard-save-status is-error">
+                <IconAlertTriangle size={14} />
+                <span>{t(lang, 'case.saveErrorShort')}</span>
+              </span>
+              <button type="button" className="wizard-retry-btn" onClick={onRetrySave}>
+                {t(lang, 'case.retrySave')}
+              </button>
+            </div>
+          ) : (
+            <span className="wizard-save-status" role="status" aria-live="polite">
+              <span className={`wizard-save-dot ${saving ? 'is-saving' : ''}`.trim()} aria-hidden="true" />
+              <span>{saving ? t(lang, 'case.saving') : t(lang, 'case.savedShort')}</span>
+            </span>
+          )}
           <div className="wizard-top-actions">
             <LangMenu lang={lang} onSelect={onSelectLang} />
             <button type="button" className="btn-hide" onClick={onQuickHide}>
@@ -102,12 +98,14 @@ interface SidebarProps {
 }
 
 export function CaseWizardSidebar({ lang, step, data, analysis, onSelectStep }: SidebarProps) {
+  const completion = getSectionCompletion(data, analysis.criticalCount);
+
   return (
     <aside className="wizard-sidebar" aria-label={t(lang, 'case.title')}>
       <nav className="sidebar-nav">
         {STEPS.map((s) => {
           const active = s === step;
-          const done = isStepComplete(s, data, analysis);
+          const done = completion[s - 1];
           return (
             <button
               key={s}
@@ -130,8 +128,8 @@ export function CaseWizardSidebar({ lang, step, data, analysis, onSelectStep }: 
 
       <div className="sidebar-readiness">
         <div className="sidebar-readiness-row">
-          <span>{t(lang, 'case.gap.readiness')}</span>
-          <strong className="tabular-nums">{analysis.scorePct}%</strong>
+          <span>{t(lang, 'case.gap.filledLabel')}</span>
+          <strong className="tabular-nums">{`${analysis.filledSections} / ${analysis.totalSections}`}</strong>
         </div>
         <div className="folio-progress-track" aria-hidden="true">
           <div className="folio-progress-fill" style={{ inlineSize: `${analysis.scorePct}%` }} />

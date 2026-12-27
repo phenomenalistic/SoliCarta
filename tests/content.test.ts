@@ -119,4 +119,27 @@ describe('Foliario v3.1 Quality Gates', () => {
     const appSrc = fs.readFileSync(path.resolve('src/App.tsx'), 'utf8');
     expect(appSrc).toContain("lazy(() => import('./modules/about/AboutModal'))");
   });
+
+  it('ships hardened CSP in public/_headers and accurate legal/security copy across all 6 languages', async () => {
+    const headers = fs.readFileSync(path.resolve('public/_headers'), 'utf8');
+    expect(headers).toContain("Content-Security-Policy:");
+    expect(headers).toContain("default-src 'self'");
+    expect(headers).toContain("script-src 'self'");
+    expect(headers).toContain("img-src 'self' blob: data:");
+    expect(headers).toContain("frame-ancestors 'none'");
+
+    const es = await loadDictionary('es');
+    const ru = await loadDictionary('ru');
+    expect(es['case.doc.cita']).toBe('Cita previa OAR confirmada');
+    expect(es['case.ground.political']).toContain('postura contra la guerra');
+    expect(ru['pwa.update.message']).not.toContain('карточек');
+
+    for (const lang of SUPPORTED_LANGS) {
+      const dict = await loadDictionary(lang);
+      expect(dict['case.vault.pinPlaceholder']).not.toMatch(/4[–-]8/);
+      expect(dict['case.genderPref.female']).not.toMatch(/гарантия ЕС|EU safeguard|garantía UE|garantie UE|гарантія ЄС/i);
+      expect(dict['case.genderPref.male']).not.toMatch(/гарантия ЕС|EU safeguard|garantía UE|garantie UE|гарантія ЄС/i);
+      expect(dict['case.export.backupHint']).not.toMatch(/невозможно открыть|неможливо відкрити/i);
+    }
+  });
 });

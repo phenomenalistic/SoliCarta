@@ -1,17 +1,18 @@
 import { useState, type FormEvent } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconArrowLeft, IconArrowRight, IconEye, IconEyeOff, IconLock } from '../../ui/Icons';
+import { IconArrowLeft, IconArrowRight, IconLock } from '../../ui/Icons';
 import { BackupRestoreControl } from './BackupRestoreControl';
 import { MIN_PIN_LENGTH } from './crypto';
 import type { EncryptedEnvelope } from './schema';
 import { StartWelcomeView } from './StartWelcomeView';
 import type { RestoreResult } from './useVaultController';
+import { PinField, VaultStorageErrorView } from './VaultLockParts';
 import { WipeConfirmControl } from './WipeConfirmControl';
 
 interface Props {
   lang: Lang;
-  mode: 'setup' | 'locked';
+  mode: 'setup' | 'locked' | 'storage_error';
   busy: boolean;
   errorKey: string | null;
   cryptoSupported: boolean;
@@ -20,45 +21,12 @@ interface Props {
   onUnlock: (pin: string) => Promise<void>;
   onRestoreBackup: (envelope: EncryptedEnvelope, pin: string) => Promise<RestoreResult>;
   onWipe: () => Promise<void>;
-}
-
-function PinField({
-  id, lang, labelKey, placeholder, value, autoComplete, disabled, onChange
-}: {
-  id: string; lang: Lang; labelKey: string; placeholder?: string;
-  value: string; autoComplete: string; disabled: boolean; onChange: (v: string) => void;
-}) {
-  const [visible, setVisible] = useState(false);
-  return (
-    <div className="field-block">
-      <label htmlFor={id}>{t(lang, labelKey)}</label>
-      <div className="password-field-wrap">
-        <input
-          id={id}
-          type={visible ? 'text' : 'password'}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          autoComplete={autoComplete}
-          required
-          disabled={disabled}
-        />
-        <button
-          type="button"
-          className="password-toggle-btn"
-          aria-label={t(lang, visible ? 'case.vault.hidePin' : 'case.vault.showPin')}
-          onClick={() => setVisible((v) => !v)}
-        >
-          {visible ? <IconEyeOff size={18} /> : <IconEye size={18} />}
-        </button>
-      </div>
-    </div>
-  );
+  onRetryLoad?: () => void;
 }
 
 export function VaultLockView({
   lang, mode, busy, errorKey, cryptoSupported, legacyCount,
-  onCreate, onUnlock, onRestoreBackup, onWipe
+  onCreate, onUnlock, onRestoreBackup, onWipe, onRetryLoad
 }: Props) {
   const [showSetupForm, setShowSetupForm] = useState(false);
   const [pin, setPin] = useState('');
@@ -70,11 +38,12 @@ export function VaultLockView({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLocalErr(null);
-    if (pin.length < MIN_PIN_LENGTH) { setLocalErr('case.vault.errShortPin'); return; }
     if (mode === 'setup') {
+      if (pin.length < MIN_PIN_LENGTH) { setLocalErr('case.vault.errShortPin'); return; }
       if (pin !== confirmPin) { setLocalErr('case.vault.errPinMismatch'); return; }
       await onCreate(pin);
     } else {
+      if (pin.length < 1) { setLocalErr('case.vault.errWrongPin'); return; }
       await onUnlock(pin);
     }
     setPin('');
@@ -89,6 +58,10 @@ export function VaultLockView({
         <p className="vault-error">{t(lang, 'case.vault.errNoCrypto')}</p>
       </section>
     );
+  }
+
+  if (mode === 'storage_error') {
+    return <VaultStorageErrorView lang={lang} onRetryLoad={() => onRetryLoad?.()} />;
   }
 
   if (mode === 'setup' && !showSetupForm) {
@@ -131,8 +104,8 @@ export function VaultLockView({
         <PinField
           id="vault-pin-input"
           lang={lang}
-          labelKey="case.vault.pinLabel"
-          placeholder={t(lang, 'case.vault.pinPlaceholder')}
+          labelKey={mode === 'setup' ? 'case.vault.pinLabel' : 'case.vault.pinUnlockLabel'}
+          placeholder={mode === 'setup' ? t(lang, 'case.vault.pinPlaceholder') : undefined}
           value={pin}
           autoComplete={mode === 'setup' ? 'new-password' : 'current-password'}
           disabled={busy}
@@ -176,6 +149,7 @@ export function VaultLockView({
                 lang={lang}
                 buttonLabelKey="case.vault.restoreBtn"
                 busy={busy}
+                hasExistingVault
                 onRestore={onRestoreBackup}
               />
             </div>

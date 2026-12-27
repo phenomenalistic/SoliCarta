@@ -15,6 +15,8 @@ interface Props {
   analysis: GapAnalysis;
   incidentsCount: number;
   attachmentsCount: number;
+  includeGapsInExport: boolean;
+  onToggleIncludeGaps: (next: boolean) => void;
   onJumpToStep: (step: WizardStep) => void;
   onPrintPdf: () => void;
   onDownloadHtmlDossier: () => Promise<void>;
@@ -30,6 +32,8 @@ export function StepReviewExport({
   analysis,
   incidentsCount,
   attachmentsCount,
+  includeGapsInExport,
+  onToggleIncludeGaps,
   onJumpToStep,
   onPrintPdf,
   onDownloadHtmlDossier,
@@ -63,7 +67,7 @@ export function StepReviewExport({
           </div>
           <div className="passport-row">
             <dt>{t(lang, 'case.passport.readiness')}</dt>
-            <dd className="tabular-nums">{analysis.scorePct}%</dd>
+            <dd className="tabular-nums">{`${analysis.filledSections} / ${analysis.totalSections}`}</dd>
           </div>
         </dl>
       </section>
@@ -72,6 +76,8 @@ export function StepReviewExport({
         lang={lang}
         busy={busy}
         persistStatus={persistStatus}
+        includeGapsInExport={includeGapsInExport}
+        onToggleIncludeGaps={onToggleIncludeGaps}
         onPrintPdf={onPrintPdf}
         onDownloadHtmlDossier={onDownloadHtmlDossier}
         onDownloadBackup={onDownloadBackup}

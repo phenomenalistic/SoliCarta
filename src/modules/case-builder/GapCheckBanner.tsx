@@ -14,15 +14,7 @@ interface Props {
   onJumpToStep: (step: WizardStep) => void;
 }
 
-function GapCardRow({
-  lang,
-  gap,
-  onFix
-}: {
-  lang: Lang;
-  gap: GapItem;
-  onFix: () => void;
-}) {
+function GapCardRow({ lang, gap, onFix }: { lang: Lang; gap: GapItem; onFix: () => void }) {
   return (
     <li className="gap-item">
       <div className="gap-item-top">
@@ -50,9 +42,12 @@ export function GapCheckBanner({
   onJumpToStep
 }: Props) {
   const [open, setOpen] = useState(defaultOpen);
-  const { gaps, criticalCount, scorePct } = analysis;
+  const { gaps, criticalCount, filledSections, totalSections, scorePct } = analysis;
   const isClean = gaps.length === 0;
-  const issuesText = t(lang, 'case.gap.issuesCount').replace('{count}', String(gaps.length));
+  const sectionsText = t(lang, 'case.gap.sectionsProgress')
+    .replace('{filled}', String(filledSections))
+    .replace('{total}', String(totalSections));
+  const remainingText = t(lang, 'case.gap.remainingCount').replace('{count}', String(gaps.length));
 
   if (compact) {
     return (
@@ -68,10 +63,10 @@ export function GapCheckBanner({
             {isClean ? (
               <>
                 <IconShieldCheck size={15} />
-                <span>{`${scorePct}% · ${t(lang, 'case.gap.bannerOk')}`}</span>
+                <span>{`${sectionsText} · ${t(lang, 'case.gap.bannerOk')}`}</span>
               </>
             ) : (
-              <span>{`${scorePct}% · ${issuesText}`}</span>
+              <span>{`${sectionsText} · ${remainingText}`}</span>
             )}
           </span>
           {!isClean && (
@@ -86,10 +81,7 @@ export function GapCheckBanner({
                 key={gap.code}
                 lang={lang}
                 gap={gap}
-                onFix={() => {
-                  setOpen(false);
-                  onJumpToStep(gap.step);
-                }}
+                onFix={() => { setOpen(false); onJumpToStep(gap.step); }}
               />
             ))}
           </ul>
@@ -102,9 +94,9 @@ export function GapCheckBanner({
     <div className="gap-full no-print">
       <div className="gap-full-head">
         <div className="gap-full-metric">
-          <span className="gap-full-pct tabular-nums">{scorePct}%</span>
+          <span className="gap-full-pct tabular-nums">{`${filledSections}/${totalSections}`}</span>
           <div className="gap-full-labels">
-            <span className="gap-full-caption">{t(lang, 'case.gap.readiness')}</span>
+            <span className="gap-full-caption">{t(lang, 'case.gap.filledLabel')}</span>
             <strong>
               {t(lang, criticalCount === 0 ? 'case.gap.bannerOk' : 'case.gap.bannerIssues')}
             </strong>
@@ -118,12 +110,7 @@ export function GapCheckBanner({
       {!isClean && (
         <ul className="gap-list gap-list-ochre">
           {gaps.map((gap) => (
-            <GapCardRow
-              key={gap.code}
-              lang={lang}
-              gap={gap}
-              onFix={() => onJumpToStep(gap.step)}
-            />
+            <GapCardRow key={gap.code} lang={lang} gap={gap} onFix={() => onJumpToStep(gap.step)} />
           ))}
         </ul>
       )}

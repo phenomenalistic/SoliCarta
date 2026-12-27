@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconEye, IconEyeOff, IconKey, IconUpload } from '../../ui/Icons';
+import { IconAlertTriangle, IconEye, IconEyeOff, IconKey, IconUpload } from '../../ui/Icons';
 import type { EncryptedEnvelope } from './schema';
 import { parseBackupFile } from './storage';
 import type { RestoreResult } from './useVaultController';
@@ -10,6 +10,7 @@ interface Props {
   lang: Lang;
   buttonLabelKey: string;
   busy: boolean;
+  hasExistingVault?: boolean;
   onRestore: (envelope: EncryptedEnvelope, pin: string) => Promise<RestoreResult>;
   onSuccess?: () => void;
 }
@@ -18,6 +19,7 @@ export function BackupRestoreControl({
   lang,
   buttonLabelKey,
   busy,
+  hasExistingVault = false,
   onRestore,
   onSuccess
 }: Props) {
@@ -25,6 +27,7 @@ export function BackupRestoreControl({
   const [pending, setPending] = useState<EncryptedEnvelope | null>(null);
   const [backupPin, setBackupPin] = useState('');
   const [showPin, setShowPin] = useState(false);
+  const [overwriteOk, setOverwriteOk] = useState(false);
   const [errKey, setErrKey] = useState<string | null>(null);
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -39,16 +42,19 @@ export function BackupRestoreControl({
     }
     setPending(parsed);
     setBackupPin('');
+    setOverwriteOk(false);
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!pending) return;
+    if (hasExistingVault && !overwriteOk) return;
     setErrKey(null);
     const result = await onRestore(pending, backupPin);
     if (result === 'ok') {
       setPending(null);
       setBackupPin('');
+      setOverwriteOk(false);
       onSuccess?.();
     } else if (result === 'wrong_pin') {
       setErrKey('case.vault.errWrongPin');
@@ -78,6 +84,24 @@ export function BackupRestoreControl({
 
       {pending && (
         <form className="inline-restore-form" onSubmit={(e) => void handleSubmit(e)}>
+          {hasExistingVault && (
+            <div className="restore-overwrite-warn" role="alert">
+              <div className="restore-overwrite-head">
+                <IconAlertTriangle size={16} />
+                <span>{t(lang, 'case.vault.restoreOverwriteWarn')}</span>
+              </div>
+              <label className="folio-check-row">
+                <input
+                  type="checkbox"
+                  checked={overwriteOk}
+                  disabled={busy}
+                  onChange={(e) => setOverwriteOk(e.target.checked)}
+                />
+                <span>{t(lang, 'case.vault.restoreOverwriteCheck')}</span>
+              </label>
+            </div>
+          )}
+
           <div className="field-block">
             <label>{t(lang, 'case.vault.restorePrompt')}</label>
             <div className="password-field-wrap">
@@ -85,7 +109,6 @@ export function BackupRestoreControl({
                 type={showPin ? 'text' : 'password'}
                 value={backupPin}
                 onChange={(e) => setBackupPin(e.target.value)}
-                placeholder={t(lang, 'case.vault.pinPlaceholder')}
                 autoComplete="current-password"
                 required
                 disabled={busy}
@@ -101,7 +124,11 @@ export function BackupRestoreControl({
             </div>
           </div>
           <div className="vault-btn-row">
-            <button type="submit" className="btn-primary" disabled={busy}>
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={busy || (hasExistingVault && !overwriteOk)}
+            >
               <IconKey size={15} />
               <span>{t(lang, busy ? 'case.vault.unlocking' : 'case.vault.restoreConfirm')}</span>
             </button>
@@ -109,7 +136,7 @@ export function BackupRestoreControl({
               type="button"
               className="btn-secondary"
               disabled={busy}
-              onClick={() => { setPending(null); setErrKey(null); }}
+              onClick={() => { setPending(null); setOverwriteOk(false); setErrKey(null); }}
             >
               {t(lang, 'case.vault.cancelBtn')}
             </button>

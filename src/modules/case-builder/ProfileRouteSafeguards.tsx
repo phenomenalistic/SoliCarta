@@ -13,6 +13,11 @@ interface Props {
 }
 
 export function ProfileRouteSafeguards({ lang, profile, onPatch }: Props) {
+  const showInterviewDate = profile.docStatus !== 'none';
+  const showVisaCountry =
+    profile.hasOtherEuVisa === 'yes' ||
+    (profile.hasOtherEuVisa === 'unset' && Boolean(profile.schengenVisaCountry.trim()));
+
   return (
     <>
       <h3 className="case-subhead">{t(lang, 'case.profile.secRoute')}</h3>
@@ -27,16 +32,45 @@ export function ProfileRouteSafeguards({ lang, profile, onPatch }: Props) {
         />
       </label>
 
-      <label className="case-field">
-        <span>{t(lang, 'case.profile.schengenVisa')}</span>
-        <input
-          value={profile.schengenVisaCountry}
-          onChange={(e) => onPatch('schengenVisaCountry', e.target.value)}
-          placeholder={t(lang, 'case.profile.schengenVisaPh')}
-        />
-      </label>
+      <fieldset className="case-fieldset">
+        <legend>{t(lang, 'case.profile.otherEuVisaQuestion')}</legend>
+        <div
+          className="seg-matrix cols-2"
+          role="group"
+          aria-label={t(lang, 'case.profile.otherEuVisaQuestion')}
+        >
+          <button
+            type="button"
+            className={`seg-cell ${profile.hasOtherEuVisa === 'no' ? 'is-active' : ''}`.trim()}
+            aria-pressed={profile.hasOtherEuVisa === 'no'}
+            onClick={() => onPatch('hasOtherEuVisa', 'no')}
+          >
+            {t(lang, 'case.common.no')}
+          </button>
+          <button
+            type="button"
+            className={`seg-cell ${profile.hasOtherEuVisa === 'yes' ? 'is-active' : ''}`.trim()}
+            aria-pressed={profile.hasOtherEuVisa === 'yes'}
+            onClick={() => onPatch('hasOtherEuVisa', 'yes')}
+          >
+            {t(lang, 'case.common.yes')}
+          </button>
+        </div>
+        <p className="field-micro-hint">{t(lang, 'case.profile.otherEuVisaHint')}</p>
+      </fieldset>
 
-      <div className="case-form-row">
+      {showVisaCountry && (
+        <label className="case-field">
+          <span>{t(lang, 'case.profile.schengenVisa')}</span>
+          <input
+            value={profile.schengenVisaCountry}
+            onChange={(e) => onPatch('schengenVisaCountry', e.target.value)}
+            placeholder={t(lang, 'case.profile.schengenVisaPh')}
+          />
+        </label>
+      )}
+
+      <div className={showInterviewDate ? 'case-form-row' : undefined}>
         <label className="case-field">
           <span>{t(lang, 'case.profile.entryDate')}</span>
           <input
@@ -45,14 +79,16 @@ export function ProfileRouteSafeguards({ lang, profile, onPatch }: Props) {
             onChange={(e) => onPatch('spainEntryDate', e.target.value)}
           />
         </label>
-        <label className="case-field">
-          <span>{t(lang, 'case.profile.interviewDate')}</span>
-          <input
-            type="date"
-            value={profile.interviewDate}
-            onChange={(e) => onPatch('interviewDate', e.target.value)}
-          />
-        </label>
+        {showInterviewDate && (
+          <label className="case-field">
+            <span>{t(lang, 'case.profile.interviewDate')}</span>
+            <input
+              type="date"
+              value={profile.interviewDate}
+              onChange={(e) => onPatch('interviewDate', e.target.value)}
+            />
+          </label>
+        )}
       </div>
 
       <label className="case-field">
@@ -94,6 +130,7 @@ export function ProfileRouteSafeguards({ lang, profile, onPatch }: Props) {
             );
           })}
         </div>
+        <p className="field-micro-hint">{t(lang, 'case.profile.genderPrefNote')}</p>
       </fieldset>
 
       <label className="case-field">

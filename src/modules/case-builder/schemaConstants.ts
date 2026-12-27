@@ -4,6 +4,9 @@ export type DocStatus = (typeof DOC_STATUS_IDS)[number];
 export const INTERVIEWER_GENDER_PREFS = ['any', 'female', 'male'] as const;
 export type InterviewerGenderPref = (typeof INTERVIEWER_GENDER_PREFS)[number];
 
+export const EU_VISA_ANSWERS = ['unset', 'no', 'yes'] as const;
+export type EuVisaAnswer = (typeof EU_VISA_ANSWERS)[number];
+
 export const GROUND_IDS = [
   'psg_lgtbi',
   'political',
@@ -58,7 +61,10 @@ export const EVIDENCE_ITEM_IDS = [
 ] as const;
 export type EvidenceItemId = (typeof EVIDENCE_ITEM_IDS)[number];
 
-export const EVIDENCE_STATUSES = ['have', 'can_get', 'missing'] as const;
+export const EVIDENCE_CHOICE_STATUSES = ['have', 'can_get', 'missing'] as const;
+export type EvidenceChoiceStatus = (typeof EVIDENCE_CHOICE_STATUSES)[number];
+
+export const EVIDENCE_STATUSES = ['unset', 'have', 'can_get', 'missing'] as const;
 export type EvidenceStatus = (typeof EVIDENCE_STATUSES)[number];
 
 export const ATTACHMENT_MIME_TYPES = ['image/jpeg', 'application/pdf'] as const;

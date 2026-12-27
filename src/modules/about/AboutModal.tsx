@@ -3,6 +3,7 @@ import { getAuthorMailto, PROJECT_CONTACT } from '../../config/contact';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import '../../styles/about.css';
+import { isTelemetryEnabled, setTelemetryEnabled } from '../../telemetry/beacon';
 import {
   IconBrand,
   IconCheck,
@@ -20,6 +21,7 @@ interface Props {
 
 export default function AboutModal({ lang, onClose }: Props) {
   const [copied, setCopied] = useState(false);
+  const [telemetryOn, setTelemetryOn] = useState(() => isTelemetryEnabled());
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -37,6 +39,11 @@ export default function AboutModal({ lang, onClose }: Props) {
     } catch {
       setCopied(false);
     }
+  };
+
+  const handleTelemetryToggle = (checked: boolean) => {
+    setTelemetryEnabled(checked);
+    setTelemetryOn(checked);
   };
 
   return (
@@ -120,6 +127,18 @@ export default function AboutModal({ lang, onClose }: Props) {
               <IconExternalLink size={16} />
             </a>
           </div>
+        </div>
+
+        <div className="about-privacy-card">
+          <label className="about-toggle-row">
+            <input
+              type="checkbox"
+              checked={telemetryOn}
+              onChange={(e) => handleTelemetryToggle(e.target.checked)}
+            />
+            <span>{t(lang, 'about.telemetry.toggleLabel')}</span>
+          </label>
+          <p className="about-privacy-note">{t(lang, 'about.telemetry.note')}</p>
         </div>
 
         <div className="about-tech-card">

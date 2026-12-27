@@ -19,14 +19,18 @@ const ALLOWED_CASE_EXPORT = new Set(['pdf', 'html', 'backup']);
 const ALLOWED_FEEDBACK = new Set(['yes', 'partial', 'no']);
 const SEMVER_RE = /^\d{1,2}\.\d{1,2}\.\d{1,2}$/;
 
+function toUtcDayIso(ms: number): string {
+  return `${new Date(ms).toISOString().slice(0, 10)}T00:00:00.000Z`;
+}
+
 function sanitizeTimestamp(raw: unknown, nowMs: number): string {
   if (typeof raw === 'string' && raw.length <= 36) {
     const parsed = Date.parse(raw);
     if (Number.isFinite(parsed) && parsed >= nowMs - MAX_PAST_MS && parsed <= nowMs + MAX_FUTURE_MS) {
-      return new Date(parsed).toISOString();
+      return toUtcDayIso(parsed);
     }
   }
-  return new Date(nowMs).toISOString();
+  return toUtcDayIso(nowMs);
 }
 
 export function sanitizeEvents(

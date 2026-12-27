@@ -4,8 +4,8 @@ import { IconInfo } from '../../ui/Icons';
 import { AttachmentsSection } from './AttachmentsSection';
 import type { AttachmentErrorCode } from './media';
 import {
+  EVIDENCE_CHOICE_STATUSES,
   EVIDENCE_ITEM_IDS,
-  EVIDENCE_STATUSES,
   type AttachmentMeta,
   type EvidenceItemId,
   type EvidenceMap,
@@ -41,8 +41,9 @@ export function StepEvidence(props: Props) {
     onNotesChange
   } = props;
 
-  const setItemStatus = (id: EvidenceItemId, status: EvidenceStatus) => {
-    onEvidenceChange({ ...evidence, [id]: status });
+  const toggleItemStatus = (id: EvidenceItemId, status: EvidenceStatus) => {
+    const nextStatus: EvidenceStatus = evidence[id] === status ? 'unset' : status;
+    onEvidenceChange({ ...evidence, [id]: nextStatus });
   };
 
   return (
@@ -56,13 +57,13 @@ export function StepEvidence(props: Props) {
             <div key={id} className="evidence-row">
               <span className="evidence-label">{t(lang, `case.ev.${id}`)}</span>
               <div className="seg-matrix cols-3" role="group" aria-label={t(lang, `case.ev.${id}`)}>
-                {EVIDENCE_STATUSES.map((st) => (
+                {EVIDENCE_CHOICE_STATUSES.map((st) => (
                   <button
                     key={st}
                     type="button"
                     className={`seg-cell ${evidence[id] === st ? 'is-active' : ''}`.trim()}
                     aria-pressed={evidence[id] === st}
-                    onClick={() => setItemStatus(id, st)}
+                    onClick={() => toggleItemStatus(id, st)}
                   >
                     {t(lang, `case.ev.${st}`)}
                   </button>

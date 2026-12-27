@@ -86,6 +86,7 @@ async function sealJsonEnvelope(
   salt: Uint8Array<ArrayBuffer>,
   iterations: number
 ): Promise<EncryptedEnvelope> {
+  const saltB64 = bytesToBase64(salt);
   const subtle = getSubtle();
   const iv = randomBytes(12);
   const plaintext = new TextEncoder().encode(JSON.stringify(payload));
@@ -95,7 +96,7 @@ async function sealJsonEnvelope(
     v,
     kdf: 'PBKDF2-SHA256',
     iter: iterations,
-    salt: bytesToBase64(salt),
+    salt: saltB64,
     iv: bytesToBase64(iv),
     ct: bytesToBase64(new Uint8Array(cipherBuf)),
     updatedAt: new Date().toISOString()

@@ -1,6 +1,6 @@
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconInfo } from '../../ui/Icons';
+import { IconAlertTriangle, IconInfo } from '../../ui/Icons';
 import type { CaseGrounds } from './schema';
 
 interface Props {
@@ -37,6 +37,38 @@ export function SogiescSection({ lang, grounds, onChange }: Props) {
           placeholder={t(lang, 'case.sogiesc.delayedDisclosurePh')}
         />
       </label>
+    </div>
+  );
+}
+
+export function SogiescRemovePrompt({
+  lang,
+  onClearAndRemove,
+  onKeepInVault,
+  onCancel
+}: {
+  lang: Lang;
+  onClearAndRemove: () => void;
+  onKeepInVault: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div className="sogiesc-remove-prompt" role="alert">
+      <div className="sogiesc-head">
+        <IconAlertTriangle size={16} />
+        <strong>{t(lang, 'case.sogiesc.removePromptTitle')}</strong>
+      </div>
+      <div className="sogiesc-remove-actions">
+        <button type="button" className="btn-danger-solid" onClick={onClearAndRemove}>
+          {t(lang, 'case.sogiesc.removeAndClear')}
+        </button>
+        <button type="button" className="btn-secondary" onClick={onKeepInVault}>
+          {t(lang, 'case.sogiesc.removeKeepVault')}
+        </button>
+        <button type="button" className="btn-secondary" onClick={onCancel}>
+          {t(lang, 'case.vault.cancelBtn')}
+        </button>
+      </div>
     </div>
   );
 }

@@ -221,6 +221,54 @@ describe('Unified Encrypted Backup v2 & v1 Compatibility', () => {
     expect(Array.from(unlockedV2.attachments['att-photo-1'])).toEqual(Array.from(fakeJpeg));
     expect(Array.from(unlockedV2.attachments['att-pdf-1'])).toEqual(Array.from(fakePdf));
   });
+
+  it('excludes hidden LGTBI+ text when psg_lgtbi is unchecked, and only includes Section 5 when opted in', async () => {
+    await loadDictionary('ru');
+    const data = createEmptyCase();
+    data.profile.nationality = 'Russia';
+    data.profile.docStatus = 'none';
+    data.grounds.categories = ['psg_gender'];
+    data.grounds.sogiescTrajectory = 'SUPER-SENSITIVE-LGTBI-TRAJECTORY-SECRET';
+    data.grounds.delayedDisclosureReason = 'SUPER-SENSITIVE-DISCLOSURE-SECRET';
+
+    const analysis = analyzeCaseGaps(data);
+    const defaultHtml = buildLawyerHtmlDossier({
+      lang: 'ru',
+      data,
+      analysis,
+      attachmentBytes: {},
+      generatedDate: '2026-04-01'
+    });
+
+    expect(defaultHtml).not.toContain('SUPER-SENSITIVE-LGTBI-TRAJECTORY-SECRET');
+    expect(defaultHtml).not.toContain('SUPER-SENSITIVE-DISCLOSURE-SECRET');
+    expect(defaultHtml).not.toContain(tEs('case.print.sogiescSub'));
+    expect(defaultHtml).not.toContain(tEs('case.print.sec5'));
+
+    // With includeGaps: true, Section 5 is explicitly included for lawyer review
+    const lawyerGapsHtml = buildLawyerHtmlDossier({
+      lang: 'ru',
+      data,
+      analysis,
+      attachmentBytes: {},
+      generatedDate: '2026-04-01',
+      includeGaps: true
+    });
+    expect(lawyerGapsHtml).toContain(tEs('case.print.sec5'));
+    expect(lawyerGapsHtml).not.toContain('SUPER-SENSITIVE-LGTBI-TRAJECTORY-SECRET');
+
+    // When psg_lgtbi IS selected, SOGIESC notes appear
+    data.grounds.categories = ['psg_lgtbi'];
+    const lgtbiHtml = buildLawyerHtmlDossier({
+      lang: 'ru',
+      data,
+      analysis: analyzeCaseGaps(data),
+      attachmentBytes: {},
+      generatedDate: '2026-04-01'
+    });
+    expect(lgtbiHtml).toContain('SUPER-SENSITIVE-LGTBI-TRAJECTORY-SECRET');
+    expect(lgtbiHtml).toContain('SUPER-SENSITIVE-DISCLOSURE-SECRET');
+  });
 });
 
 describe('IndexedDB Vault & Attachments Wipe', () => {
@@ -282,10 +330,12 @@ describe('Standalone Bilingual Lawyer HTML Dossier & XSS Protection', () => {
       spainEntryDate: '2026-01-20',
       docStatus: 'hoja_blanca',
       nieOrExp: xss3,
+      oarCaseNumber: '2026/009999',
       cityInSpain: `Madrid ${xss1}`,
       notificationAddress: `Calle Sol 5 ${xss3}`,
       familySummary: `Partner in Madrid ${xss1}`,
       travelRoute: `Via Warsaw ${xss2}`,
+      hasOtherEuVisa: 'yes',
       schengenVisaCountry: `Poland ${xss1}`,
       delayReason: `Cita queue ${xss2}`,
       interviewDate: '2026-04-01',
@@ -408,8 +458,16 @@ describe('Standalone Bilingual Lawyer HTML Dossier & XSS Protection', () => {
     expect(html).toContain('Justificación de documentos ausentes');
     expect(html).toContain('Anexo / Приложение #2 (PDF)');
     expect(html).toContain('FOLIARIO · DOSSIER PREPARATORIO');
-    expect(html).toContain('foliario.org · CONFIDENCIAL');
+    expect(html).toContain('Foliario · CONFIDENCIAL');
+    expect(html).not.toContain('foliario.org');
     expect(html).not.toContain('solicarta.org');
+    expect(html).toContain('<table class="kv-table">');
+    expect(html).toContain('page-break-inside:avoid');
+    expect(html).toContain('display:table-header-group');
+    // Section 5 (auto-check notes) is excluded from exports by default
+    expect(html).not.toContain(tEs('case.print.sec5'));
+    // Unmarked evidence defaults to Sin indicar / Не отмечено instead of No disponible
+    expect(html).toContain('Sin indicar / Не отмечено');
 
   });
 });

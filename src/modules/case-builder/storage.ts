@@ -41,7 +41,11 @@ export async function loadVaultEnvelope(): Promise<EncryptedEnvelope | null> {
           return;
         }
         const parsed = EncryptedEnvelopeSchema.safeParse(req.result);
-        resolve(parsed.success ? parsed.data : null);
+        if (!parsed.success) {
+          reject(new Error("Stored vault envelope is unreadable"));
+          return;
+        }
+        resolve(parsed.data);
       };
       req.onerror = () => reject(req.error ?? new Error('Failed to read vault'));
     });

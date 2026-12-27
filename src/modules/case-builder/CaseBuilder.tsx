@@ -4,15 +4,11 @@ import type { Lang } from '../../engine/schema';
 import { trackEvent, type TelemetryStepId } from '../../telemetry/beacon';
 import { IconArrowLeft, IconArrowRight } from '../../ui/Icons';
 import { CasePrintSheet } from './CasePrintSheet';
+import { CaseStepContent } from './CaseStepContent';
 import { CaseWizardHeader, CaseWizardSidebar } from './CaseWizardHeader';
 import { GapCheckBanner } from './GapCheckBanner';
 import { analyzeCaseGaps, type WizardStep } from './gapChecker';
-import { createEmptyCase, type Incident } from './schema';
-import { StepEvidence } from './StepEvidence';
-import { StepGrounds } from './StepGrounds';
-import { StepIncidents } from './StepIncidents';
-import { StepProfile } from './StepProfile';
-import { StepReviewExport } from './StepReviewExport';
+import { createEmptyCase } from './schema';
 import { useVaultController } from './useVaultController';
 import { VaultLockView } from './VaultLockView';
 
@@ -26,6 +22,7 @@ interface Props {
 export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange }: Props) {
   const [step, setStep] = useState<WizardStep>(1);
   const [printReady, setPrintReady] = useState(false);
+  const [includeGapsInExport, setIncludeGapsInExport] = useState(false);
   const viewedStepsRef = useRef(new Set<WizardStep>());
   const vault = useVaultController(onQuickHide, lang);
   const deferredData = useDeferredValue(vault.caseData);
@@ -65,7 +62,7 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
 
   const handleDownloadHtml = async () => {
     trackEvent({ event: 'case_export', module: 'case', outcome: 'html', lang });
-    await vault.downloadHtmlDossier(lang, analysis);
+    await vault.downloadHtmlDossier(lang, analysis, includeGapsInExport);
   };
 
   const handleDownloadBackup = async () => {
@@ -81,11 +78,22 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
     );
   }
 
-  if (vault.vaultState === 'setup' || vault.vaultState === 'locked' || !vault.caseData) {
+  if (
+    vault.vaultState === 'setup' ||
+    vault.vaultState === 'locked' ||
+    vault.vaultState === 'storage_error' ||
+    !vault.caseData
+  ) {
+    const lockMode =
+      vault.vaultState === 'storage_error'
+        ? 'storage_error'
+        : vault.vaultState === 'locked'
+          ? 'locked'
+          : 'setup';
     return (
       <VaultLockView
         lang={lang}
-        mode={vault.vaultState === 'locked' ? 'locked' : 'setup'}
+        mode={lockMode}
         busy={vault.busy}
         errorKey={vault.errorKey}
         cryptoSupported={vault.cryptoSupported}
@@ -94,19 +102,12 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
         onUnlock={vault.unlockVault}
         onRestoreBackup={vault.restoreBackup}
         onWipe={vault.wipeVault}
+        onRetryLoad={() => void vault.reloadVault()}
       />
     );
   }
 
   const data = vault.caseData;
-
-  const handleIncidentsChange = (incidents: Incident[]) => {
-    const validIds = new Set(incidents.map((i) => i.id));
-    const attachments = data.attachments.map((att) =>
-      att.episodeId && !validIds.has(att.episodeId) ? { ...att, episodeId: undefined } : att
-    );
-    vault.updateData({ ...data, incidents, attachments });
-  };
 
   return (
     <section className="case-view">
@@ -115,6 +116,8 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
           lang={lang}
           step={step}
           saving={vault.saving}
+          saveError={vault.saveError}
+          onRetrySave={() => void vault.retrySave()}
           onSelectLang={onSelectLang}
           onSelectStep={goStep}
           onQuickHide={() => { setStep(1); vault.quickHide(); }}
@@ -126,49 +129,28 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
           <div className="wizard-doc-col">
             {step < 5 && <GapCheckBanner lang={lang} analysis={analysis} compact onJumpToStep={goStep} />}
 
-            {step === 1 && (
-              <StepProfile lang={lang} profile={data.profile} onChange={(profile) => vault.updateData({ ...data, profile })} />
-            )}
-            {step === 2 && (
-              <StepGrounds lang={lang} grounds={data.grounds} onChange={(grounds) => vault.updateData({ ...data, grounds })} />
-            )}
-            {step === 3 && (
-              <StepIncidents lang={lang} incidents={data.incidents} onChange={handleIncidentsChange} />
-            )}
-            {step === 4 && (
-              <StepEvidence
-                lang={lang}
-                evidence={data.evidence}
-                missingEvidenceReason={data.missingEvidenceReason}
-                evidenceNotes={data.evidenceNotes}
-                attachments={data.attachments}
-                incidents={data.incidents}
-                previewUrls={vault.previewUrls}
-                onEvidenceChange={(evidence) => vault.updateData({ ...data, evidence })}
-                onMissingReasonChange={(missingEvidenceReason) => vault.updateData({ ...data, missingEvidenceReason })}
-                onNotesChange={(evidenceNotes) => vault.updateData({ ...data, evidenceNotes })}
-                onAddAttachments={vault.addAttachments}
-                onUpdateAttachmentMeta={vault.updateAttachmentMeta}
-                onRemoveAttachment={vault.removeAttachment}
-                onOpenPdfAttachment={vault.openPdfAttachment}
-              />
-            )}
-            {step === 5 && (
-              <StepReviewExport
-                lang={lang}
-                busy={vault.busy}
-                persistStatus={vault.persistStatus}
-                analysis={analysis}
-                incidentsCount={data.incidents.length}
-                attachmentsCount={data.attachments.length}
-                onJumpToStep={goStep}
-                onPrintPdf={handlePrintPdf}
-                onDownloadHtmlDossier={handleDownloadHtml}
-                onDownloadBackup={handleDownloadBackup}
-                onRestoreBackup={vault.restoreBackup}
-                onWipeVault={vault.wipeVault}
-              />
-            )}
+            <CaseStepContent
+              lang={lang}
+              step={step}
+              data={data}
+              analysis={analysis}
+              busy={vault.busy}
+              persistStatus={vault.persistStatus}
+              previewUrls={vault.previewUrls}
+              includeGapsInExport={includeGapsInExport}
+              onToggleIncludeGaps={setIncludeGapsInExport}
+              onUpdateData={vault.updateData}
+              onJumpToStep={goStep}
+              onAddAttachments={vault.addAttachments}
+              onUpdateAttachmentMeta={vault.updateAttachmentMeta}
+              onRemoveAttachment={vault.removeAttachment}
+              onOpenPdfAttachment={vault.openPdfAttachment}
+              onPrintPdf={handlePrintPdf}
+              onDownloadHtmlDossier={handleDownloadHtml}
+              onDownloadBackup={handleDownloadBackup}
+              onRestoreBackup={vault.restoreBackup}
+              onWipeVault={vault.wipeVault}
+            />
 
             <nav className="wizard-footer-nav" aria-label={t(lang, 'case.title')}>
               {step > 1 ? (
@@ -189,7 +171,13 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
       </div>
 
       {(step === 5 || printReady) && (
-        <CasePrintSheet lang={lang} data={deferredData ?? data} analysis={analysis} previewUrls={vault.previewUrls} />
+        <CasePrintSheet
+          lang={lang}
+          data={deferredData ?? data}
+          analysis={analysis}
+          previewUrls={vault.previewUrls}
+          includeGaps={includeGapsInExport}
+        />
       )}
     </section>
   );

@@ -11,13 +11,15 @@ interface Props {
   data: OarCaseData;
   analysis: GapAnalysis;
   previewUrls: Record<string, string>;
+  includeGaps?: boolean;
 }
 
 export const CasePrintSheet = memo(function CasePrintSheet({
   lang,
   data,
   analysis,
-  previewUrls
+  previewUrls,
+  includeGaps = false
 }: Props) {
   const sortedIncidents = sortIncidentsChronologically(data.incidents);
   const emptyVal = bi(lang, 'case.print.emptyVal');
@@ -78,6 +80,12 @@ export const CasePrintSheet = memo(function CasePrintSheet({
       <section className="print-section">
         <h2>{bi(lang, 'case.print.sec4')}</h2>
         <table className="print-table">
+          <thead>
+            <tr>
+              <th>{bi(lang, 'case.print.docCol')}</th>
+              <th>{bi(lang, 'case.print.statusCol')}</th>
+            </tr>
+          </thead>
           <tbody>
             {EVIDENCE_ITEM_IDS.map((id) => (
               <tr key={id}>
@@ -101,21 +109,23 @@ export const CasePrintSheet = memo(function CasePrintSheet({
         )}
       </section>
 
-      <section className="print-section">
-        <h2>{bi(lang, 'case.print.sec5')}</h2>
-        {analysis.gaps.length === 0 ? (
-          <p>{bi(lang, 'case.print.noGaps')}</p>
-        ) : (
-          <ul className="print-list">
-            {analysis.gaps.map((g) => (
-              <li key={g.code}>
-                <strong>[{tEs(g.severity === 'critical' ? 'case.gap.criticalBadge' : 'case.gap.warningBadge')}]</strong>{' '}
-                {bi(lang, g.titleKey)}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {includeGaps && (
+        <section className="print-section">
+          <h2>{bi(lang, 'case.print.sec5')}</h2>
+          {analysis.gaps.length === 0 ? (
+            <p>{bi(lang, 'case.print.noGaps')}</p>
+          ) : (
+            <ul className="print-list">
+              {analysis.gaps.map((g) => (
+                <li key={g.code}>
+                  <strong>[{tEs(g.severity === 'critical' ? 'case.gap.criticalBadge' : 'case.gap.warningBadge')}]</strong>{' '}
+                  {bi(lang, g.titleKey)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <CasePrintAnnex
         lang={lang}
@@ -125,7 +135,7 @@ export const CasePrintSheet = memo(function CasePrintSheet({
       />
 
       <footer className="print-footer">
-        <div className="print-footer-brand">foliario.org · CONFIDENCIAL</div>
+        <div className="print-footer-brand">Foliario · CONFIDENCIAL</div>
         <div>{bi(lang, 'case.print.disclaimer')}</div>
       </footer>
     </article>

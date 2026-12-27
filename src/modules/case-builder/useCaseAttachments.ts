@@ -1,7 +1,7 @@
 import type { MutableRefObject } from 'react';
 import type { Lang } from '../../engine/schema';
 import { deleteEncryptedAttachment } from './attachmentStorage';
-import { encryptBackupV2WithKey } from './crypto';
+import { copyToOwnedBytes, encryptBackupV2WithKey } from './crypto';
 import type { GapAnalysis } from './gapChecker';
 import { buildLawyerHtmlDossier, downloadHtmlDossierFile } from './htmlExport';
 import { AttachmentProcessError, type AttachmentErrorCode } from './media';
@@ -104,24 +104,39 @@ export function createCaseAttachmentActions({
     await flushSave();
     const active = sessionRef.current.get();
     if (!active) return;
-    const rawMap = await decryptAllAttachments(active.data.attachments, active.key);
+    const saltCopy = copyToOwnedBytes(active.salt);
     try {
-      const envV2 = await encryptBackupV2WithKey(
-        active.data, rawMap, active.key, active.salt, active.iterations
-      );
-      downloadBackupFile(envV2);
+      const rawMap = await decryptAllAttachments(active.data.attachments, active.key);
+      try {
+        const envV2 = await encryptBackupV2WithKey(
+          active.data, rawMap, active.key, saltCopy, active.iterations
+        );
+        downloadBackupFile(envV2);
+      } finally {
+        zeroByteMap(rawMap);
+      }
     } finally {
-      zeroByteMap(rawMap);
+      saltCopy.fill(0);
     }
   };
 
-  const downloadHtmlDossier = async (lang: Lang, analysis: GapAnalysis) => {
+  const downloadHtmlDossier = async (
+    lang: Lang,
+    analysis: GapAnalysis,
+    includeGaps = false
+  ) => {
     await flushSave();
     const active = sessionRef.current.get();
     if (!active) return;
     const rawMap = await decryptAllAttachments(active.data.attachments, active.key);
     try {
-      const html = buildLawyerHtmlDossier({ lang, data: active.data, analysis, attachmentBytes: rawMap });
+      const html = buildLawyerHtmlDossier({
+        lang,
+        data: active.data,
+        analysis,
+        attachmentBytes: rawMap,
+        includeGaps
+      });
       downloadHtmlDossierFile(html);
     } finally {
       zeroByteMap(rawMap);

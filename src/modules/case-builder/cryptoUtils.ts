@@ -1,5 +1,5 @@
 export const PBKDF2_ITERATIONS = 210_000;
-export const MIN_PIN_LENGTH = 4;
+export const MIN_PIN_LENGTH = 6;
 
 export class WebCryptoUnavailableError extends Error {
   constructor() {

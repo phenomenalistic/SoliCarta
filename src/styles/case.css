@@ -1599,16 +1599,32 @@
     break-after: avoid;
   }
 
-  .print-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5px 14px;
+  .print-kv-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
     margin-block-end: 8px;
   }
 
-  .print-grid span {
-    color: #5C5851;
+  .print-kv-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-kv-table td {
+    inline-size: 50%;
+    border: none;
+    border-block-end: 1px solid #ECE8DF;
+    padding-block: 3px;
+    padding-inline: 0 10px;
     font-size: 9.5pt;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .print-kv-table span {
+    color: #5C5851;
+    font-size: 9pt;
   }
 
   .print-block {
@@ -1632,6 +1648,7 @@
     padding: 8px 10px;
     margin-block-end: 8px;
     break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .print-incident-head {
@@ -1654,11 +1671,17 @@
     margin-block-end: 6px;
   }
 
+  .print-table thead {
+    display: table-header-group;
+  }
+
   .print-table tr {
     break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .print-table td {
+    vertical-align: top;
     border: 1px solid #D6D2C8;
     padding-block: 4px;
     padding-inline: 7px;
@@ -1766,4 +1789,189 @@
     font-size: 9pt;
     color: #5C5851;
   }
+}
+
+
+/* ===== Sprint 14: Save Error, Overwrite Confirm, Inline Confirm & Field Hints ===== */
+.wizard-save-error-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.wizard-save-status.is-error {
+  color: var(--danger-terracotta);
+}
+
+.wizard-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 30px;
+  padding-inline: 10px;
+  border-radius: var(--radius-sharp);
+  border: 1px solid var(--danger-terracotta);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.restore-overwrite-warn {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-terracotta);
+  border-radius: var(--radius-sharp);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.restore-overwrite-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--danger-ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.folio-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  line-height: 1.45;
+}
+
+.folio-check-row input[type="checkbox"] {
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 2px;
+  accent-color: var(--surface-obsidian);
+  flex-shrink: 0;
+}
+
+.export-gaps-toggle {
+  padding: var(--space-3);
+  background: var(--surface-limestone);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sharp);
+  margin-block-end: var(--space-4);
+}
+
+.field-micro-hint {
+  margin-block: 6px 0;
+  margin-inline: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.field-inline-error {
+  display: block;
+  margin-block-start: 5px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--danger-ink);
+}
+
+.inline-step-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-block-start: 6px;
+  padding-block: 6px;
+  padding-inline: 0;
+  background: transparent;
+  border: none;
+  color: var(--status-sage);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sogiesc-remove-prompt {
+  background: var(--gap-ochre-bg);
+  border: 1px solid var(--gap-ochre-frame);
+  border-radius: var(--radius-sharp);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sogiesc-remove-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.btn-danger-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding-block: 10px;
+  padding-inline: 14px;
+  border-radius: var(--radius-sharp);
+  border: 1px solid var(--danger-terracotta);
+  background: var(--danger-terracotta);
+  color: #FFFFFF;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inline-delete-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.inline-delete-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--danger-ink);
+}
+
+.inline-delete-yes,
+.inline-delete-cancel {
+  min-block-size: 36px;
+  padding-block: 6px;
+  padding-inline: 10px;
+  border-radius: var(--radius-sharp);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inline-delete-yes {
+  border: 1px solid var(--danger-terracotta);
+  background: var(--danger-terracotta);
+  color: #FFFFFF;
+}
+
+.inline-delete-cancel {
+  border: 1px solid var(--border-control);
+  background: var(--surface-sheet);
+  color: var(--ink-primary);
+}
+
+.attachment-pdf-dl-btn {
+  margin-block-start: var(--space-2);
+  inline-size: 100%;
+  justify-content: center;
 }

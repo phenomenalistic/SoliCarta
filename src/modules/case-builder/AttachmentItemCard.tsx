@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
 import { IconDownload, IconFileText, IconImage, IconTrash } from '../../ui/Icons';
@@ -30,6 +31,7 @@ export function AttachmentItemCard({
   onRemove,
   onOpenPdf
 }: Props) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const isPdf = att.mime === 'application/pdf';
   const validEpId = sortedIncidents.some((i) => i.id === att.episodeId)
     ? (att.episodeId ?? '')
@@ -65,29 +67,49 @@ export function AttachmentItemCard({
           </span>
         </div>
 
-        <div className="attachment-card-actions">
-          {isPdf && (
+        {confirmDelete ? (
+          <div className="inline-delete-confirm" role="group" aria-label={t(lang, 'case.common.deleteConfirm')}>
+            <span className="inline-delete-label">{t(lang, 'case.common.deleteConfirm')}</span>
             <button
               type="button"
-              className="square-icon-btn"
-              aria-label={t(lang, 'case.attachments.openPdf')}
-              title={t(lang, 'case.attachments.openPdf')}
-              onClick={() => void onOpenPdf(att.id)}
+              className="inline-delete-yes"
+              onClick={() => { setConfirmDelete(false); void onRemove(att.id); }}
             >
-              <IconDownload size={16} />
+              {t(lang, 'case.common.yes')}
             </button>
-          )}
-          <button
-            type="button"
-            className="square-icon-btn is-danger"
-            aria-label={t(lang, 'case.attachments.deleteBtn')}
-            title={t(lang, 'case.attachments.deleteBtn')}
-            onClick={() => void onRemove(att.id)}
-          >
-            <IconTrash size={16} />
-          </button>
-        </div>
+            <button
+              type="button"
+              className="inline-delete-cancel"
+              onClick={() => setConfirmDelete(false)}
+            >
+              {t(lang, 'case.vault.cancelBtn')}
+            </button>
+          </div>
+        ) : (
+          <div className="attachment-card-actions">
+            <button
+              type="button"
+              className="square-icon-btn is-danger"
+              aria-label={t(lang, 'case.attachments.deleteBtn')}
+              title={t(lang, 'case.attachments.deleteBtn')}
+              onClick={() => setConfirmDelete(true)}
+            >
+              <IconTrash size={16} />
+            </button>
+          </div>
+        )}
       </div>
+
+      {isPdf && (
+        <button
+          type="button"
+          className="btn-secondary attachment-pdf-dl-btn"
+          onClick={() => void onOpenPdf(att.id)}
+        >
+          <IconDownload size={15} />
+          <span>{t(lang, 'case.attachments.openPdf')}</span>
+        </button>
+      )}
 
       <div className="attachment-fields">
         <label className="case-field">

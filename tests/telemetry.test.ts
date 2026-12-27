@@ -1,7 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { sliceSafeBatch, type TelemetryEvent } from '../src/telemetry/beacon';
+import {
+  isTelemetryEnabled,
+  roundTimestampToDay,
+  setTelemetryEnabled,
+  sliceSafeBatch,
+  TELEMETRY_OPTOUT_KEY,
+  trackEvent,
+  type TelemetryEvent
+} from '../src/telemetry/beacon';
 import worker from '../worker/index';
 import type {
   D1Database,
@@ -199,6 +207,9 @@ describe('Hardened Case-Builder Telemetry Worker & Beacon', () => {
     expect(batchCalls[0][4].params.slice(1)).toEqual(['step_view', 'case', '', 'step_5', '', 'es', '0.1.0']);
     expect(batchCalls[0][5].params.slice(1)).toEqual(['case_export', 'case', '', '', 'html', 'fr', '0.1.0']);
     expect(batchCalls[0][6].params.slice(1)).toEqual(['feedback', 'case', '', '', 'yes', 'en', '0.1.0']);
+    for (const q of batchCalls[0]) {
+      expect(String(q.params[0])).toMatch(/^\d{4}-\d{2}-\d{2}T00:00:00\.000Z$/);
+    }
     expect(Date.parse(String(batchCalls[0][6].params[0]))).toBeLessThan(Date.now() + 10_000);
   });
 
@@ -367,5 +378,43 @@ describe('Hardened Case-Builder Telemetry Worker & Beacon', () => {
     expect(batchCalls.length).toBe(1);
     const langs = batchCalls[0].map((q) => q.params[6]);
     expect(langs).toEqual(['uk', 'ar', 'fr', 'en']);
+  });
+
+  it('rounds client telemetry timestamps to UTC day and honors telemetry opt-out', () => {
+    expect(roundTimestampToDay(new Date('2026-05-14T19:42:11.123Z'))).toBe('2026-05-14T00:00:00.000Z');
+
+    const store = new Map<string, string>();
+    const g = globalThis as unknown as { localStorage?: Storage };
+    const prevLs = g.localStorage;
+    g.localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+      removeItem: (k: string) => { store.delete(k); },
+      clear: () => { store.clear(); },
+      key: (i: number) => Array.from(store.keys())[i] ?? null,
+      get length() { return store.size; }
+    };
+
+    try {
+      expect(isTelemetryEnabled()).toBe(true);
+      trackEvent({ event: 'app_open', module: 'case', lang: 'es' });
+      const rawQueued = store.get('solicarta_telemetry_queue_v1');
+      expect(rawQueued).toBeTruthy();
+      const parsed = JSON.parse(rawQueued!) as TelemetryEvent[];
+      expect(parsed[0].ts).toMatch(/^\d{4}-\d{2}-\d{2}T00:00:00\.000Z$/);
+
+      setTelemetryEnabled(false);
+      expect(isTelemetryEnabled()).toBe(false);
+      expect(store.get(TELEMETRY_OPTOUT_KEY)).toBe('1');
+      expect(store.get('solicarta_telemetry_queue_v1')).toBeUndefined();
+
+      trackEvent({ event: 'case_start', module: 'case', outcome: 'new', lang: 'ru' });
+      expect(store.get('solicarta_telemetry_queue_v1')).toBeUndefined();
+
+      setTelemetryEnabled(true);
+      expect(isTelemetryEnabled()).toBe(true);
+    } finally {
+      g.localStorage = prevLs;
+    }
   });
 });

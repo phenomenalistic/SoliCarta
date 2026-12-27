@@ -1,10 +1,11 @@
 import type { FormEvent } from 'react';
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconPlus } from '../../ui/Icons';
-import type { Incident } from './schema';
+import { IconArrowRight, IconPlus } from '../../ui/Icons';
+import { isValidPartialDate } from './gapChecker';
+import type { IncidentDraft } from './schema';
 
-export type IncidentDraft = Omit<Incident, 'id'>;
+export type { IncidentDraft } from './schema';
 
 interface Props {
   lang: Lang;
@@ -13,9 +14,20 @@ interface Props {
   onPatch: <K extends keyof IncidentDraft>(key: K, val: IncidentDraft[K]) => void;
   onSubmit: (e: FormEvent) => void;
   onCancelEdit: () => void;
+  onGoToEvidence: () => void;
 }
 
-export function IncidentForm({ lang, draft, editing, onPatch, onSubmit, onCancelEdit }: Props) {
+export function IncidentForm({
+  lang,
+  draft,
+  editing,
+  onPatch,
+  onSubmit,
+  onCancelEdit,
+  onGoToEvidence
+}: Props) {
+  const dateInvalid = draft.date.trim().length > 0 && !isValidPartialDate(draft.date);
+
   return (
     <form className="case-form-grid" onSubmit={onSubmit}>
       <div className="case-form-row">
@@ -23,9 +35,15 @@ export function IncidentForm({ lang, draft, editing, onPatch, onSubmit, onCancel
           <span>{t(lang, 'case.incidents.date')} *</span>
           <input
             value={draft.date}
+            aria-invalid={dateInvalid || undefined}
             onChange={(e) => onPatch('date', e.target.value)}
             placeholder="2025-10-14"
           />
+          {dateInvalid && (
+            <span className="field-inline-error" role="alert">
+              {t(lang, 'case.incidents.dateInvalid')}
+            </span>
+          )}
         </label>
         <div className="seg-matrix cols-2">
           <button
@@ -110,14 +128,20 @@ export function IncidentForm({ lang, draft, editing, onPatch, onSubmit, onCancel
         />
       </label>
 
-      <label className="case-field">
-        <span>{t(lang, 'case.incidents.evidence')}</span>
-        <input
-          value={draft.evidenceNote}
-          onChange={(e) => onPatch('evidenceNote', e.target.value)}
-          placeholder={t(lang, 'case.incidents.evidencePh')}
-        />
-      </label>
+      <div className="case-field">
+        <label className="case-field">
+          <span>{t(lang, 'case.incidents.evidence')}</span>
+          <input
+            value={draft.evidenceNote}
+            onChange={(e) => onPatch('evidenceNote', e.target.value)}
+            placeholder={t(lang, 'case.incidents.evidencePh')}
+          />
+        </label>
+        <button type="button" className="inline-step-link" onClick={onGoToEvidence}>
+          <span>{t(lang, 'case.incidents.goToEvidenceBtn')}</span>
+          <IconArrowRight size={14} />
+        </button>
+      </div>
 
       <div className="vault-btn-row">
         <button type="submit" className="btn-primary btn-full">

@@ -21,28 +21,49 @@ export interface GapAnalysis {
   gaps: CaseGap[];
   criticalCount: number;
   warningCount: number;
+  filledSections: number;
+  totalSections: number;
   scorePct: number;
+}
+
+function strictUtcDate(year: number, month: number, day: number): number | null {
+  if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const d = new Date(Date.UTC(year, month - 1, day));
+  if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) {
+    return null;
+  }
+  return d.getTime();
 }
 
 export function parsePartialDateMs(input: string): number | null {
   const trimmed = input.trim();
   if (!trimmed) return null;
-  const full = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
-  if (full) {
-    const ms = Date.UTC(Number(full[1]), Number(full[2]) - 1, Number(full[3]));
-    return Number.isFinite(ms) ? ms : null;
+
+  const isoFull = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (isoFull) {
+    return strictUtcDate(Number(isoFull[1]), Number(isoFull[2]), Number(isoFull[3]));
   }
-  const ym = /^(\d{4})-(\d{2})$/.exec(trimmed);
-  if (ym) {
-    const ms = Date.UTC(Number(ym[1]), Number(ym[2]) - 1, 15);
-    return Number.isFinite(ms) ? ms : null;
+  const euFull = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(trimmed);
+  if (euFull) {
+    return strictUtcDate(Number(euFull[3]), Number(euFull[2]), Number(euFull[1]));
   }
-  const y = /^(\d{4})$/.exec(trimmed);
-  if (y) {
-    const ms = Date.UTC(Number(y[1]), 5, 15);
-    return Number.isFinite(ms) ? ms : null;
+  const isoYm = /^(\d{4})-(\d{2})$/.exec(trimmed);
+  if (isoYm) {
+    return strictUtcDate(Number(isoYm[1]), Number(isoYm[2]), 15);
+  }
+  const euMy = /^(\d{2})\.(\d{4})$/.exec(trimmed);
+  if (euMy) {
+    return strictUtcDate(Number(euMy[2]), Number(euMy[1]), 15);
+  }
+  const yearOnly = /^(\d{4})$/.exec(trimmed);
+  if (yearOnly) {
+    return strictUtcDate(Number(yearOnly[1]), 6, 15);
   }
   return null;
+}
+
+export function isValidPartialDate(raw: string): boolean {
+  return parsePartialDateMs(raw) !== null;
 }
 
 export function sortIncidentsChronologically(incidents: Incident[]): Incident[] {
@@ -56,12 +77,52 @@ export function sortIncidentsChronologically(incidents: Incident[]): Incident[] 
   });
 }
 
+export function getSectionCompletion(data: OarCaseData, criticalCount: number): [boolean, boolean, boolean, boolean, boolean] {
+  const s1 = Boolean(data.profile.nationality.trim());
+  const s2 =
+    data.grounds.categories.length > 0 &&
+    Boolean(data.grounds.stateProtectionTried) &&
+    data.grounds.returnFearDetails.trim().length >= 15;
+  const s3 = data.incidents.length > 0;
+  const statuses = Object.values(data.evidence);
+  const s4 =
+    statuses.some((v) => v === 'have' || v === 'can_get') ||
+    data.attachments.length > 0 ||
+    data.missingEvidenceReason.trim().length >= 15;
+  const s5 = s1 && s2 && s3 && s4 && criticalCount === 0;
+  return [s1, s2, s3, s4, s5];
+}
+
+function computeFilledScorePct(data: OarCaseData, gaps: CaseGap[]): number {
+  const p = data.profile;
+  const g = data.grounds;
+  const statuses = Object.values(data.evidence);
+  const hasGap = (code: string) => gaps.some((item) => item.code === code);
+  const hasAnyEvidence = statuses.some((st) => st === 'have') || data.attachments.length > 0;
+
+  const milestones = [
+    Boolean(p.nationality.trim()),
+    Boolean(p.spainEntryDate.trim()),
+    Boolean(p.notificationAddress.trim() || p.cityInSpain.trim()),
+    g.categories.length > 0,
+    Boolean(g.stateProtectionTried) && g.stateProtectionDetails.trim().length >= 15,
+    g.returnFearDetails.trim().length >= 15,
+    g.internalFlightReason.trim().length >= 15,
+    data.incidents.length > 0 && data.incidents.every((inc) => Boolean(inc.date.trim())),
+    data.incidents.length > 0 &&
+      data.incidents.every((inc) => inc.facts.trim().length >= 25 && Boolean(inc.place.trim())) &&
+      data.incidents.some((inc) => Boolean(inc.policeResponse.trim())),
+    (hasAnyEvidence || data.missingEvidenceReason.trim().length >= 15) &&
+      !hasGap('missing_evidence_unexplained')
+  ];
+
+  const done = milestones.filter(Boolean).length;
+  return Math.round((done / milestones.length) * 100);
+}
+
 export function analyzeCaseGaps(data: OarCaseData, nowMs = Date.now()): GapAnalysis {
   const gaps: CaseGap[] = [];
-  let totalChecks = 0;
-
   const check = (failed: boolean, gap: CaseGap) => {
-    totalChecks += 1;
     if (failed) gaps.push(gap);
   };
 
@@ -72,8 +133,16 @@ export function analyzeCaseGaps(data: OarCaseData, nowMs = Date.now()): GapAnaly
 
   const criticalCount = gaps.filter((g) => g.severity === 'critical').length;
   const warningCount = gaps.filter((g) => g.severity === 'warning').length;
-  const passed = Math.max(0, totalChecks - gaps.length);
-  const scorePct = totalChecks > 0 ? Math.round((passed / totalChecks) * 100) : 0;
+  const sectionFlags = getSectionCompletion(data, criticalCount);
+  const filledSections = sectionFlags.filter(Boolean).length;
+  const scorePct = computeFilledScorePct(data, gaps);
 
-  return { gaps, criticalCount, warningCount, scorePct };
+  return {
+    gaps,
+    criticalCount,
+    warningCount,
+    filledSections,
+    totalSections: 5,
+    scorePct
+  };
 }

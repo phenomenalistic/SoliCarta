@@ -12,6 +12,8 @@ import {
 } from '../src/modules/case-builder/crypto';
 import {
   analyzeCaseGaps,
+  isValidPartialDate,
+  parsePartialDateMs,
   sortIncidentsChronologically
 } from '../src/modules/case-builder/gapChecker';
 import {
@@ -34,10 +36,12 @@ function sampleCompleteCase(): OarCaseData {
     spainEntryDate: '2025-11-10',
     docStatus: 'hoja_blanca',
     nieOrExp: 'Y9876543Z',
+    oarCaseNumber: '2026/004512',
     cityInSpain: 'Madrid',
     notificationAddress: 'Calle Mayor 12, 28013 Madrid (empadronamiento)',
     familySummary: 'Partner in Spain; parents remain in home country.',
     travelRoute: 'Left 2025-11-08 via Istanbul to Madrid.',
+    hasOtherEuVisa: 'no',
     schengenVisaCountry: '',
     delayReason: '',
     interviewDate: '2026-02-15',
@@ -146,6 +150,17 @@ describe('Crypto Vault (Web Crypto AES-256-GCM + PBKDF2)', () => {
     expect(env1.ct).not.toBe(env2.ct);
   });
 
+  it('survives synchronous salt wipe race condition during encryptCaseWithKey', async () => {
+    const sample = sampleCompleteCase();
+    const created = await encryptCaseWithPin(sample, 'race-safe-2026', 10000);
+    const pendingEnv = encryptCaseWithKey(sample, created.key, created.salt, created.iterations);
+    // Simulate Quick Hide calling session.wipe() while AES-GCM encryption is in flight
+    created.salt.fill(0);
+    const envelope = await pendingEnv;
+    const unlocked = await decryptEnvelopeWithPin(envelope, 'race-safe-2026');
+    expect(unlocked.data).toEqual(sample);
+  });
+
   it('wipes key reference and zeroes salt bytes in RAM on Quick Hide', async () => {
     const sample = sampleCompleteCase();
     const created = await encryptCaseWithPin(sample, '5555');
@@ -177,13 +192,17 @@ describe('OAR Auto Gap Checker & Chronology (EU Pact 2026 Rules)', () => {
     expect(codes).toContain('missing_return_fear');
     expect(codes).toContain('no_incidents');
     expect(report.criticalCount).toBe(5);
-    expect(report.scorePct).toBeLessThan(50);
+    expect(report.filledSections).toBe(0);
+    expect(report.totalSections).toBe(5);
+    expect(report.scorePct).toBe(0);
   });
 
   it('returns 100% readiness and 0 gaps on a complete OAR case', () => {
     const report = analyzeCaseGaps(sampleCompleteCase(), FIXED_NOW_MS);
     expect(report.gaps).toEqual([]);
     expect(report.criticalCount).toBe(0);
+    expect(report.filledSections).toBe(5);
+    expect(report.totalSections).toBe(5);
     expect(report.scorePct).toBe(100);
   });
 
@@ -232,11 +251,22 @@ describe('OAR Auto Gap Checker & Chronology (EU Pact 2026 Rules)', () => {
 
     // 3. dublin_visa_notice (warning, step 1)
     const dublin = sampleCompleteCase();
+    dublin.profile.hasOtherEuVisa = 'yes';
     dublin.profile.schengenVisaCountry = 'France';
     expect(analyzeCaseGaps(dublin, nowMs).gaps.map((g) => g.code)).toContain('dublin_visa_notice');
 
-    for (const spainVariant of ['Spain', 'España', 'espana', 'Испания', 'Іспанія', 'Espagne', 'إسبانيا']) {
-      dublin.profile.schengenVisaCountry = spainVariant;
+    // Explicit 'no' never triggers false Dublin warning even if text remains
+    dublin.profile.hasOtherEuVisa = 'no';
+    dublin.profile.schengenVisaCountry = 'France';
+    expect(analyzeCaseGaps(dublin, nowMs).gaps.map((g) => g.code)).not.toContain('dublin_visa_notice');
+
+    // Legacy vaults with 'unset' filter Spain and negative text answers
+    dublin.profile.hasOtherEuVisa = 'unset';
+    dublin.profile.schengenVisaCountry = 'France';
+    expect(analyzeCaseGaps(dublin, nowMs).gaps.map((g) => g.code)).toContain('dublin_visa_notice');
+
+    for (const safeVariant of ['Spain', 'España', 'espana', 'Испания', 'Іспанія', 'Espagne', 'إسبانيا', 'no', 'нет', 'не было', 'ні', 'none']) {
+      dublin.profile.schengenVisaCountry = safeVariant;
       expect(analyzeCaseGaps(dublin, nowMs).gaps.map((g) => g.code)).not.toContain('dublin_visa_notice');
     }
 
@@ -250,8 +280,14 @@ describe('OAR Auto Gap Checker & Chronology (EU Pact 2026 Rules)', () => {
     expect(analyzeCaseGaps(noAddr, nowMs).gaps.map((g) => g.code)).not.toContain('missing_notification_address');
 
     // 5. missing_evidence_unexplained (warning, step 4)
+    // Unmarked ('unset') checklist items do NOT falsely trigger missing_evidence_unexplained when evidence exists
     const noMissReason = sampleCompleteCase();
     noMissReason.missingEvidenceReason = '';
+    expect(analyzeCaseGaps(noMissReason, nowMs).gaps.map((g) => g.code)).not.toContain('missing_evidence_unexplained');
+
+    // Explicitly marking >= 2 items as 'missing' requires explanation
+    noMissReason.evidence.police_reports = 'missing';
+    noMissReason.evidence.medical_reports = 'missing';
     expect(analyzeCaseGaps(noMissReason, nowMs).gaps.map((g) => g.code)).toContain('missing_evidence_unexplained');
 
     noMissReason.missingEvidenceReason = 'Border guards checked phones so messages were deleted before departure.';
@@ -326,7 +362,10 @@ describe('Backwards Compatibility with earlier .solicarta v1 backups & schemas',
     expect(parsed.grounds.delayedDisclosureReason).toBe('');
     expect(parsed.incidents[0].sourceType).toBe('firsthand');
     expect(parsed.incidents[0].witnesses).toBe('');
-    expect(parsed.evidence.cita_attempts).toBe('missing');
+    expect(parsed.profile.oarCaseNumber).toBe('');
+    expect(parsed.profile.hasOtherEuVisa).toBe('unset');
+    expect(parsed.incidentDraft).toBeUndefined();
+    expect(parsed.evidence.cita_attempts).toBe('unset');
     expect(parsed.missingEvidenceReason).toBe('');
   });
 
@@ -387,9 +426,11 @@ describe('Backwards Compatibility with earlier .solicarta v1 backups & schemas',
     expect(unlocked.data.grounds.persecutorActors).toEqual([]);
     expect(unlocked.data.grounds.persecutionForms).toEqual([]);
     expect(unlocked.data.grounds.returnFearDetails).toBe('');
-    expect(unlocked.data.evidence.partner_or_membership).toBe('missing');
-    expect(unlocked.data.evidence.guarantors_ngo).toBe('missing');
-    expect(unlocked.data.evidence.cita_attempts).toBe('missing');
+    expect(unlocked.data.profile.oarCaseNumber).toBe('');
+    expect(unlocked.data.profile.hasOtherEuVisa).toBe('unset');
+    expect(unlocked.data.evidence.partner_or_membership).toBe('unset');
+    expect(unlocked.data.evidence.guarantors_ngo).toBe('unset');
+    expect(unlocked.data.evidence.cita_attempts).toBe('unset');
     expect(unlocked.data.evidence.identity_docs).toBe('have');
     expect(unlocked.data.missingEvidenceReason).toBe('');
   });
@@ -522,5 +563,51 @@ describe('Debounced Vault Autosave Queue (Zero Typing Lag)', () => {
     expect(created.salt.every((b) => b === 0)).toBe(true);
     expect(detached?.saltCopy.some((b) => b !== 0)).toBe(true);
     detached?.saltCopy.fill(0);
+  });
+});
+
+describe('Strict Partial Date Validation & Save Error Recovery (Sprint 14)', () => {
+  it('accepts valid ISO and European partial dates and rejects impossible calendar dates', () => {
+    expect(isValidPartialDate('14.10.2025')).toBe(true);
+    expect(isValidPartialDate('2025-10-14')).toBe(true);
+    expect(isValidPartialDate('2024-02-29')).toBe(true);
+    expect(isValidPartialDate('10.2025')).toBe(true);
+    expect(isValidPartialDate('2025-10')).toBe(true);
+    expect(isValidPartialDate('2025')).toBe(true);
+    expect(parsePartialDateMs('14.10.2025')).toBe(parsePartialDateMs('2025-10-14'));
+
+    expect(isValidPartialDate('2025-13-45')).toBe(false);
+    expect(isValidPartialDate('2025-02-29')).toBe(false);
+    expect(isValidPartialDate('31.04.2025')).toBe(false);
+    expect(isValidPartialDate('99.99.2025')).toBe(false);
+    expect(isValidPartialDate('')).toBe(false);
+    expect(parsePartialDateMs('2025-13-45')).toBeNull();
+  });
+
+  it('surfaces save errors from DebouncedSaveQueue and recovers cleanly on retry()', async () => {
+    const { DebouncedSaveQueue } = await import('../src/modules/case-builder/vaultSaveQueue');
+    let shouldFail = true;
+    const saved: string[] = [];
+    const errors: boolean[] = [];
+
+    const queue = new DebouncedSaveQueue<string>(
+      async (val) => {
+        if (shouldFail) throw new Error('QuotaExceededError');
+        saved.push(val);
+      },
+      20,
+      undefined,
+      (failed) => errors.push(failed)
+    );
+
+    queue.schedule('important-note');
+    await queue.flush();
+    expect(saved).toEqual([]);
+    expect(errors[errors.length - 1]).toBe(true);
+
+    shouldFail = false;
+    await queue.retry();
+    expect(saved).toEqual(['important-note']);
+    expect(errors[errors.length - 1]).toBe(false);
   });
 });

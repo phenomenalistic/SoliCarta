@@ -7,6 +7,19 @@ export function bi(lang: Lang, key: string): string {
   return lang === 'es' ? es : `${es} / ${t(lang, key)}`;
 }
 
+interface KvItem {
+  label: string;
+  value: string;
+}
+
+function pairRows(items: KvItem[]): Array<[KvItem, KvItem | null]> {
+  const rows: Array<[KvItem, KvItem | null]> = [];
+  for (let i = 0; i < items.length; i += 2) {
+    rows.push([items[i], items[i + 1] ?? null]);
+  }
+  return rows;
+}
+
 export function CasePrintProfileSection({
   lang,
   profile,
@@ -20,6 +33,40 @@ export function CasePrintProfileSection({
     Boolean(profile.interviewLang.trim()) ||
     profile.interviewerGenderPref !== 'any' ||
     Boolean(profile.vulnerabilityOrHealth.trim());
+
+  const showFiling = profile.docStatus !== 'none';
+  const items: KvItem[] = [
+    { label: bi(lang, 'case.profile.name'), value: profile.fullNameOrAlias || emptyVal }
+  ];
+  if (profile.chosenNameOrPronouns.trim()) {
+    items.push({ label: bi(lang, 'case.profile.chosenName'), value: profile.chosenNameOrPronouns });
+  }
+  items.push(
+    { label: bi(lang, 'case.profile.nationality'), value: profile.nationality || emptyVal },
+    { label: bi(lang, 'case.profile.dob'), value: profile.dob || emptyVal },
+    { label: bi(lang, 'case.profile.docStatus'), value: bi(lang, `case.doc.${profile.docStatus}`) }
+  );
+  if (showFiling || profile.nieOrExp.trim()) {
+    items.push({ label: bi(lang, 'case.profile.nie'), value: profile.nieOrExp || emptyVal });
+  }
+  if (showFiling || profile.oarCaseNumber.trim()) {
+    items.push({ label: bi(lang, 'case.profile.oarCaseNumber'), value: profile.oarCaseNumber || emptyVal });
+  }
+  items.push(
+    { label: bi(lang, 'case.profile.city'), value: profile.cityInSpain || emptyVal },
+    { label: bi(lang, 'case.profile.notifAddress'), value: profile.notificationAddress || emptyVal },
+    { label: bi(lang, 'case.profile.entryDate'), value: profile.spainEntryDate || emptyVal }
+  );
+  if (showFiling || profile.interviewDate.trim()) {
+    items.push({ label: bi(lang, 'case.profile.interviewDate'), value: profile.interviewDate || emptyVal });
+  }
+
+  const visaText =
+    profile.hasOtherEuVisa === 'yes'
+      ? (profile.schengenVisaCountry.trim() || bi(lang, 'case.common.yes'))
+      : profile.hasOtherEuVisa === 'unset'
+        ? profile.schengenVisaCountry.trim()
+        : '';
 
   return (
     <section className="print-section">
@@ -43,44 +90,28 @@ export function CasePrintProfileSection({
         </div>
       )}
 
-      <div className="print-grid">
-        <div><span>{bi(lang, 'case.profile.name')}:</span> <strong>{profile.fullNameOrAlias || emptyVal}</strong></div>
-        {profile.chosenNameOrPronouns.trim() && (
-          <div><span>{bi(lang, 'case.profile.chosenName')}:</span> <strong>{profile.chosenNameOrPronouns}</strong></div>
-        )}
-        <div><span>{bi(lang, 'case.profile.nationality')}:</span> <strong>{profile.nationality || emptyVal}</strong></div>
-        <div><span>{bi(lang, 'case.profile.dob')}:</span> <strong>{profile.dob || emptyVal}</strong></div>
-        <div><span>{bi(lang, 'case.profile.docStatus')}:</span> <strong>{bi(lang, `case.doc.${profile.docStatus}`)}</strong></div>
-        <div><span>{bi(lang, 'case.profile.nie')}:</span> <strong>{profile.nieOrExp || emptyVal}</strong></div>
-        <div><span>{bi(lang, 'case.profile.city')}:</span> <strong>{profile.cityInSpain || emptyVal}</strong></div>
-        <div><span>{bi(lang, 'case.profile.notifAddress')}:</span> <strong>{profile.notificationAddress || emptyVal}</strong></div>
-        <div><span>{bi(lang, 'case.profile.entryDate')}:</span> <strong>{profile.spainEntryDate || emptyVal}</strong></div>
-        <div><span>{bi(lang, 'case.profile.interviewDate')}:</span> <strong>{profile.interviewDate || emptyVal}</strong></div>
-      </div>
+      <table className="print-kv-table">
+        <tbody>
+          {pairRows(items).map(([left, right], idx) => (
+            <tr key={idx}>
+              <td><span>{left.label}:</span> <strong>{left.value}</strong></td>
+              <td>{right ? <><span>{right.label}:</span> <strong>{right.value}</strong></> : null}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
       {profile.familySummary.trim() && (
-        <div className="print-block">
-          <strong>{bi(lang, 'case.profile.family')}:</strong>
-          <p>{profile.familySummary}</p>
-        </div>
+        <div className="print-block"><strong>{bi(lang, 'case.profile.family')}:</strong><p>{profile.familySummary}</p></div>
       )}
       {profile.travelRoute.trim() && (
-        <div className="print-block">
-          <strong>{bi(lang, 'case.profile.travelRoute')}:</strong>
-          <p>{profile.travelRoute}</p>
-        </div>
+        <div className="print-block"><strong>{bi(lang, 'case.profile.travelRoute')}:</strong><p>{profile.travelRoute}</p></div>
       )}
-      {profile.schengenVisaCountry.trim() && (
-        <div className="print-block">
-          <strong>{bi(lang, 'case.profile.schengenVisa')}:</strong>
-          <p>{profile.schengenVisaCountry}</p>
-        </div>
+      {visaText && (
+        <div className="print-block"><strong>{bi(lang, 'case.profile.schengenVisa')}:</strong><p>{visaText}</p></div>
       )}
       {profile.delayReason.trim() && (
-        <div className="print-block">
-          <strong>{bi(lang, 'case.profile.delayReason')}:</strong>
-          <p>{profile.delayReason}</p>
-        </div>
+        <div className="print-block"><strong>{bi(lang, 'case.profile.delayReason')}:</strong><p>{profile.delayReason}</p></div>
       )}
     </section>
   );
@@ -96,7 +127,8 @@ export function CasePrintGroundsSection({
   emptyVal: string;
 }) {
   const hasSogiesc =
-    Boolean(grounds.sogiescTrajectory.trim()) || Boolean(grounds.delayedDisclosureReason.trim());
+    grounds.categories.includes('psg_lgtbi') &&
+    (Boolean(grounds.sogiescTrajectory.trim()) || Boolean(grounds.delayedDisclosureReason.trim()));
 
   return (
     <section className="print-section">
@@ -107,9 +139,7 @@ export function CasePrintGroundsSection({
           <p>{emptyVal}</p>
         ) : (
           <ul className="print-list">
-            {grounds.categories.map((gid) => (
-              <li key={gid}>{bi(lang, `case.ground.${gid}`)}</li>
-            ))}
+            {grounds.categories.map((gid) => <li key={gid}>{bi(lang, `case.ground.${gid}`)}</li>)}
           </ul>
         )}
       </div>
@@ -117,9 +147,7 @@ export function CasePrintGroundsSection({
         <div className="print-block">
           <strong>{bi(lang, 'case.grounds.persecutorLabel')}:</strong>
           <ul className="print-list">
-            {grounds.persecutorActors.map((aid) => (
-              <li key={aid}>{bi(lang, `case.actor.${aid}`)}</li>
-            ))}
+            {grounds.persecutorActors.map((aid) => <li key={aid}>{bi(lang, `case.actor.${aid}`)}</li>)}
           </ul>
         </div>
       )}
@@ -127,21 +155,13 @@ export function CasePrintGroundsSection({
         <div className="print-block">
           <strong>{bi(lang, 'case.grounds.formsLabel')}:</strong>
           <ul className="print-list">
-            {grounds.persecutionForms.map((fid) => (
-              <li key={fid}>{bi(lang, `case.form.${fid}`)}</li>
-            ))}
+            {grounds.persecutionForms.map((fid) => <li key={fid}>{bi(lang, `case.form.${fid}`)}</li>)}
           </ul>
         </div>
       )}
-      <div className="print-block">
-        <strong>{bi(lang, 'case.grounds.returnFear')}:</strong>
-        <p>{grounds.returnFearDetails || emptyVal}</p>
-      </div>
+      <div className="print-block"><strong>{bi(lang, 'case.grounds.returnFear')}:</strong><p>{grounds.returnFearDetails || emptyVal}</p></div>
       {grounds.surPlaceDetails.trim() && (
-        <div className="print-block">
-          <strong>{bi(lang, 'case.grounds.surPlace')}:</strong>
-          <p>{grounds.surPlaceDetails}</p>
-        </div>
+        <div className="print-block"><strong>{bi(lang, 'case.grounds.surPlace')}:</strong><p>{grounds.surPlaceDetails}</p></div>
       )}
       {hasSogiesc && (
         <div className="print-block">
@@ -156,20 +176,10 @@ export function CasePrintGroundsSection({
       )}
       <div className="print-block">
         <strong>{bi(lang, 'case.grounds.protectionModeLabel')}:</strong>{' '}
-        <span>
-          {grounds.stateProtectionTried
-            ? bi(lang, `case.protection.${grounds.stateProtectionTried}`)
-            : emptyVal}
-        </span>
+        <span>{grounds.stateProtectionTried ? bi(lang, `case.protection.${grounds.stateProtectionTried}`) : emptyVal}</span>
       </div>
-      <div className="print-block">
-        <strong>{bi(lang, 'case.grounds.protectionDetails')}:</strong>
-        <p>{grounds.stateProtectionDetails || emptyVal}</p>
-      </div>
-      <div className="print-block">
-        <strong>{bi(lang, 'case.grounds.internalFlight')}:</strong>
-        <p>{grounds.internalFlightReason || emptyVal}</p>
-      </div>
+      <div className="print-block"><strong>{bi(lang, 'case.grounds.protectionDetails')}:</strong><p>{grounds.stateProtectionDetails || emptyVal}</p></div>
+      <div className="print-block"><strong>{bi(lang, 'case.grounds.internalFlight')}:</strong><p>{grounds.internalFlightReason || emptyVal}</p></div>
     </section>
   );
 }

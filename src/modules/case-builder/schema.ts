@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   ATTACHMENT_MIME_TYPES,
   DOC_STATUS_IDS,
+  EU_VISA_ANSWERS,
   EVIDENCE_STATUSES,
   GROUND_IDS,
   INCIDENT_SOURCE_TYPES,
@@ -24,8 +25,7 @@ export const AttachmentMetaSchema = z.object({
 });
 export type AttachmentMeta = z.infer<typeof AttachmentMetaSchema>;
 
-export const IncidentSchema = z.object({
-  id: z.string().min(1),
+export const IncidentDraftSchema = z.object({
   date: z.string().default(''),
   datePrecision: z.enum(['exact', 'approx']).default('approx'),
   place: z.string().default(''),
@@ -35,6 +35,11 @@ export const IncidentSchema = z.object({
   evidenceNote: z.string().default(''),
   sourceType: z.enum(INCIDENT_SOURCE_TYPES).default('firsthand'),
   witnesses: z.string().default('')
+});
+export type IncidentDraft = z.infer<typeof IncidentDraftSchema>;
+
+export const IncidentSchema = IncidentDraftSchema.extend({
+  id: z.string().min(1)
 });
 export type Incident = z.infer<typeof IncidentSchema>;
 
@@ -46,10 +51,12 @@ export const CaseProfileSchema = z.object({
   spainEntryDate: z.string().default(''),
   docStatus: z.enum(DOC_STATUS_IDS).default('none'),
   nieOrExp: z.string().default(''),
+  oarCaseNumber: z.string().default(''),
   cityInSpain: z.string().default(''),
   notificationAddress: z.string().default(''),
   familySummary: z.string().default(''),
   travelRoute: z.string().default(''),
+  hasOtherEuVisa: z.enum(EU_VISA_ANSWERS).default('unset'),
   schengenVisaCountry: z.string().default(''),
   delayReason: z.string().default(''),
   interviewDate: z.string().default(''),
@@ -75,17 +82,17 @@ export const CaseGroundsSchema = z.object({
 export type CaseGrounds = z.infer<typeof CaseGroundsSchema>;
 
 const EvidenceMapSchema = z.object({
-  identity_docs: z.enum(EVIDENCE_STATUSES).default('missing'),
-  asylum_papers: z.enum(EVIDENCE_STATUSES).default('missing'),
-  cita_attempts: z.enum(EVIDENCE_STATUSES).default('missing'),
-  entry_proof: z.enum(EVIDENCE_STATUSES).default('missing'),
-  police_reports: z.enum(EVIDENCE_STATUSES).default('missing'),
-  medical_reports: z.enum(EVIDENCE_STATUSES).default('missing'),
-  digital_proof: z.enum(EVIDENCE_STATUSES).default('missing'),
-  partner_or_membership: z.enum(EVIDENCE_STATUSES).default('missing'),
-  guarantors_ngo: z.enum(EVIDENCE_STATUSES).default('missing'),
-  witnesses: z.enum(EVIDENCE_STATUSES).default('missing'),
-  ngo_or_media: z.enum(EVIDENCE_STATUSES).default('missing')
+  identity_docs: z.enum(EVIDENCE_STATUSES).default('unset'),
+  asylum_papers: z.enum(EVIDENCE_STATUSES).default('unset'),
+  cita_attempts: z.enum(EVIDENCE_STATUSES).default('unset'),
+  entry_proof: z.enum(EVIDENCE_STATUSES).default('unset'),
+  police_reports: z.enum(EVIDENCE_STATUSES).default('unset'),
+  medical_reports: z.enum(EVIDENCE_STATUSES).default('unset'),
+  digital_proof: z.enum(EVIDENCE_STATUSES).default('unset'),
+  partner_or_membership: z.enum(EVIDENCE_STATUSES).default('unset'),
+  guarantors_ngo: z.enum(EVIDENCE_STATUSES).default('unset'),
+  witnesses: z.enum(EVIDENCE_STATUSES).default('unset'),
+  ngo_or_media: z.enum(EVIDENCE_STATUSES).default('unset')
 });
 export type EvidenceMap = z.infer<typeof EvidenceMapSchema>;
 
@@ -94,6 +101,7 @@ export const OarCaseDataSchema = z.object({
   profile: CaseProfileSchema.default({}),
   grounds: CaseGroundsSchema.default({}),
   incidents: z.array(IncidentSchema).default([]),
+  incidentDraft: IncidentDraftSchema.optional(),
   evidence: EvidenceMapSchema.default({}),
   missingEvidenceReason: z.string().default(''),
   evidenceNotes: z.string().default(''),
@@ -122,6 +130,10 @@ export type EncryptedEnvelope = z.infer<typeof EncryptedEnvelopeSchema>;
 
 export function createEmptyCase(): OarCaseData {
   return OarCaseDataSchema.parse({});
+}
+
+export function createEmptyIncidentDraft(): IncidentDraft {
+  return IncidentDraftSchema.parse({});
 }
 
 const LEGACY_STORAGE_KEY = 'solicarta_case_episodes_v1';

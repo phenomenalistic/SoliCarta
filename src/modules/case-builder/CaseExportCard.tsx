@@ -4,6 +4,7 @@ import type { Lang } from '../../engine/schema';
 import {
   IconDownload,
   IconFileText,
+  IconInfo,
   IconPrinter,
   IconShieldCheck,
   IconUnlock
@@ -18,6 +19,8 @@ interface Props {
   lang: Lang;
   busy: boolean;
   persistStatus: PersistStatus;
+  includeGapsInExport: boolean;
+  onToggleIncludeGaps: (next: boolean) => void;
   onPrintPdf: () => void;
   onDownloadHtmlDossier: () => Promise<void>;
   onDownloadBackup: () => Promise<void>;
@@ -29,6 +32,8 @@ export function CaseExportCard({
   lang,
   busy,
   persistStatus,
+  includeGapsInExport,
+  onToggleIncludeGaps,
   onPrintPdf,
   onDownloadHtmlDossier,
   onDownloadBackup,
@@ -41,25 +46,31 @@ export function CaseExportCard({
 
   const handleHtmlExport = async () => {
     setBuildingHtml(true);
-    try {
-      await onDownloadHtmlDossier();
-    } finally {
-      setBuildingHtml(false);
-    }
+    try { await onDownloadHtmlDossier(); } finally { setBuildingHtml(false); }
   };
 
   const handleBackupExport = async () => {
     setBuildingBackup(true);
-    try {
-      await onDownloadBackup();
-    } finally {
-      setBuildingBackup(false);
-    }
+    try { await onDownloadBackup(); } finally { setBuildingBackup(false); }
   };
 
   return (
     <div className="case-step-section export-section">
       <h2 className="case-step-title">{t(lang, 'case.export.title')}</h2>
+
+      <p className="case-calm-tip">
+        <IconInfo size={15} />
+        <span>{t(lang, 'case.export.languageNote')}</span>
+      </p>
+
+      <label className="folio-check-row export-gaps-toggle">
+        <input
+          type="checkbox"
+          checked={includeGapsInExport}
+          onChange={(e) => onToggleIncludeGaps(e.target.checked)}
+        />
+        <span>{t(lang, 'case.export.includeGapsLabel')}</span>
+      </label>
 
       <div className="export-channel">
         <strong>{t(lang, 'case.export.pdfTitle')}</strong>
@@ -80,9 +91,7 @@ export function CaseExportCard({
           onClick={() => void handleHtmlExport()}
         >
           <IconFileText size={16} />
-          <span>
-            {t(lang, buildingHtml ? 'case.export.htmlBuilding' : 'case.export.htmlBtn')}
-          </span>
+          <span>{t(lang, buildingHtml ? 'case.export.htmlBuilding' : 'case.export.htmlBtn')}</span>
         </button>
         <p className="export-warning-note">
           <IconUnlock size={15} />
@@ -113,6 +122,7 @@ export function CaseExportCard({
             lang={lang}
             buttonLabelKey="case.export.importBtn"
             busy={busy}
+            hasExistingVault
             onRestore={onRestoreBackup}
             onSuccess={() => setRestoredNotice(true)}
           />

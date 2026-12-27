@@ -8,10 +8,21 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const SPAIN_NAMES = new Set([
   'spain', 'españa', 'espana', 'испания', 'іспанія', 'espagne', 'إسبانيا', 'اسبانيا'
 ]);
+const NEGATIVE_VISA_ANSWERS = new Set([
+  'no', 'none', 'нет', 'не было', 'небыло', 'ні', 'не було', 'non', 'aucun',
+  'aucune', 'لا', 'لا يوجد', 'nada', 'ninguno', 'ninguna', '-', '—', 'n/a'
+]);
+
+function normalizeCountryAnswer(raw: string): string {
+  return raw.trim().toLowerCase().replace(/[.,!?;:()[\]]/g, '').replace(/\s+/g, ' ');
+}
 
 function isSpainCountry(raw: string): boolean {
-  const cleaned = raw.trim().toLowerCase().replace(/[.,!?;:()[\]]/g, '').replace(/\s+/g, ' ');
-  return SPAIN_NAMES.has(cleaned);
+  return SPAIN_NAMES.has(normalizeCountryAnswer(raw));
+}
+
+function isNegativeAnswer(raw: string): boolean {
+  return NEGATIVE_VISA_ANSWERS.has(normalizeCountryAnswer(raw));
 }
 
 function mk(code: string, severity: GapSeverity, step: WizardStep, keyBase: string): CaseGap {
@@ -37,7 +48,10 @@ export function evaluateProfileGaps(
   check(lateFiling, mk('late_filing_unexplained', 'warning', 1, 'lateFiling'));
 
   const visa = p.schengenVisaCountry.trim();
-  check(visa.length > 0 && !isSpainCountry(visa), mk('dublin_visa_notice', 'warning', 1, 'dublinVisa'));
+  const hasDublinRisk =
+    p.hasOtherEuVisa === 'yes' ||
+    (p.hasOtherEuVisa === 'unset' && visa.length > 0 && !isSpainCountry(visa) && !isNegativeAnswer(visa));
+  check(hasDublinRisk, mk('dublin_visa_notice', 'warning', 1, 'dublinVisa'));
 
   check(!p.notificationAddress.trim() && !p.cityInSpain.trim(),
     mk('missing_notification_address', 'warning', 1, 'notifAddress'));
@@ -91,10 +105,12 @@ export function evaluateIncidentGaps(
 export function evaluateEvidenceGaps(data: OarCaseData, check: GapCheckFn): void {
   const statuses = Object.values(data.evidence);
   const hasAnyEvidence = statuses.some((st) => st === 'have') || data.attachments.length > 0;
+  const hasAnyMarked =
+    statuses.some((st) => st === 'have' || st === 'can_get') || data.attachments.length > 0;
   check(!hasAnyEvidence, mk('no_evidence_marked', 'warning', 4, 'noEvidence'));
 
   const missingCount = statuses.filter((st) => st === 'missing').length;
   const needsMissingReason =
-    (missingCount >= 3 || !hasAnyEvidence) && data.missingEvidenceReason.trim().length < 15;
+    (missingCount >= 2 || !hasAnyMarked) && data.missingEvidenceReason.trim().length < 15;
   check(needsMissingReason, mk('missing_evidence_unexplained', 'warning', 4, 'missingEvidence'));
 }
