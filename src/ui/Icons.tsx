@@ -46,8 +46,9 @@ function SolidSvg({ size = 18, className = '', children }: IconProps & { childre
 }
 
 export function IconBrand({ size = 22, className }: IconProps) {
+  const cls = className ? `sc-icon ${className}` : 'sc-icon';
   return (
-    <svg width={size} height={size} viewBox="0 0 512 512" fill="none" aria-hidden="true" className={className}>
+    <svg width={size} height={size} viewBox="0 0 512 512" fill="none" aria-hidden="true" className={cls}>
       <rect x="104" y="8" width="356" height="444" fill="#ECE8DF" />
       <rect x="24" y="56" width="368" height="448" fill="#171614" />
       <path d="M84 116H314V191H295C291 163 277 154 249 154H180V261H231C249 261 254 247 259 229H277V322H259C254 303 249 289 231 289H180V392C180 411 194 420 217 420V444H84V420C107 420 121 411 121 392V168C121 149 107 140 84 140Z" fill="#FFFFFF" />
@@ -71,18 +72,19 @@ export const IconChevronRight = (p: IconProps) => (
 export const IconChevronDown = (p: IconProps) => (
   <Svg {...p}><path d="m6 9 6 6 6-6" /></Svg>
 );
+const LOCK_BODY_D = 'M6 10H18A2 2 0 0 1 20 12V19A2 2 0 0 1 18 21H6A2 2 0 0 1 4 19V12A2 2 0 0 1 6 10ZM11.1 16.02A1.6 1.6 0 1 1 12.9 16.02V18.2H11.1V16.02Z';
+
 export const IconLock = (p: IconProps) => (
   <SolidSvg {...p}>
     <path d="M7 10V7a5 5 0 0 1 10 0v3h-2.2V7a2.8 2.8 0 0 0-5.6 0v3H7Z" />
-    <path
-      fillRule="evenodd"
-      clipRule="evenodd"
-      d="M6 10H18A2 2 0 0 1 20 12V19A2 2 0 0 1 18 21H6A2 2 0 0 1 4 19V12A2 2 0 0 1 6 10ZM11.1 16.02A1.6 1.6 0 1 1 12.9 16.02V18.2H11.1V16.02Z"
-    />
+    <path fillRule="evenodd" clipRule="evenodd" d={LOCK_BODY_D} />
   </SolidSvg>
 );
 export const IconUnlock = (p: IconProps) => (
-  <Svg {...p}><rect x="4" y="11" width="16" height="10" rx="1.5" /><path d="M8 11V7a4 4 0 0 1 7.6-1.7" /></Svg>
+  <SolidSvg {...p}>
+    <path d="M8 10V7a4 4 0 0 1 7.46-2" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    <path fillRule="evenodd" clipRule="evenodd" d={LOCK_BODY_D} />
+  </SolidSvg>
 );
 export const IconShieldCheck = (p: IconProps) => (
   <SolidSvg {...p}>

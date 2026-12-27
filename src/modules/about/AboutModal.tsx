@@ -130,6 +130,7 @@ export default function AboutModal({ lang, onClose }: Props) {
         </div>
 
         <div className="about-privacy-card">
+          <h3 className="about-section-title">{t(lang, 'about.telemetry.title')}</h3>
           <label className="about-toggle-row">
             <input
               type="checkbox"

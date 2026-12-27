@@ -183,4 +183,57 @@ describe('Foliario v3.1 Quality Gates', () => {
       }
     }
   });
+
+  it('enforces Sprint 17 polish invariants (native #FFFFFF theme, micro-line stipple, solid IconUnlock, header icon & compact nav)', () => {
+    const indexHtml = fs.readFileSync(path.resolve('index.html'), 'utf8');
+    expect(indexHtml).toContain('<meta name="theme-color" content="#FFFFFF" />');
+
+    const manifest = JSON.parse(fs.readFileSync(path.resolve('public/manifest.webmanifest'), 'utf8')) as {
+      theme_color: string;
+      background_color: string;
+    };
+    expect(manifest.theme_color).toBe('#FFFFFF');
+    expect(manifest.background_color).toBe('#FFFFFF');
+
+    const tokensCss = fs.readFileSync(path.resolve('src/styles/tokens.css'), 'utf8');
+    expect(tokensCss).toContain('#FAF9F6');
+    expect(tokensCss).toContain('repeating-linear-gradient(90deg');
+    expect(tokensCss).toContain('repeating-linear-gradient(0deg');
+
+    const htmlParts = fs.readFileSync(path.resolve('src/modules/case-builder/htmlExportParts.ts'), 'utf8');
+    expect(htmlParts).toContain('repeating-linear-gradient(90deg,transparent 0px,transparent 2px,#FAF9F6 2px,#FAF9F6 3px)');
+    expect(htmlParts).not.toContain('radial-gradient');
+
+    for (const cssFile of walk(path.resolve('src/styles')).filter((f) => f.endsWith('.css'))) {
+      expect(fs.readFileSync(cssFile, 'utf8'), `radial-gradient left in ${cssFile}`).not.toContain('radial-gradient');
+    }
+
+    const iconsSrc = fs.readFileSync(path.resolve('src/ui/Icons.tsx'), 'utf8');
+    expect(iconsSrc).toMatch(/export const IconUnlock[\s\S]*?<SolidSvg/);
+    expect(iconsSrc).toMatch(/export const IconUnlock[\s\S]*?strokeWidth=\{2\}/);
+
+    const headerSrc = fs.readFileSync(path.resolve('src/modules/case-builder/CaseWizardHeader.tsx'), 'utf8');
+    expect(headerSrc).toContain('<IconBrand size={20} />');
+    expect(headerSrc).not.toContain('case.savedShort');
+    expect(headerSrc).toContain('saveError');
+    expect(headerSrc).toContain('case.retrySave');
+
+    const appSrc = fs.readFileSync(path.resolve('src/App.tsx'), 'utf8');
+    expect(appSrc).toContain('<IconBrand size={20} />');
+    expect(appSrc).not.toContain('brand-rule');
+
+    const builderSrc = fs.readFileSync(path.resolve('src/modules/case-builder/CaseBuilder.tsx'), 'utf8');
+    expect(builderSrc).toContain("t(lang, 'case.nav.prev')");
+    expect(builderSrc).toContain("t(lang, 'case.nav.next')");
+    expect(builderSrc).not.toContain("case.nav.next')}:");
+
+    const caseCss = fs.readFileSync(path.resolve('src/styles/case.css'), 'utf8');
+    expect(caseCss).toMatch(/\.wizard-footer-nav\s*\{[^}]*flex-wrap:\s*nowrap/);
+
+    const aboutSrc = fs.readFileSync(path.resolve('src/modules/about/AboutModal.tsx'), 'utf8');
+    expect(aboutSrc).toContain("t(lang, 'about.telemetry.title')");
+    const aboutCss = fs.readFileSync(path.resolve('src/styles/about.css'), 'utf8');
+    expect(aboutCss).toMatch(/\.about-section-title\s*\{[^}]*font-size:\s*18px;[^}]*font-weight:\s*700/);
+    expect(aboutCss).toMatch(/\.about-brand-pill\s*\{[^}]*border:\s*none;[^}]*background:\s*transparent/);
+  });
 });

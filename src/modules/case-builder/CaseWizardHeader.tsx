@@ -1,6 +1,6 @@
 import { t } from '../../engine/content';
 import type { Lang } from '../../engine/schema';
-import { IconAlertTriangle, IconCheck, IconEyeOff } from '../../ui/Icons';
+import { IconAlertTriangle, IconBrand, IconCheck, IconEyeOff } from '../../ui/Icons';
 import { LangMenu } from '../../ui/LangMenu';
 import { getSectionCompletion, type GapAnalysis, type WizardStep } from './gapChecker';
 import type { OarCaseData } from './schema';
@@ -39,25 +39,25 @@ export function CaseWizardHeader({
       <div className="wizard-row1">
         <div className="wizard-row1-inner">
           <div className="wizard-brand-cluster">
-            <span className="wizard-brand-quiet">{t(lang, 'brand.name')}</span>
-            {saveError && !saving ? (
+            <span className="wizard-brand-quiet">
+              <IconBrand size={20} />
+              <span>{t(lang, 'brand.name')}</span>
+            </span>
+            {saveError && (
               <div className="wizard-save-error-wrap" role="alert">
                 <span className="wizard-save-status is-error">
                   <IconAlertTriangle size={17} />
                   <span>{t(lang, 'case.saveErrorShort')}</span>
                 </span>
-                <button type="button" className="wizard-retry-btn" onClick={onRetrySave}>
+                <button
+                  type="button"
+                  className="wizard-retry-btn"
+                  disabled={saving}
+                  onClick={onRetrySave}
+                >
                   {t(lang, 'case.retrySave')}
                 </button>
               </div>
-            ) : (
-              <span className="wizard-save-status" role="status" aria-live="polite">
-                <span
-                  className={`wizard-save-dot ${saving ? 'is-saving' : ''}`.trim()}
-                  aria-hidden="true"
-                />
-                <span>{saving ? t(lang, 'case.saving') : t(lang, 'case.savedShort')}</span>
-              </span>
             )}
           </div>
 

@@ -14,21 +14,7 @@
    4-LEVEL PURE EDITORIAL FOLIO EMPHASIS SYSTEM
    ================================================================ */
 
-/* Level 1: Metric Stipple (Jhon Company dot-matrix for figures) */
-.metric-stipple {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background-color: #FFFFFF;
-  background-image: radial-gradient(#D4CFC4 0.7px, transparent 0.85px);
-  background-size: 3.5px 3.5px;
-  border-radius: 0;
-  border: none;
-  padding-block: 6px;
-  padding-inline: 12px;
-  font-variant-numeric: tabular-nums;
-  color: #171614;
-}
+/* Level 1: Metric Stipple base is unified in tokens.css (.metric-stipple) */
 
 /* Level 2: Legal / Empathic Editorial Footnote (#F5F3EE, 0px, 14px #171614) */
 .editorial-note {
@@ -259,6 +245,22 @@
   color: var(--ink-primary);
   margin-block-end: var(--space-5);
   cursor: pointer;
+  transition: var(--btn-transition);
+}
+
+@media (hover: hover) {
+  .vault-back-square:hover {
+    background-color: #171614;
+    color: #FFFFFF;
+    border-color: #171614;
+  }
+}
+
+.vault-back-square:active {
+  background-color: #171614;
+  color: #FFFFFF;
+  border-color: #171614;
+  transform: scale(0.99);
 }
 
 .vault-icon-box {
@@ -589,9 +591,13 @@
 }
 
 .wizard-brand-quiet {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   color: var(--ink-primary);
   white-space: nowrap;
 }
@@ -607,18 +613,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.wizard-save-dot {
-  inline-size: 6px;
-  block-size: 6px;
-  border-radius: 50%;
-  background: var(--status-sage);
-  flex-shrink: 0;
-}
-
-.wizard-save-dot.is-saving {
-  background: var(--gap-ochre-accent);
 }
 
 .wizard-save-error-wrap {
@@ -647,6 +641,27 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition: var(--btn-transition);
+}
+
+@media (hover: hover) {
+  .wizard-retry-btn:hover:not(:disabled) {
+    background-color: #9B2C1D;
+    color: #FFFFFF;
+    border-color: #9B2C1D;
+  }
+}
+
+.wizard-retry-btn:active:not(:disabled) {
+  background-color: #9B2C1D;
+  color: #FFFFFF;
+  border-color: #9B2C1D;
+  transform: scale(0.99);
+}
+
+.wizard-retry-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .wizard-top-actions {
@@ -660,7 +675,6 @@
   block-size: 34px;
   min-inline-size: 54px;
   padding-inline: 9px;
-  border-color: var(--hairline);
 }
 
 .btn-hide {
@@ -677,10 +691,22 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition: var(--btn-transition);
 }
 
-.btn-hide:hover {
-  border-color: var(--border-control);
+@media (hover: hover) {
+  .btn-hide:hover {
+    background-color: #ECE8DF;
+    color: #171614;
+    border-color: #171614;
+  }
+}
+
+.btn-hide:active {
+  background-color: #ECE8DF;
+  color: #171614;
+  border-color: #171614;
+  transform: scale(0.99);
 }
 
 /* Row 2: Progress Hairline + 5 Steps + Stipple Metric */
@@ -993,6 +1019,7 @@
   font-weight: 400;
   line-height: 1.35;
   cursor: pointer;
+  transition: var(--btn-transition);
 }
 
 .radio-row:hover {
@@ -1058,6 +1085,7 @@
   font-weight: 400;
   cursor: pointer;
   line-height: 1.25;
+  transition: var(--btn-transition);
 }
 
 .seg-cell:first-child {
@@ -1119,6 +1147,20 @@
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
+  transition: var(--btn-transition);
+}
+
+@media (hover: hover) {
+  .btn-danger-solid:hover:not(:disabled) {
+    background-color: #7E2216;
+    border-color: #7E2216;
+  }
+}
+
+.btn-danger-solid:active:not(:disabled) {
+  background-color: #7E2216;
+  border-color: #7E2216;
+  transform: scale(0.99);
 }
 
 @media (min-width: 768px) {
@@ -1243,18 +1285,41 @@
   border-radius: var(--radius-sharp);
   color: var(--ink-primary);
   cursor: pointer;
+  transition: var(--btn-transition);
 }
 
-.square-icon-btn:hover {
-  border-color: var(--border-control);
+@media (hover: hover) {
+  .square-icon-btn:hover:not(:disabled) {
+    background-color: #171614;
+    color: #FFFFFF;
+    border-color: #171614;
+  }
+}
+
+.square-icon-btn:active:not(:disabled) {
+  background-color: #171614;
+  color: #FFFFFF;
+  border-color: #171614;
+  transform: scale(0.99);
 }
 
 .square-icon-btn.is-danger {
   color: var(--danger-terracotta);
 }
 
-.square-icon-btn.is-danger:hover {
-  border-color: var(--danger-terracotta);
+@media (hover: hover) {
+  .square-icon-btn.is-danger:hover:not(:disabled) {
+    background-color: #9B2C1D;
+    color: #FFFFFF;
+    border-color: #9B2C1D;
+  }
+}
+
+.square-icon-btn.is-danger:active:not(:disabled) {
+  background-color: #9B2C1D;
+  color: #FFFFFF;
+  border-color: #9B2C1D;
+  transform: scale(0.99);
 }
 
 /* ===== Step 4: Evidence Checklist & File Registry ===== */
@@ -1310,10 +1375,22 @@
   font-size: 0.94rem;
   font-weight: 600;
   cursor: pointer;
+  transition: var(--btn-transition);
 }
 
-.attachment-add-btn:hover {
-  border-color: var(--ink-primary);
+@media (hover: hover) {
+  .attachment-add-btn:hover:not(:disabled) {
+    background-color: #171614;
+    color: #FFFFFF;
+    border-color: #171614;
+  }
+}
+
+.attachment-add-btn:active:not(:disabled) {
+  background-color: #171614;
+  color: #FFFFFF;
+  border-color: #171614;
+  transform: scale(0.99);
 }
 
 .attachment-add-btn:disabled {
@@ -1523,10 +1600,22 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition: var(--btn-transition);
 }
 
-.gap-fix-btn:hover {
-  border-color: var(--ink-primary);
+@media (hover: hover) {
+  .gap-fix-btn:hover {
+    background-color: #171614;
+    color: #FFFFFF;
+    border-color: #171614;
+  }
+}
+
+.gap-fix-btn:active {
+  background-color: #171614;
+  color: #FFFFFF;
+  border-color: #171614;
+  transform: scale(0.99);
 }
 
 /* Monolithic Borderless Passport (#F5F3EE) */
@@ -1622,6 +1711,10 @@
   font-weight: 500;
   color: var(--gap-ochre-ink) !important;
   line-height: 1.5;
+}
+
+.export-warning-note .sc-icon {
+  margin-block-start: 2px;
 }
 
 .storage-sub-note {
@@ -1781,6 +1874,7 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: var(--btn-transition);
 }
 
 .inline-delete-yes {
@@ -1789,10 +1883,38 @@
   color: #FFFFFF;
 }
 
+@media (hover: hover) {
+  .inline-delete-yes:hover {
+    background-color: #7E2216;
+    border-color: #7E2216;
+  }
+}
+
+.inline-delete-yes:active {
+  background-color: #7E2216;
+  border-color: #7E2216;
+  transform: scale(0.99);
+}
+
 .inline-delete-cancel {
   border: 1px solid var(--border-control);
   background: #FFFFFF;
   color: var(--ink-primary);
+}
+
+@media (hover: hover) {
+  .inline-delete-cancel:hover {
+    background-color: #171614;
+    color: #FFFFFF;
+    border-color: #171614;
+  }
+}
+
+.inline-delete-cancel:active {
+  background-color: #171614;
+  color: #FFFFFF;
+  border-color: #171614;
+  transform: scale(0.99);
 }
 
 /* ===== Navigation Footer (Steps 1-4 / Step 5 Back) ===== */
@@ -1800,7 +1922,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 12px;
   padding-block-start: 48px;
   padding-block-end: calc(64px + env(safe-area-inset-bottom, 0px));
@@ -1817,16 +1939,30 @@
   background: transparent;
   border-color: var(--hairline);
   color: var(--ink-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.wizard-prev-btn:hover {
-  border-color: var(--border-control);
-  color: var(--ink-primary);
+@media (hover: hover) {
+  .wizard-prev-btn:hover:not(:disabled) {
+    background-color: #171614;
+    border-color: #171614;
+    color: #FFFFFF;
+  }
+}
+
+.wizard-prev-btn:active:not(:disabled) {
+  background-color: #171614;
+  border-color: #171614;
+  color: #FFFFFF;
+  transform: scale(0.99);
 }
 
 .wizard-next-btn {
   margin-inline-start: auto;
   padding-inline: 22px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Items 11 & 12: Direct gap field jump highlight + step slide transitions */
@@ -1994,9 +2130,8 @@
     font-size: 8.5pt;
     color: #171614;
     white-space: nowrap;
-    background-color: #FFFFFF;
-    background-image: radial-gradient(#D4CFC4 0.45pt, transparent 0.6pt);
-    background-size: 1.3mm 1.3mm;
+    background-color: var(--stipple-bg);
+    background-image: var(--stipple-pattern);
     border-block: 0.75pt dashed #D6D2C8;
     border-inline: none;
     padding-block: 2.5mm;
@@ -2157,9 +2292,8 @@
 
   .print-summary-badge {
     display: inline-block;
-    background-color: #FFFFFF;
-    background-image: radial-gradient(#D4CFC4 0.45pt, transparent 0.6pt);
-    background-size: 1.3mm 1.3mm;
+    background-color: var(--stipple-bg);
+    background-image: var(--stipple-pattern);
     border-block: 0.75pt dashed #D6D2C8;
     padding-block: 1mm;
     padding-inline: 3mm;

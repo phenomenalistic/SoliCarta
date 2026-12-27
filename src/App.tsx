@@ -5,6 +5,7 @@ import type { Lang } from './engine/schema';
 import { CaseBuilder } from './modules/case-builder/CaseBuilder';
 import { usePwaStatus } from './pwa/offline';
 import { trackEvent } from './telemetry/beacon';
+import { IconBrand } from './ui/Icons';
 import { LangMenu } from './ui/LangMenu';
 import { OfflineBadge, UpdateBanner } from './ui/StatusBanners';
 import { WebViewBanner } from './ui/WebViewBanner';
@@ -92,13 +93,13 @@ export function App({ initialLang }: { initialLang?: Lang }) {
           <div className="brand-bar">
             {route === 'stats' ? (
               <button type="button" className="brand-wordmark brand-mark-btn" onClick={() => navigate('app')}>
+                <IconBrand size={20} />
                 <span>{t(lang, 'brand.name')}</span>
-                <span className="brand-rule" aria-hidden="true" />
               </button>
             ) : (
               <span className="brand-wordmark">
+                <IconBrand size={20} />
                 <span>{t(lang, 'brand.name')}</span>
-                <span className="brand-rule" aria-hidden="true" />
               </span>
             )}
             <LangMenu lang={lang} onSelect={handleSelectLang} />

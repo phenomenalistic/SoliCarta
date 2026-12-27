@@ -15,6 +15,7 @@
   "about.tech.telemetry": "Architecture Zero-PII : le dossier ne quitte jamais l'appareil ; les statistiques /stats sont anonymes (Cloudflare Cache API, 5 min).",
   "about.tech.title": "Garanties techniques de confidentialité pour ONG",
   "about.telemetry.note": "Seuls 5 codes anonymes sont envoyés (ouverture, démarrage, étape, format d’export, avis), la langue et la date au jour près. Vos textes et fichiers ne quittent jamais votre appareil.",
+  "about.telemetry.title": "Confidentialité et statistiques",
   "about.telemetry.toggleLabel": "Envoyer des statistiques anonymes sans données personnelles",
   "about.title": "À propos de Foliario",
   "brand.name": "Foliario",

@@ -157,7 +157,7 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
                 onClick={() => goStep(prevStep)}
               >
                 <IconArrowLeft size={16} />
-                <span>{t(lang, `case.steps.${prevStep}`)}</span>
+                <span>{t(lang, 'case.nav.prev')}</span>
               </button>
             )}
             {nextStep && (
@@ -166,7 +166,7 @@ export function CaseBuilder({ lang, onSelectLang, onQuickHide, onUnlockedChange 
                 className="btn-primary wizard-next-btn"
                 onClick={() => goStep(nextStep)}
               >
-                <span>{`${t(lang, 'case.nav.next')}: ${t(lang, `case.steps.${nextStep}`)}`}</span>
+                <span>{t(lang, 'case.nav.next')}</span>
                 <IconArrowRight size={16} />
               </button>
             )}

@@ -25,6 +25,22 @@
   font-weight: 600;
   color: var(--ink-primary);
   cursor: pointer;
+  transition: var(--btn-transition);
+}
+
+@media (hover: hover) {
+  .stats-refresh-btn:hover:not(:disabled) {
+    background-color: #171614;
+    color: #FFFFFF;
+    border-color: #171614;
+  }
+}
+
+.stats-refresh-btn:active:not(:disabled) {
+  background-color: #171614;
+  color: #FFFFFF;
+  border-color: #171614;
+  transform: scale(0.99);
 }
 
 .stats-refresh-btn:disabled {
@@ -78,6 +94,7 @@
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
+  transition: var(--btn-transition);
 }
 
 .stats-window-tabs button:first-child {
@@ -130,9 +147,8 @@
 }
 
 .stats-kpi-card {
-  background-color: var(--surface-sheet);
-  background-image: radial-gradient(#D6D2C8 1px, transparent 1px);
-  background-size: 6px 6px;
+  background-color: var(--stipple-bg);
+  background-image: var(--stipple-pattern);
   padding-block: 16px;
   padding-inline: 16px;
   display: flex;

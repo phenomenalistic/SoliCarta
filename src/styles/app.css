@@ -41,22 +41,14 @@
 
 .brand-wordmark {
   display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  font-size: 1.125rem;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--ink-primary);
   white-space: nowrap;
-}
-
-.brand-rule {
-  display: block;
-  inline-size: 12px;
-  block-size: 1.5px;
-  background: var(--ink-primary);
 }
 
 .brand-mark-btn {
@@ -88,10 +80,27 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   cursor: pointer;
+  transition: var(--btn-transition);
 }
 
-.lang-menu-trigger:hover {
-  border-color: var(--border-control);
+@media (hover: hover) {
+  .lang-menu-trigger:hover {
+    background-color: #ECE8DF;
+    color: #171614;
+    border-color: #171614;
+  }
+}
+
+.lang-menu-trigger:active {
+  background-color: #ECE8DF;
+  color: #171614;
+  border-color: #171614;
+  transform: scale(0.99);
+}
+
+.lang-menu-trigger:hover .lang-caret,
+.lang-menu-trigger:active .lang-caret {
+  color: #171614;
 }
 
 .lang-caret {
@@ -224,6 +233,22 @@
   border-radius: var(--radius-sharp);
   color: var(--ink-primary);
   cursor: pointer;
+  transition: var(--btn-transition);
+}
+
+@media (hover: hover) {
+  .icon-close-btn:hover {
+    background-color: #ECE8DF;
+    color: #171614;
+    border-color: #171614;
+  }
+}
+
+.icon-close-btn:active {
+  background-color: #ECE8DF;
+  color: #171614;
+  border-color: #171614;
+  transform: scale(0.99);
 }
 
 .banner-actions {
@@ -244,6 +269,20 @@
   font-weight: 600;
   font-size: 0.85rem;
   cursor: pointer;
+  transition: var(--btn-transition);
+}
+
+@media (hover: hover) {
+  .btn-banner-primary:hover:not(:disabled) {
+    background-color: #2E2C28;
+    border-color: #2E2C28;
+  }
+}
+
+.btn-banner-primary:active:not(:disabled) {
+  background-color: #2E2C28;
+  border-color: #2E2C28;
+  transform: scale(0.99);
 }
 
 .banner-update {
@@ -283,7 +322,7 @@
   inline-size: 100%;
   max-inline-size: var(--content-max);
   margin-inline: auto;
-  padding-block: var(--space-8) var(--space-10);
+  padding-block: var(--space-8) calc(var(--space-10) + env(safe-area-inset-bottom, 0px));
   padding-inline: var(--gutter-mobile);
 }
 
@@ -294,9 +333,10 @@
 
 /* Editorial Footer */
 .app-footer {
-  background: var(--surface-sheet);
+  background: #FFFFFF;
   border-block-start: 1px solid var(--hairline);
-  padding-block: var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  padding-block-start: var(--space-5);
+  padding-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
   font-size: 0.84375rem;
   color: var(--ink-secondary);
 }
@@ -414,6 +454,20 @@
   font-weight: 600;
   font-size: 0.94rem;
   cursor: pointer;
+  transition: var(--btn-transition);
+}
+
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    background-color: #2E2C28;
+    border-color: #2E2C28;
+  }
+}
+
+.btn-primary:active:not(:disabled) {
+  background-color: #2E2C28;
+  border-color: #2E2C28;
+  transform: scale(0.99);
 }
 
 .btn-primary:disabled {
@@ -436,10 +490,22 @@
   font-weight: 500;
   font-size: 0.92rem;
   cursor: pointer;
+  transition: var(--btn-transition);
 }
 
-.btn-secondary:hover {
-  border-color: var(--ink-primary);
+@media (hover: hover) {
+  .btn-secondary:hover:not(:disabled) {
+    background-color: #171614;
+    color: #FFFFFF;
+    border-color: #171614;
+  }
+}
+
+.btn-secondary:active:not(:disabled) {
+  background-color: #171614;
+  color: #FFFFFF;
+  border-color: #171614;
+  transform: scale(0.99);
 }
 
 .btn-secondary:disabled {
@@ -462,6 +528,27 @@
   font-weight: 600;
   font-size: 0.92rem;
   cursor: pointer;
+  transition: var(--btn-transition);
+}
+
+@media (hover: hover) {
+  .btn-danger:hover:not(:disabled) {
+    background-color: #9B2C1D;
+    color: #FFFFFF;
+    border-color: #9B2C1D;
+  }
+}
+
+.btn-danger:active:not(:disabled) {
+  background-color: #9B2C1D;
+  color: #FFFFFF;
+  border-color: #9B2C1D;
+  transform: scale(0.99);
+}
+
+.btn-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .btn-full {
@@ -501,6 +588,7 @@
   line-height: 1.35;
   color: var(--ink-primary);
   cursor: pointer;
+  transition: var(--btn-transition);
 }
 
 .chip-btn:hover {

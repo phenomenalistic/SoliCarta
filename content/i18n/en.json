@@ -15,6 +15,7 @@
   "about.tech.telemetry": "Zero-PII architecture: dossiers never leave the device; public /stats are aggregated anonymously (Cloudflare Cache API, 5 min).",
   "about.tech.title": "Technical privacy guarantees for NGOs",
   "about.telemetry.note": "Only 5 anonymous counters are sent (app open, start, step number, export format, helpfulness vote) plus language and day-only date. Your case texts and files never leave your device.",
+  "about.telemetry.title": "Privacy & statistics",
   "about.telemetry.toggleLabel": "Send anonymous statistics without personal data",
   "about.title": "About Foliario",
   "brand.name": "Foliario",

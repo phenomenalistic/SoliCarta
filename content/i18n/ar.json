@@ -15,6 +15,7 @@
   "about.tech.telemetry": "بنية Zero-PII: لا يغادر الملف الجهاز أبداً؛ إحصاءات /stats مجمّعة بشكل مجهول (Cloudflare Cache API، 5 دقائق).",
   "about.tech.title": "الضمانات التقنية للخصوصية للمنظمات",
   "about.telemetry.note": "تُرسل فقط 5 رموز مجهولة (الفتح، البدء، رقم الخطوة، نوع التصدير، التقييم) مع اللغة وتاريخ اليوم فقط. لا تغادر نصوص قصتك أو ملفاتك جهازك أبداً.",
+  "about.telemetry.title": "الخصوصية والإحصاءات",
   "about.telemetry.toggleLabel": "إرسال إحصاءات مجهولة بدون بيانات شخصية",
   "about.title": "عن Foliario",
   "brand.name": "Foliario",

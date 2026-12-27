@@ -94,7 +94,7 @@ export function CaseExportCard({
           <span>{t(lang, buildingHtml ? 'case.export.htmlBuilding' : 'case.export.htmlBtn')}</span>
         </button>
         <p className="export-warning-note">
-          <IconUnlock size={15} />
+          <IconUnlock size={17} />
           <span>{t(lang, 'case.export.htmlWarning')}</span>
         </p>
       </div>
